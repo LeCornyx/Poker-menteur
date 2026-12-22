@@ -150,9 +150,6 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--blue);outline-o
 .answer.held .lift{visibility:visible}
 .answer.held .choice{visibility:hidden}
 .lift .lead,.pstate{color:var(--orange);text-shadow:0 0 18px #ff9d4266}
-.linkbtn{min-height:44px;padding:0 14px;background:none;border:0;color:var(--muted);font:inherit;font-size:14px;font-weight:700;text-decoration:underline;text-underline-offset:3px;align-self:center}
-.lift .linkbtn{visibility:hidden}
-.answer.held .lift.long .linkbtn{visibility:visible}
 /* écran « Pose le téléphone à plat » */
 .flat{height:150px;display:grid;place-items:center;perspective:520px}
 .flat i{width:74px;height:140px;border-radius:14px;border:3px solid var(--blue);background:#46b0ff14;box-shadow:0 0 26px #46b0ff66;
@@ -411,16 +408,16 @@ function sortIdx(arr){const order=sortHand(arr),used=new Set();
 
 /* ---------- État ---------- */
 const KEY="poker-menteur-v2";
-let lastOv=null, titleDice=Array.from({length:5},()=>1+Math.floor(Math.random()*6)), nbPlayers=3, startLives=5, overlay=null, rollingIdx=new Set();
+let lastOv=null, titleDice=Array.from({length:5},()=>1+Math.floor(Math.random()*6)), nbPlayers=3, startLives=5, flatOn=true, overlay=null, rollingIdx=new Set();
 let S=fresh();
 function fresh(){return {phase:"title",players:[],startLives:5,cur:0,target:null,from:null,roundStart:true,rolled:false,
   prev:[],real:[],locked:[],marked:[],ann:Array(NB_DES).fill(0),sel:0,first:null,last:null,handoff:null}}
 try{
   const sv=JSON.parse(localStorage.getItem(KEY)||"null");
-  if(sv){ if(sv.nbPlayers)nbPlayers=sv.nbPlayers; if(sv.startLives)startLives=sv.startLives;
+  if(sv){ if(sv.nbPlayers)nbPlayers=sv.nbPlayers; if(sv.startLives)startLives=sv.startLives; if(sv.flatOn===false)flatOn=false;
     if(sv.game&&sv.game.phase&&sv.game.phase!=="title") S._resume=sv.game; }
 }catch(e){}
-function save(){try{localStorage.setItem(KEY,JSON.stringify({nbPlayers,startLives,game:S.phase==="title"?(S._resume||null):S}))}catch(e){}}
+function save(){try{localStorage.setItem(KEY,JSON.stringify({nbPlayers,startLives,flatOn,game:S.phase==="title"?(S._resume||null):S}))}catch(e){}}
 
 const P=i=>S.players[i];
 /* 12 couleurs de joueurs bien distinctes sur le feutre */
@@ -492,6 +489,8 @@ const VIEWS={
         <span class="n">${nbPlayers}</span><button class="round" data-a="nb" data-d="1" aria-label="Plus" ${nbPlayers>=12?"disabled":""}>+</button></div></div>
       <div class="card cfgin" style="animation-delay:.08s"><div class="label">Vies par joueur</div>
         <div class="seg">${[3,4,5,7].map(v=>`<button data-a="lives" data-v="${v}" aria-pressed="${v===startLives}">${v}</button>`).join("")}</div></div>
+      ${gyroOK?`<div class="card cfgin" style="animation-delay:.12s"><div class="label">Téléphone posé pour répondre</div>
+        <div class="seg">${[[1,"Obligatoire"],[0,"Non"]].map(([v,l])=>`<button data-a="flat" data-v="${v}" aria-pressed="${!!v===flatOn}">${l}</button>`).join("")}</div></div>`:""}
       <div class="spacer"></div>
       <div class="row cfgin" style="animation-delay:.16s"><button class="btn ghost" data-a="home">Retour</button><button class="btn grow" data-a="start">Valider</button></div>`;
   },
@@ -578,8 +577,7 @@ const VIEWS={
       <div class="stack" style="gap:14px"><h2 class="h2">Pose le téléphone à plat</h2>
         <p class="hint">Au milieu de la table, l'annonce s'affichera toute seule.</p>
         <p class="lead pstate" id="pstate">${poseText()}</p></div>
-      <div class="spacer"></div>
-      <button class="linkbtn" data-a="skippose">Continuer sans</button>`;
+      <div class="spacer"></div>`;
   },
   /* le téléphone est posé sur la table, tout le monde voit l'annonce */
   table(){
@@ -597,8 +595,7 @@ const VIEWS={
           <span class="lab l">Menteur</span><span class="lab r" ${maxed()?'style="opacity:.15"':""}>J'accepte</span>
           <div class="knob"><span class="ic"></span></div>
         </div></div>
-        <div class="stack lift" id="lift"><p class="lead">Repose le téléphone sur la table</p><p class="hint">Il doit être à plat et immobile pour répondre.</p>
-          <button class="linkbtn" data-a="skippose">Continuer sans</button></div></div><div class="spacer"></div>`}`;
+        <div class="stack lift" id="lift"><p class="lead">Repose le téléphone sur la table</p><p class="hint">Il doit être à plat et immobile pour répondre.</p></div></div><div class="spacer"></div>`}`;
   },
   reveal(){
     const L=S.last,done=L.done,shown=done?NB_DES:revealN,disp=L.order.map(i=>L.real[i]);
@@ -858,7 +855,8 @@ const A={
   home(){const live=S.players.length&&!["config","rules","over","title"].includes(S.phase)?S:S._resume;S=fresh();if(live)S._resume=live},
   nb(e){nbPlayers=Math.min(12,Math.max(2,nbPlayers+ +e.dataset.d))},
   lives(e){startLives=+e.dataset.v},
-  start(){S.startLives=startLives;const cols=[...COL].sort(()=>Math.random()-.5);S.players=Array.from({length:nbPlayers},(_,i)=>({name:"Joueur "+(i+1),lives:startLives,color:cols[i]}));
+  flat(e){flatOn=e.dataset.v==="1"},
+  start(){S.startLives=startLives;S.flat=flatOn;const cols=[...COL].sort(()=>Math.random()-.5);S.players=Array.from({length:nbPlayers},(_,i)=>({name:"Joueur "+(i+1),lives:startLives,color:cols[i]}));
     resetStats();newFirst(S.players.map((_,i)=>i),true,false)},
   fok(){S.phase="fplay";if(S.first.naming)setTimeout(()=>{const el=document.getElementById("pname");if(el&&!el.value)el.focus()},50)},
   froll(){firstRoll();return "done"},
@@ -889,8 +887,7 @@ const A={
   closeov(){overlay=null},
   dtoggle(){snap(!drawerOpen);return "done"},
   confirm(){overlay=null;drawerOpen=false;(S.annSeen||(S.annSeen={}))[S.cur]=1;S.target=null;S.ann=[...sortHand(S.ann),...Array(NB_DES).fill(0)].slice(0,NB_DES);
-    S.noPose=false;posed=false;S.phase=sensorsOK()?"pose":"table"},
-  skippose(){S.noPose=true;S.phase="table"},
+    posed=false;S.phase=needFlat()?"pose":"table"},
   back(){S.phase="turn"},
   target(e){S.target=+e.dataset.i},
   next(){if(S.players.some(p=>p.lives<=0)){S.phase="over";return}
@@ -1128,14 +1125,16 @@ function bindSwipe(el){
    Une main, même calme, tremble toujours un peu : c'est ce que le gyroscope permet de voir. */
 const FLAT_MAX=35, STILL_MS=600, STILL_ROT=2, STILL_ACC=.5; /* degrés, ms, degrés/s, m/s² */
 const LIFT_TILT=12, MOVE_ROT=4;                             /* soulevé : inclinaison qui change, ou mouvement qui dure */
-let gyroOK=false, sensorAt=0, samples=[], posed=false, restG=null, poseAt=0, heldAt=0;
+let gyroOK=false, sensorAt=0, samples=[], posed=false, restG=null, poseAt=0, held=false;
 const sensorsOK=()=>gyroOK&&performance.now()-sensorAt<1000;
-const isHeld=()=>S.phase==="table"&&S.target!=null&&!S.noPose&&sensorsOK()&&!posed;
+/* réglage figé au début de la partie, pour qu'on ne puisse pas le contourner en cours de jeu */
+const needFlat=()=>S.flat!==false&&sensorsOK();
+const isHeld=()=>S.phase==="table"&&S.target!=null&&needFlat()&&!posed;
 function readPose(e){
   const a=e.accelerationIncludingGravity,g=e.rotationRate;
   if(!a||a.x==null||!g||g.alpha==null||g.beta==null||g.gamma==null) return;
   /* certains téléphones sans gyroscope renvoient des zéros : on attend une vraie mesure */
-  if(g.alpha||g.beta||g.gamma)gyroOK=true;
+  if(!gyroOK&&(g.alpha||g.beta||g.gamma)){gyroOK=true;if(S.phase==="config")render()}
   const t=performance.now();sensorAt=t;samples.push([t,a.x,a.y,a.z,g.alpha,g.beta,g.gamma]);
   while(samples[0][0]<t-1000)samples.shift();
 }
@@ -1170,17 +1169,14 @@ function checkPose(){
   if(S.phase==="pose"){
     if(overlay) return;
     if(posed){S.phase="table";render();buzz()}
-    else if(!sensorsOK()&&now-poseAt>1000){S.phase="table";render()}
+    else if(!needFlat()&&now-poseAt>1000){S.phase="table";render()}
     else{const el=document.getElementById("pstate"),t=poseText();if(el&&el.textContent!==t)el.textContent=t}
     return;
   }
   const box=document.getElementById("answer");if(!box)return;
   const h=isHeld();
-  if(h){if(!box.classList.contains("held")||!heldAt){heldAt=heldAt||now;const sw=document.getElementById("swipe");if(sw&&sw._cancel)sw._cancel()}}
-  else heldAt=0;
-  box.classList.toggle("held",h);
-  /* issue de secours si la table bouge sans arrêt (train, bateau…) */
-  document.getElementById("lift").classList.toggle("long",h&&now-heldAt>4000);
+  if(h&&!held){const sw=document.getElementById("swipe");if(sw&&sw._cancel)sw._cancel()}
+  held=h;box.classList.toggle("held",h);
 }
 setInterval(()=>{if(document.visibilityState==="visible")checkPose()},100);
 window.addEventListener("devicemotion",readPose);
