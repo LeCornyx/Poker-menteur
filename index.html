@@ -489,8 +489,7 @@ const VIEWS={
         <span class="n">${nbPlayers}</span><button class="round" data-a="nb" data-d="1" aria-label="Plus" ${nbPlayers>=12?"disabled":""}>+</button></div></div>
       <div class="card cfgin" style="animation-delay:.08s"><div class="label">Vies par joueur</div>
         <div class="seg">${[3,4,5,7].map(v=>`<button data-a="lives" data-v="${v}" aria-pressed="${v===startLives}">${v}</button>`).join("")}</div></div>
-      ${gyroOK?`<div class="card cfgin" style="animation-delay:.12s"><div class="label">Téléphone posé pour répondre</div>
-        <div class="seg">${[[1,"Obligatoire"],[0,"Non"]].map(([v,l])=>`<button data-a="flat" data-v="${v}" aria-pressed="${!!v===flatOn}">${l}</button>`).join("")}</div></div>`:""}
+      ${gyroOK?`<div class="card cfgin" style="animation-delay:.12s">${flatSetting()}</div>`:""}
       <div class="spacer"></div>
       <div class="row cfgin" style="animation-delay:.16s"><button class="btn ghost" data-a="home">Retour</button><button class="btn grow" data-a="start">Valider</button></div>`;
   },
@@ -639,13 +638,23 @@ const VIEWS={
   }
 };
 const FLOATMENU=["fhand","fplay","fres","handoff","pose","table","reveal"];
+const flatSetting=()=>`<div class="label">Téléphone posé pour répondre</div>
+        <div class="seg">${[[1,"Obligatoire"],[0,"Non"]].map(([v,l])=>`<button data-a="flat" data-v="${v}" aria-pressed="${!!v===flatOn}">${l}</button>`).join("")}</div>`;
 let menuConfirm=false;
 const menuOverlay=()=>`<div class="sheet-bg top" data-a="closeov"><div class="sheet top" data-stop="1">
   <div class="label center">Partie en cours</div>${S.players.length&&S.phase!=="fhand"&&S.phase!=="fplay"?scoresHTML():""}
   <button class="btn block" data-a="closeov">Reprendre</button>
   ${S.stats?`<button class="btn ghost block" data-a="stats">Statistiques</button>`:""}
+  ${gyroOK?`<button class="btn ghost block" data-a="settings">Réglages</button>`:""}
   <button class="btn ghost block" data-a="quit">Sauvegarder et quitter</button>
   ${menuConfirm?`<button class="btn block danger" data-a="abandon">Oui, abandonner la partie</button>`:`<button class="btn ghost block" data-a="askabandon">Abandonner la partie</button>`}
+</div></div>`;
+const settingsOverlay=()=>`<div class="sheet-bg top" data-a="closeov"><div class="sheet top" data-stop="1">
+  <div class="label center">Réglages</div>
+  <div class="stack">${flatSetting()}
+    <p class="hint">Obligatoire : il faut poser le téléphone à plat pour choisir Menteur ou J'accepte.</p></div>
+  <button class="btn block" data-a="closeov">Reprendre</button>
+  <button class="btn ghost block" data-a="menu">Retour</button>
 </div></div>`;
 /* rappel des combinaisons, de la plus faible à la plus forte */
 const COMBOS=[
@@ -856,7 +865,7 @@ const A={
   nb(e){nbPlayers=Math.min(12,Math.max(2,nbPlayers+ +e.dataset.d))},
   lives(e){startLives=+e.dataset.v},
   flat(e){flatOn=e.dataset.v==="1"},
-  start(){S.startLives=startLives;S.flat=flatOn;const cols=[...COL].sort(()=>Math.random()-.5);S.players=Array.from({length:nbPlayers},(_,i)=>({name:"Joueur "+(i+1),lives:startLives,color:cols[i]}));
+  start(){S.startLives=startLives;const cols=[...COL].sort(()=>Math.random()-.5);S.players=Array.from({length:nbPlayers},(_,i)=>({name:"Joueur "+(i+1),lives:startLives,color:cols[i]}));
     resetStats();newFirst(S.players.map((_,i)=>i),true,false)},
   fok(){S.phase="fplay";if(S.first.naming)setTimeout(()=>{const el=document.getElementById("pname");if(el&&!el.value)el.focus()},50)},
   froll(){firstRoll();return "done"},
@@ -880,6 +889,7 @@ const A={
     if(o>=0&&o!==i)S.players[o].color=P(i).color;P(i).color=c;F.palette=false},
   stats(){overlay=statsOverlay},
   menu(){menuConfirm=false;overlay=menuOverlay},
+  settings(){overlay=settingsOverlay},
   quit(){overlay=null;A.home()},
   askabandon(){menuConfirm=true},
   abandon(){overlay=null;menuConfirm=false;S=fresh()},
@@ -1127,8 +1137,8 @@ const FLAT_MAX=35, STILL_MS=600, STILL_ROT=2, STILL_ACC=.5; /* degrés, ms, degr
 const LIFT_TILT=12, MOVE_ROT=4;                             /* soulevé : inclinaison qui change, ou mouvement qui dure */
 let gyroOK=false, sensorAt=0, samples=[], posed=false, restG=null, poseAt=0, held=false;
 const sensorsOK=()=>gyroOK&&performance.now()-sensorAt<1000;
-/* réglage figé au début de la partie, pour qu'on ne puisse pas le contourner en cours de jeu */
-const needFlat=()=>S.flat!==false&&sensorsOK();
+/* se désactive dans Menu > Réglages, jamais par un bouton sur l'écran qui bloque */
+const needFlat=()=>flatOn&&sensorsOK();
 const isHeld=()=>S.phase==="table"&&S.target!=null&&needFlat()&&!posed;
 function readPose(e){
   const a=e.accelerationIncludingGravity,g=e.rotationRate;
