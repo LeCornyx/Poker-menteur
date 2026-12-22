@@ -10,6 +10,10 @@ self.addEventListener("fetch", e => {
   if (e.request.method !== "GET") return;
   // réseau d'abord (pour recevoir les mises à jour), cache si hors ligne
   e.respondWith(fetch(e.request).then(r => {
-    const copy = r.clone(); caches.open(CACHE).then(c => c.put(e.request, copy)); return r;
+    // une réponse en erreur ne remplace jamais la copie gardée (« opaque » : fichiers d'un autre site, ex. police)
+    if (r.status === 200 || r.type === "opaque") {
+      const copy = r.clone(); caches.open(CACHE).then(c => c.put(e.request, copy));
+    }
+    return r;
   }).catch(() => caches.match(e.request).then(r => r || caches.match("index.html"))));
 });
