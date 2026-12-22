@@ -165,7 +165,7 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--blue);outline-o
 .btn{box-shadow:0 0 24px #46b0ff59,inset 0 1px 0 #ffffff59}
 .btn.ghost{background:#ffffff08;box-shadow:none}
 .chip{background:#ffffff0a}
-.lives{text-shadow:0 0 8px #ff9d42b3}
+.lives{color:var(--pc,var(--orange));text-shadow:0 0 8px color-mix(in srgb,var(--pc,var(--orange)) 70%,transparent)}
 .lives .off{color:#ffffff1f;text-shadow:none}
 .die{box-shadow:0 3px 0 var(--edge),0 8px 16px #0009,0 0 22px #ffffff12}
 .die.empty{border-color:#ffffff30;background:#ffffff05}
@@ -253,10 +253,37 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--blue);outline-o
 .dhead .chev{display:flex;flex-direction:column;align-items:center;height:20px;animation:nudge 1.6s ease-in-out infinite;
   transform-origin:center;rotate:calc(var(--t,0) * 180deg)}
 .drawer.open .dhead .chev{animation:none}
-.dhead .chev i{display:block;width:14px;height:14px;border-left:3px solid var(--blue);border-top:3px solid var(--blue);transform:rotate(45deg);margin-top:-7px;filter:drop-shadow(0 0 6px var(--blue))}
-.dhead .chev i:first-child{margin-top:4px;opacity:.5}
+.dhead .chev svg{display:block;width:26px;height:20px;overflow:visible;filter:drop-shadow(0 0 5px var(--blue))}
+.dhead .chev polyline{fill:none;stroke:var(--blue);stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
+.dhead .chev polyline.f{opacity:.5}
+.dhead{position:relative}
+.combos-btn{position:absolute;top:8px;right:max(12px,env(safe-area-inset-right,0px));min-height:32px;padding:0 12px;border-radius:999px;
+  font-size:13px;font-weight:800;color:var(--blue);background:#46b0ff14;border:1px solid #46b0ff59;box-shadow:0 0 14px #46b0ff26}
+.combos{display:flex;flex-direction:column}
+.combo{display:flex;align-items:center;gap:12px;padding:9px 0;border-top:1px solid var(--line)}
+.combo:first-child{border-top:0}
+.combo .cn{flex:1;min-width:0;display:flex;flex-direction:column;gap:1px}
+.combo .cn b{font-size:16px;font-weight:800}
+.combo .cn span{font-size:12px;color:var(--muted)}
+.combo .dice{gap:4px;flex:none}
+.combo .die.s{--s:24px}
+/* fenêtre des combinaisons : haute, liste qui défile si besoin, bas toujours visible */
+.sheet.csheet{max-height:calc(100% - env(safe-area-inset-top,0px) - 8px);overflow:hidden;gap:8px;padding-top:14px}
+.csheet .combos{flex:1 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain}
+.csheet .combo{padding:6px 0;gap:10px}
+.csheet .combo .cn b{font-size:15px}
+.csheet .combo .die.s{--s:22px}
+.csheet{touch-action:none}
+.csheet .combos{touch-action:pan-y}
+.csheet .combos.fit{touch-action:none}
+.csheet .grab{flex:none;margin:-4px auto 2px}
+.cfoot{flex:none;display:flex;flex-direction:column;gap:8px;padding-top:8px;border-top:1px solid var(--line)}
+.combo-dir{display:flex;justify-content:space-between;font-size:11px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
 .dtitle{opacity:calc(1 - var(--t,0) * 1.6)}
-.dbody{display:flex;flex-direction:column;gap:12px;padding:0 max(16px,env(safe-area-inset-right,0px)) calc(18px + env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px))}
+.dbody{position:relative;z-index:1;margin-top:-30px;opacity:clamp(0,calc((var(--t,0) - .3) * 2.2),1)}
+.drawer:not(.open) .dbody{pointer-events:none}
+.dbody .analysis.no,.dbody .analysis.no .rank{color:var(--bad);text-shadow:none}
+.dbody{display:flex;flex-direction:column;gap:10px;padding:0 max(16px,env(safe-area-inset-right,0px)) calc(18px + env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px))}
 .fadeopen{opacity:calc(1 - var(--t,0) * 1.4);transition:opacity .2s}
 #app.fit .topbar{position:relative;z-index:2}
 .awards{display:flex;flex-direction:column}
@@ -273,6 +300,71 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--blue);outline-o
 .ptitle{color:var(--pc);font-weight:700;font-size:14px;opacity:.9;text-decoration:none;display:inline}
 .li.dead .name{text-decoration:none}
 .li.dead .name>.pn{text-decoration:line-through}
+/* lancer : le dé tourne d'un côté puis de l'autre en se posant */
+.die.tumble{animation:tumble var(--td,.7s) cubic-bezier(.25,.7,.35,1) backwards}
+@keyframes tumble{0%{transform:translateY(-16px) rotate(-24deg) scale(.84)}14%{transform:translateY(-6px) rotate(18deg) scale(.94)}
+  30%{transform:translateY(-2px) rotate(-13deg)}47%{transform:rotate(9deg)}64%{transform:rotate(-5deg)}80%{transform:rotate(2.5deg)}100%{transform:none}}
+@media (prefers-reduced-motion:reduce){.die.tumble{animation:none}}
+/* ce qui dépend du résultat apparaît une fois les dés posés */
+.late{animation:latein .35s var(--late,.8s) both}
+@keyframes latein{from{opacity:0}}
+/* lignes de combinaison sous les vrais dés */
+.real .dice{position:relative;padding-bottom:22px}
+.cline{position:absolute;left:0;top:0;width:100%;height:100%;overflow:visible;pointer-events:none}
+.cline path{fill:none;stroke:var(--pc);stroke-linecap:round;stroke-linejoin:round;filter:drop-shadow(0 0 5px var(--pc))}
+.cline path.sec{opacity:.85}
+.dice.drag-on .cline{opacity:0}
+.real .analysis .rank{color:var(--pc);text-shadow:0 0 14px color-mix(in srgb,var(--pc) 60%,transparent)}
+/* effacement des dés annoncés */
+#drawer .dice{position:relative}
+/* même épaisseur de bord qu'un dé normal : rien ne bouge en entrant dans le mode suppression */
+#drawer .die.erase{border-color:var(--bad);box-shadow:0 0 0 2px var(--bad),0 0 0 5px #ff5d6c33,0 0 22px #ff5d6cb3}
+/* le conteneur des flèches ne doit pas compter dans la rangée de dés (sinon un écart de plus décale tout) */
+.earrows{position:absolute;left:0;top:0;width:0;height:0;pointer-events:none}
+.earrow{position:absolute;width:24px;height:22px;pointer-events:none;z-index:2}
+.earrow svg{display:block;width:100%;height:100%;overflow:visible;filter:drop-shadow(0 0 4px var(--bad)) drop-shadow(0 0 10px #ff5d6c99)}
+.earrow polyline{fill:none;stroke:var(--bad);stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
+.earrow polyline.f{opacity:.5}
+.earrow.r svg{transform:scaleX(-1)}
+.earrow.l{animation:nudl .9s ease-in-out infinite} .earrow.r{animation:nudr .9s ease-in-out infinite}
+@keyframes nudl{50%{transform:translateX(-5px)}} @keyframes nudr{50%{transform:translateX(5px)}}
+.die.vanish{animation:vanish .19s ease-in forwards}
+@keyframes vanish{to{filter:brightness(.2);opacity:0;transform:scale(.6)}}
+@media (prefers-reduced-motion:reduce){.earrow.l,.earrow.r{animation:none}}
+/* révélation : lueur par dé (vert = conforme à l'annonce, rouge = ce qui manque, grisé = ne compte pas) */
+.revealcard .die{transition:transform .15s,box-shadow .45s,border-color .45s,opacity .45s}
+.die.ok{border-color:var(--good);box-shadow:0 3px 0 #1f9c61,0 0 0 2px var(--good),0 0 22px #3ee08fcc,0 0 44px #3ee08f59}
+.die.ko{border-color:var(--bad);box-shadow:0 3px 0 #b8323f,0 0 0 2px var(--bad),0 0 22px #ff5d6ccc,0 0 44px #ff5d6c59}
+.die.nc{opacity:.4}
+.verdict{display:flex;flex-direction:column;gap:6px;align-items:center;text-align:center}
+.verdict .result{font-size:clamp(28px,8.5vw,40px);line-height:1.1;word-break:break-word}
+.verdict .why{font-size:16px;font-weight:700;line-height:1.4;text-wrap:balance}
+.verdict .why b{font-weight:800}
+.legend{display:flex;flex-wrap:wrap;justify-content:center;gap:4px 14px;font-size:12px;color:var(--muted)}
+.legend span{display:inline-flex;align-items:center;gap:6px}
+.legend i{width:10px;height:10px;border-radius:3px;background:var(--face);opacity:.4}
+.legend i.ok{opacity:1;background:var(--good);box-shadow:0 0 8px var(--good)}
+/* encart des 6 dés : plus haut, les dés n'apparaissent qu'après le choix d'une case */
+/* zone de hauteur fixe (pas de saut du tiroir) ; le cadre épouse les dés avec le même espace sur les 4 côtés */
+.pickzone{height:calc(var(--pick) + 34px);display:flex;align-items:center;justify-content:center}
+.pickrow{padding:12px;gap:8px;border-radius:18px;align-items:center}
+.pickrow.pop{animation:framein .28s cubic-bezier(.2,.85,.25,1) both}
+@keyframes framein{from{opacity:0;transform:scale(.92)}}
+@media (prefers-reduced-motion:reduce){.pickrow.pop{animation:none}}
+.pickph{font-size:14px;font-weight:700;color:var(--muted);text-align:center}
+.pickrow.pop button{animation:pickin .34s cubic-bezier(.2,.9,.3,1.25) both}
+@keyframes pickin{from{opacity:0;transform:translateY(10px) scale(.75)}}
+@media (prefers-reduced-motion:reduce){.pickrow.pop button{animation:none}}
+/* main d'aide : montre où toucher */
+#hand{position:fixed;left:0;top:0;z-index:18;width:58px;pointer-events:none;opacity:0;transition:opacity .4s}
+#hand.on{opacity:1}
+#hand svg{display:block;width:58px;height:auto;overflow:visible;transform-origin:40% 5%;
+  filter:drop-shadow(0 0 8px #46b0ffcc) drop-shadow(0 6px 10px #000a);animation:tap 1.4s ease-in-out infinite}
+#hand .rp{position:absolute;left:23px;top:3px;width:44px;height:44px;margin:-22px 0 0 -22px;border-radius:50%;
+  border:2px solid #fff;box-shadow:0 0 14px var(--blue),inset 0 0 10px var(--blue);opacity:0;animation:rip 1.4s ease-out infinite}
+@keyframes tap{0%,100%{transform:translate(14px,20px) rotate(-10deg)}42%,58%{transform:translate(0,0) rotate(-10deg) scale(.9)}}
+@keyframes rip{0%,46%{opacity:0;transform:scale(.3)}52%{opacity:.95;transform:scale(.45)}100%{opacity:0;transform:scale(1.3)}}
+@media (prefers-reduced-motion:reduce){#hand svg{animation:none;transform:rotate(-10deg)}#hand .rp{animation:none;opacity:.6;transform:scale(.7)}}
 </style>
 
 <div id="app" aria-live="polite"></div>
@@ -335,8 +427,8 @@ function kickText(h){
 }
 function analysisHTML(main){
   const h=analyse(main); if(!h.size) return '<span class="muted">Aucun dé</span>';
-  const a=label(h),k=kickText(h);
-  return (a?'<span class="rank">'+a+'</span>':"")+(a&&k?"\n":"")+k;
+  const a=label(h);
+  return a?'<span class="rank">'+a+'</span>':kickText(h);
 }
 function bestOrder(main){const n=Array(DE_MAX+1).fill(0);main.forEach(v=>n[v]++);return [...main].sort((a,b)=>(n[b]-n[a])||(b-a))}
 const rnd=()=>1+Math.floor(Math.random()*DE_MAX);
@@ -374,7 +466,7 @@ function die(v,cls="",attrs=""){
   return `<div class="die ${cls}" ${attrs} role="img" aria-label="dé ${v}">${p}</div>`;
 }
 const diceRow=(arr,cls="")=>`<div class="dice">${arr.map(v=>die(v,cls)).join("")}</div>`;
-function livesHTML(p){let s="";for(let i=0;i<S.startLives;i++)s+=`<span class="${i<p.lives?"":"off"}">●</span>`;return `<span class="lives" aria-label="${p.lives} vies">${s}</span>`}
+function livesHTML(p){let s="";for(let i=0;i<S.startLives;i++)s+=`<span class="${i<p.lives?"":"off"}">●</span>`;return `<span class="lives" style="--pc:${p.color||"var(--orange)"}" aria-label="${p.lives} vies">${s}</span>`}
 function scoresHTML(withTitles){
   const T=withTitles?titles():[],tt=i=>T.filter(t=>t.w.includes(i)).map(t=>t.t);
   return `<div class="list">`+S.players.map((p,i)=>{const t=tt(i);return `<div class="li ${p.lives<=0?"dead":""}"><span class="name ${t.length?"wrap":""}">${nm(i)}${t.length?`<span class="ptitle" style="--pc:${pc(i)}"> – ${t.join(", ")}</span>`:""}</span>${livesHTML(p)}</div>`}).join("")+`</div>`}
@@ -389,6 +481,7 @@ function render(){
   const srcDice=app.querySelector(".real .dice"),srcY=srcDice&&overlay===annOverlay&&lastOv!==annOverlay?srcDice.getBoundingClientRect().top:null;
   if(overlay){app.insertAdjacentHTML("beforeend",overlay());if(overlay===lastOv)app.lastElementChild.classList.add("noanim")}
   app.classList.toggle("annopen",overlay===annOverlay);
+  {const cl=app.querySelector(".csheet .combos");if(cl)cl.classList.toggle("fit",cl.scrollHeight<=cl.clientHeight+1)}
   /* les vrais dés remontent au-dessus du tiroir */
   const pk=app.querySelector(".peek .dice");
   if(pk&&srcY!=null&&pk.animate&&!matchMedia("(prefers-reduced-motion:reduce)").matches){
@@ -401,9 +494,13 @@ function render(){
     if(dy&&tb2.animate&&!matchMedia("(prefers-reduced-motion:reduce)").matches)
       tb2.animate([{transform:`translateY(${dy}px)`},{transform:"none"}],{duration:520,easing:"cubic-bezier(.2,.85,.25,1)"});
   }
+  const hadRoll=rollingIdx.size>0;
+  startTumbles();
   rollingIdx.clear(); save();
+  if(S.phase==="turn")drawCombos(hadRoll);
   const r=document.getElementById("swipe"); if(r) bindSwipe(r);
   if(S.phase==="turn")setupDrawer();else{DR=null;drawerOpen=false}
+  if(typeof armHint==="function")armHint();
 }
 
 const titleBlock=()=>`<div class="stack" id="tblock" style="gap:22px">
@@ -455,7 +552,7 @@ const VIEWS={
           <p class="hint">Les couleurs grisées sont déjà prises</p>`:""}</div>`
       :`<div class="big">${nm(i)}</div>`}
       <div class="card focus"><div class="label center">Le plus gros dé commence</div>
-        <div class="dice">${die(v||0,v&&rollingIdx.has("f")?"rolling":"")}</div>
+        <div class="dice">${die(v||0,v&&rollingIdx.has("f")?"tumble":"")}</div>
         ${v?"":`<button class="btn block" data-a="froll" ${nameOK?"":"disabled"}>Lancer le dé</button>${shakeHint()}`}
       </div>
       <div class="spacer"></div>
@@ -474,7 +571,7 @@ const VIEWS={
     return `<div class="spacer"></div>
       <div class="stack" style="gap:14px"><div class="label center">Reprise de la partie</div>
         ${w!=null?`<p class="lead muted">Passe le téléphone à</p><div class="big">${nm(w)}</div>`:""}
-        <p class="${w!=null?"hint":"lead"}">${S.resumeMsg}</p></div>
+        ${S.resumeMsg?`<p class="${w!=null?"hint":"lead"}">${S.resumeMsg}</p>`:""}</div>
       <div class="spacer"></div>
       <button class="btn block" data-a="resgo">${w!=null?"C'est moi":"Continuer"}</button>`;
   },
@@ -495,13 +592,13 @@ const VIEWS={
         <button class="btn" style="align-self:center;min-width:220px" data-a="roll">Lancer les dés</button>${shakeHint()}</section>
       <div class="spacer"></div>`;
     return `${topbar(S.cur)}
-      ${!S.roundStart?`<div class="card compact fadeopen"><div class="label">Annonce de ${nm(S.from)}</div>
+      ${!S.roundStart?`<div class="card compact prevann"><div class="label">Annonce de ${nm(S.from)}</div>
         <div class="row" style="gap:12px"><div class="dice" style="justify-content:flex-start">${S.prev.map(v=>die(v,"s")).join("")}</div>
         <div class="analysis small grow" style="text-align:left">${analysisHTML(S.prev)}</div></div></div>`:""}
       <div class="spacer"></div>
-      <section class="real" aria-label="Tes dés">
-        <div class="dice">${S.real.map((v,i)=>die(v,[S.roundStart?"":S.locked[i]?"locked":"tap",S.marked[i]?"marked":"",rollingIdx.has(i)?"rolling":""].join(" "),`data-a="mark" data-i="${i}"`)).join("")}</div>
-        <div class="analysis">${analysisHTML(S.real)}</div>
+      <section class="real" aria-label="Tes dés" style="--pc:${pc(S.cur)}">
+        <div class="dice">${S.real.map((v,i)=>die(v,[S.roundStart?"":S.locked[i]?"locked":"tap",S.marked[i]?"marked":"",rollingIdx.has(i)?"tumble":""].join(" "),`data-a="mark" data-i="${i}"`)).join("")}</div>
+        <div class="analysis ${rollingIdx.size?"late":""}">${analysisHTML(S.real)}</div>
         <div class="rr fadeopen">${nMarked?`<button class="btn sm" data-a="reroll">Relancer ${nMarked} ${nMarked>1?"dés":"dé"}</button>${shakeHint()}`
           :canReroll?`<p class="hint">Touche un dé pour le relancer (une fois par dé)</p>`:S.roundStart?"":`<p class="hint">Tous tes dés ont été relancés</p>`}</div>
       </section>
@@ -535,12 +632,11 @@ const VIEWS={
       <div class="spacer"></div>
       <section class="card revealcard ${done?(L.honest?"good":"bad"):"wait"}" id="rcard">
         <div class="label center">Les vrais dés</div>
-        <div class="dice" id="rdice">${disp.map((v,k)=>k<shown?die(v):die(0,"down")).join("")}</div>
-        ${done?`<div class="analysis">${analysisHTML(L.real)}</div><div class="result ${L.honest?"good":"bad"}">${L.honest?"Honnête !":"Menteur !"}</div>`
-          :`<div class="meter" id="meter" style="--p:${revealN?L.plan[revealN-1].after:L.p0}"><span class="l">Menteur</span><span class="r">Honnête</span><i></i></div>`}
+        <div class="dice" id="rdice">${disp.map((v,k)=>k<shown?die(v,glowCls(L,k,shown)):die(0,"down")).join("")}</div>
+        ${done?verdictHTML(L):""}
       </section>
       <div class="spacer"></div>
-      ${done?`<div class="card compact"><p class="lead">${nm(L.loser)} perd une vie ${livesHTML(P(L.loser))}</p></div>
+      ${done?`<div class="card compact"><p class="lead">${L.honest?`${nm(L.challenger)} a douté à tort de ${nm(L.announcer)} et perd une vie`:`${nm(L.challenger)} a démasqué ${nm(L.announcer)}, qui perd une vie`} ${livesHTML(P(L.loser))}</p></div>
       <button class="btn block" data-a="next">${S.players.some(p=>p.lives<=0)?"Voir le résultat":"Manche suivante"}</button>`:`<div style="height:52px"></div>`}`;
   },
   over(){
@@ -577,6 +673,24 @@ const menuOverlay=()=>`<div class="sheet-bg top" data-a="closeov"><div class="sh
   <button class="btn ghost block" data-a="quit">Sauvegarder et quitter</button>
   ${menuConfirm?`<button class="btn block danger" data-a="abandon">Oui, abandonner la partie</button>`:`<button class="btn ghost block" data-a="askabandon">Abandonner la partie</button>`}
 </div></div>`;
+/* rappel des combinaisons, de la plus faible à la plus forte */
+const COMBOS=[
+  ["Dés seuls","Aucune combinaison, le plus haut dé compte",[6,4,3,2,1]],
+  ["Paire","2 dés identiques",[4,4]],
+  ["Double paire","2 paires",[5,5,2,2]],
+  ["Brelan","3 dés identiques",[3,3,3]],
+  ["Petite suite","1 à 5",[1,2,3,4,5]],
+  ["Grande suite","2 à 6",[2,3,4,5,6]],
+  ["Full","Un brelan et une paire",[6,6,6,2,2]],
+  ["Carré","4 dés identiques",[5,5,5,5]],
+  ["Poker","5 dés identiques, imbattable en 6",[6,6,6,6,6]]];
+const combosOverlay=()=>`<div class="sheet-bg" data-a="closeov"><div class="sheet csheet" data-stop="1">
+  <span class="grab" aria-hidden="true"></span>
+  <div class="label center">Combinaisons</div>
+  <p class="hint">De la plus faible à la plus forte</p>
+  <div class="combos">${COMBOS.map(([n,d,v])=>`<div class="combo"><div class="cn"><b>${n}</b><span>${d}</span></div><div class="dice">${v.map(x=>die(x,"s")).join("")}</div></div>`).join("")}</div>
+  <div class="cfoot"><p class="hint">À combinaison égale, la plus haute valeur gagne, puis les dés seuls. Seuls les dés annoncés comptent.</p>
+  <button class="btn ghost block" data-a="closeov">Fermer</button></div></div></div>`;
 const scoresOverlay=()=>`<div class="sheet-bg top" data-a="closeov"><div class="sheet top" data-stop="1"><div class="label center">Scores</div>${scoresHTML()}<button class="btn ghost block" data-a="closeov">Fermer</button></div></div>`;
 const confirmOverlay=()=>`<div class="sheet-bg"><div class="sheet" data-stop="1">
   ${!S.roundStart?`<div class="label">Annonce reçue</div>${diceRow(S.prev)}<div class="analysis">${analysisHTML(S.prev)}</div>`:""}
@@ -584,18 +698,21 @@ const confirmOverlay=()=>`<div class="sheet-bg"><div class="sheet" data-stop="1"
   <div class="row"><button class="btn ghost" data-a="closeov">Retour</button><button class="btn grow" data-a="confirm">Confirmer et poser le téléphone</button></div></div></div>`;
 
 function annOverlay(){return ""}
+let pickWasOn=false;
 function drawerHTML(){
   const prevH=analyse(S.prev),annH=analyse(S.ann),ok=annH.size>0&&(S.roundStart||cmp(annH,prevH)>0);
-  const prevTxt=(label(prevH)+" "+kickText(prevH).toLowerCase()).trim();
+  /* les 6 dés n'apparaissent qu'une fois une case choisie ; l'animation ne joue qu'à leur apparition */
+  const picking=S.sel>=0,appear=picking&&!pickWasOn;pickWasOn=picking;
   return `<div class="drawer" id="drawer">
     <div class="dhead" data-a="dtoggle"><span class="grab" aria-hidden="true"></span>
-      <span class="chev" aria-hidden="true"><i></i><i></i></span><span class="dtitle">Glisse vers le haut pour annoncer</span></div>
+      <span class="chev" aria-hidden="true"><svg viewBox="0 0 26 20"><polyline class="f" points="4,10 13,2 22,10"/><polyline points="4,18 13,10 22,18"/></svg></span><span class="dtitle">Glisse vers le haut pour annoncer</span>
+      <button class="combos-btn" data-a="combos">Combinaisons</button></div>
     <div class="dbody">
-    ${!S.roundStart?`<p class="beat ${annH.size?(ok?"ok":"no"):""}">${annH.size&&ok?"Bat":"À battre :"} <b>${prevTxt}</b></p>`:""}
-    <div class="pickrow">${[1,2,3,4,5,6].map(v=>`<button data-a="pick" data-v="${v}" aria-label="Choisir ${v}">${die(v,"p tap")}</button>`).join("")}</div>
+    <div class="pickzone">${picking?`<div class="pickrow ${appear?"pop":""}">${[1,2,3,4,5,6].map((v,k)=>`<button data-a="pick" data-v="${v}" aria-label="Choisir ${v}" style="animation-delay:${60+k*35}ms">${die(v,"p tap")}</button>`).join("")}</div>`
+      :`<p class="pickph">${S.ann.some(v=>!v)?"Touche une case vide pour choisir son dé":"Touche une case pour changer son dé"}</p>`}</div>
     <div class="dice">${S.ann.map((v,i)=>die(v,"tap "+(S.sel===i?"sel":""),`data-a="slot" data-i="${i}"`)).join("")}</div>
     <p class="hint one">Appui long sur un dé pour l'enlever</p>
-    <div class="analysis">${annH.size?analysisHTML(S.ann):'<span class="muted">Choisis tes dés</span>'}</div>
+    <div class="analysis ${annH.size&&!ok?"no":""}">${annH.size?analysisHTML(S.ann):'<span class="muted">Choisis tes dés</span>'}</div>
     <div class="row"><button class="btn ghost sm erase" data-a="clear">Effacer</button><button class="btn ghost sm" data-a="copy">Mes dés</button>
       <button class="btn grow" data-a="confirm" ${ok?"":"disabled"}>Annoncer</button></div>
     </div></div>`;
@@ -607,8 +724,12 @@ function setupDrawer(){
   const head=d.querySelector(".dhead"),real=app.querySelector(".real"),an=real&&real.querySelector(".analysis");
   const H=d.offsetHeight,hh=head.offsetHeight,closed=H-hh;
   app.style.setProperty("--headH",hh+"px");
-  const openTop=innerHeight-H,lift=an?Math.min(0,openTop-14-an.getBoundingClientRect().bottom):0;
-  DR={d,real,closed,lift,t:drawerOpen?1:0};setT(DR.t,false);
+  if(real){real.style.transition="none";real.style.transform=""}
+  const openTop=innerHeight-H;let lift=an?Math.min(0,openTop-14-an.getBoundingClientRect().bottom):0;
+  /* les vrais dés remontent, mais jamais par-dessus l'annonce reçue */
+  const card=app.querySelector(".prevann");
+  if(card&&real)lift=Math.max(lift,Math.min(0,card.getBoundingClientRect().bottom+10-real.getBoundingClientRect().top));
+  DR={d,real,closed,lift,t:drawerOpen?1:0};d.classList.toggle("open",drawerOpen);setT(DR.t,false);
 }
 function setT(t,anim){
   if(!DR)return;DR.t=t;const {d,real}=DR,tr=anim?"transform .34s cubic-bezier(.2,.85,.25,1)":"none";
@@ -616,14 +737,14 @@ function setT(t,anim){
   if(real){real.style.transition=tr;real.style.transform=`translateY(${t*DR.lift}px)`}
   app.style.setProperty("--t",t);
 }
-function snap(open){drawerOpen=open;setT(open?1:0,true);if(DR)DR.d.classList.toggle("open",open)}
+function snap(open){drawerOpen=open;setT(open?1:0,true);if(DR)DR.d.classList.toggle("open",open);armHint()}
 let dg=null;
 app.addEventListener("pointerdown",e=>{
   if(!DR||!e.target.closest("#drawer"))return;
   dg={y:e.clientY,x:e.clientX,t0:DR.t,on:false,id:e.pointerId,hist:[[performance.now(),e.clientY]]};
 });
 app.addEventListener("pointermove",e=>{
-  if(!dg||e.pointerId!==dg.id||!DR)return;const dy=e.clientY-dg.y,dx=e.clientX-dg.x;
+  if(!dg||er||e.pointerId!==dg.id||!DR)return;const dy=e.clientY-dg.y,dx=e.clientX-dg.x;
   if(!dg.on){if(Math.abs(dy)<8||Math.abs(dy)<Math.abs(dx))return;dg.on=true;if(lp){clearTimeout(lp.t);lp=null}
     try{DR.d.setPointerCapture(e.pointerId)}catch(_){}}
   dg.hist.push([performance.now(),e.clientY]);if(dg.hist.length>6)dg.hist.shift();
@@ -636,7 +757,72 @@ function endDg(e){
   snap(v<-.35?true:v>.35?false:DR.t>.5);
 }
 app.addEventListener("pointerup",endDg);app.addEventListener("pointercancel",endDg);
-window.addEventListener("resize",()=>{if(S.phase==="turn")setupDrawer()});
+window.addEventListener("resize",()=>{if(S.phase==="turn"){drawCombos(false);setupDrawer()}});
+
+/* ---------- lancer : les points défilent de plus en plus lentement et le dé gigote, comme à la révélation ---------- */
+function setPips(el,v){const on=PIPS[v-1];[...el.children].forEach((p,k)=>p.className=on.includes(k+1)?"on":"");el.setAttribute("aria-label","dé "+v)}
+function startTumbles(){
+  const els=[...app.querySelectorAll(".die.tumble")];if(!els.length)return;
+  const still=matchMedia("(prefers-reduced-motion:reduce)").matches;let max=0;
+  els.forEach(el=>{
+    const v=+(el.getAttribute("aria-label")||"").replace(/\D/g,"")||1,ms=Math.round(560+Math.random()*320);
+    max=Math.max(max,ms);el.style.setProperty("--td",ms+"ms");if(still)return;
+    const t0=performance.now();let cur=v,delay=38;
+    const step=()=>{
+      if(!el.isConnected)return;
+      if(performance.now()-t0>=ms-70){setPips(el,v);return}
+      let n;do n=rnd();while(n===cur);cur=n;setPips(el,n);
+      delay*=1.2;setTimeout(step,delay);
+    };
+    step();
+  });
+  app.style.setProperty("--late",(still?0:max)+"ms");
+}
+/* ---------- lignes qui relient les dés d'une même combinaison, dans la couleur du joueur ----------
+   la combinaison la plus forte (ou la seule) en trait épais, la seconde (full, double paire) en trait fin */
+function drawCombos(late){
+  const box=app.querySelector(".real .dice");if(!box)return;
+  box.querySelector(".cline")?.remove();
+  const els=[...box.querySelectorAll(".die")],vals=S.real;if(!vals.length||els.length!==vals.length)return;
+  const h=analyse(vals);let groups=[];
+  if(h.rank===R.PETITE_SUITE||h.rank===R.GRANDE_SUITE)groups=[vals.map((_,i)=>i)];
+  else groups=h.vals.map(v=>vals.map((x,i)=>x===v?i:-1).filter(i=>i>=0));
+  groups=groups.filter(g=>g.length>=2);if(!groups.length)return;
+  const bottom=Math.max(...els.map(e=>e.offsetTop+e.offsetHeight))+5;
+  const spans=[];let paths="";
+  groups.forEach((g,k)=>{
+    const xs=g.map(i=>els[i].offsetLeft+els[i].offsetWidth/2),a=Math.min(...xs),b=Math.max(...xs);
+    const clash=spans.some(([p,q])=>a<=q&&b>=p),y=bottom+(k?6:8)+(clash?8:0);spans.push([a,b]);
+    const d=xs.map(x=>`M${x} ${bottom}V${y}`).join("")+`M${a} ${y}H${b}`;
+    paths+=`<path d="${d}" stroke-width="${k?2:4}" class="${k?"sec":""}"/>`;
+  });
+  box.insertAdjacentHTML("beforeend",`<svg class="cline ${late?"late":""}" aria-hidden="true">${paths}</svg>`);
+}
+
+/* fenêtre des combinaisons : se rabat en glissant vers le bas, comme le tiroir */
+let sd=null;
+app.addEventListener("pointerdown",e=>{
+  const sh=e.target.closest(".csheet");if(!sh)return;
+  const list=sh.querySelector(".combos");
+  if(e.target.closest(".combos")&&!list.classList.contains("fit"))return;   // la liste défile : on la laisse faire
+  sd={sh,y:e.clientY,id:e.pointerId,on:false,dy:0,hist:[[performance.now(),e.clientY]]};
+});
+app.addEventListener("pointermove",e=>{
+  if(!sd||e.pointerId!==sd.id)return;const dy=e.clientY-sd.y;
+  if(!sd.on){if(Math.abs(dy)<8)return;if(dy<0){sd=null;return}sd.on=true;try{sd.sh.setPointerCapture(e.pointerId)}catch(_){}}
+  sd.dy=Math.max(0,dy);sd.hist.push([performance.now(),e.clientY]);if(sd.hist.length>6)sd.hist.shift();
+  sd.sh.style.transition="none";sd.sh.style.transform=`translateY(${sd.dy}px)`;
+});
+function endSd(e){
+  if(!sd||(e&&e.pointerId!==sd.id))return;const g=sd;sd=null;if(!g.on)return;
+  skipClick=true;setTimeout(()=>skipClick=false,0);
+  const [t1,y1]=g.hist[0],[t2,y2]=g.hist[g.hist.length-1],v=(y2-y1)/Math.max(1,t2-t1);
+  if(g.dy>g.sh.offsetHeight*.3||v>.45){
+    g.sh.style.transition="transform .22s cubic-bezier(.4,0,1,1)";g.sh.style.transform="translateY(100%)";
+    setTimeout(()=>{if(overlay===combosOverlay){overlay=null;render()}},210);
+  }else{g.sh.style.transition="transform .28s cubic-bezier(.3,1.4,.5,1)";g.sh.style.transform=""}
+}
+app.addEventListener("pointerup",endSd);app.addEventListener("pointercancel",endSd);
 
 /* glisser-déposer pour réorganiser ses vrais dés */
 let dd=null;
@@ -647,7 +833,7 @@ app.addEventListener("pointerdown",e=>{
 });
 app.addEventListener("pointermove",e=>{
   if(!dd||e.pointerId!==dd.id)return;const dx=e.clientX-dd.x,dy=e.clientY-dd.y;
-  if(!dd.on){if(Math.hypot(dx,dy)<8)return;dd.on=true;dd.d.classList.add("dragging");try{dd.d.setPointerCapture(e.pointerId)}catch(_){}}
+  if(!dd.on){if(Math.hypot(dx,dy)<8)return;dd.on=true;dd.d.classList.add("dragging");dd.d.parentElement.classList.add("drag-on");try{dd.d.setPointerCapture(e.pointerId)}catch(_){}}
   dd.d.style.transform=`translate(${dx}px,${dy}px) scale(1.12)`;
   dd.to=Math.max(0,Math.min(dd.els.length-1,dd.from+Math.round(dx/dd.w)));
   dd.els.forEach((el,k)=>{if(el===dd.d)return;let sh=0;
@@ -669,7 +855,7 @@ function startTurn(){
   drawerOpen=false;
   S.locked=Array(NB_DES).fill(false);S.marked=Array(NB_DES).fill(false);
   S.ann=S.roundStart?Array(NB_DES).fill(0):[...S.prev,...Array(NB_DES).fill(0)].slice(0,NB_DES);
-  S.sel=S.ann.findIndex(v=>!v); S.phase="turn";
+  S.sel=-1; pickWasOn=false; S.phase="turn";
 }
 function rollAll(){
   if(!(S.phase==="turn"&&S.roundStart&&!S.rolled)) return;
@@ -693,9 +879,9 @@ const A={
   resume(){S=S._resume;overlay=null;
     const ph=S.phase;if(ph==="reveal"&&S.last)S.last.done=true;
     if(ph==="fplay"){S.phase="fhand";return}
-    const who={turn:S.cur}[ph], msg={turn:"Reprise de ton tour.",table:"Pose le téléphone sur la table pour l'annonce de "+esc(P(S.cur)?.name||""),
+    const who={turn:S.cur}[ph], msg={turn:"",table:"Pose le téléphone sur la table pour l'annonce de "+esc(P(S.cur)?.name||""),
       reveal:"Résultat de la dernière manche.",fres:"Résultats du premier dé."}[ph];
-    if(msg){S.resumeTo=ph;S.resumeWho=who??null;S.resumeMsg=msg;S.phase="resume"}},
+    if(msg!=null){S.resumeTo=ph;S.resumeWho=who??null;S.resumeMsg=msg;S.phase="resume"}},
   rules(){const r=S._resume;S=fresh();S._resume=r;S.phase="rules"},
   home(){const live=S.players.length&&!["config","rules","over","title"].includes(S.phase)?S:S._resume;S=fresh();if(live)S._resume=live},
   nb(e){nbPlayers=Math.min(12,Math.max(2,nbPlayers+ +e.dataset.d))},
@@ -711,12 +897,13 @@ const A={
   roll(){rollAll();return "done"},
   mark(e){const i=+e.dataset.i;if(!S.roundStart&&!S.locked[i])S.marked[i]=!S.marked[i]},
   reroll(){reroll();return "done"},
-  slot(e){S.sel=+e.dataset.i},
-  pick(e){let i=S.sel;if(i==null||i<0)i=nextEmpty(-1);if(i<0)return;
+  slot(e){const i=+e.dataset.i;S.sel=S.sel===i?-1:i},
+  pick(e){const i=S.sel;if(i==null||i<0)return;
     S.ann[i]=+e.dataset.v;S.sel=nextEmpty(i)},
   copy(){S.ann=sortHand(S.real);S.sel=-1},
-  clear(){S.ann=Array(NB_DES).fill(0);S.sel=0},
+  clear(){S.ann=Array(NB_DES).fill(0);S.sel=-1},
   scores(){overlay=scoresOverlay},
+  combos(){overlay=combosOverlay},
   tdie(e){rerollTitle(+e.dataset.i,true);buzz();return "done"},
   cpick(){S.first.palette=!S.first.palette},
   setcol(e){const F=S.first,i=F.queue[F.pos],c=e.dataset.c,o=S.players.findIndex(p=>p.color===c);
@@ -731,13 +918,13 @@ const A={
   closeov(){overlay=null},
   announce(){snap(true);return "done"},
   dtoggle(){snap(!drawerOpen);return "done"},
-  confirm(){overlay=null;drawerOpen=false;S.target=null;S.ann=[...sortHand(S.ann),...Array(NB_DES).fill(0)].slice(0,NB_DES);S.phase="table"},
+  confirm(){overlay=null;drawerOpen=false;(S.annSeen||(S.annSeen={}))[S.cur]=1;S.target=null;S.ann=[...sortHand(S.ann),...Array(NB_DES).fill(0)].slice(0,NB_DES);S.phase="table"},
   back(){S.phase="turn"},
   target(e){S.target=+e.dataset.i},
   next(){if(S.players.some(p=>p.lives<=0)){S.phase="over";return}
     S.cur=S.last.loser;S.roundStart=true;S.rolled=false;S.prev=[];S.real=[];S.from=null;
     S.handoff={msg:"Nouvelle manche, c'est toi qui lances."};S.phase="handoff"},
-  replay(){S.players.forEach(p=>p.lives=S.startLives);resetStats();newFirst(S.players.map((_,i)=>i),false,false)},
+  replay(){S.players.forEach(p=>p.lives=S.startLives);S.annSeen={};resetStats();newFirst(S.players.map((_,i)=>i),false,false)},
 };
 /* ---------- Statistiques ---------- */
 const st0=()=>({ann:0,lies:0,acc:0,accLies:0,bluffs:0,cry:0,cryRight:0,accused:0,accHonest:0,accLied:0});
@@ -790,25 +977,74 @@ function liar(){
   S.target=null;S.phase="reveal";revealN=0;render();runReveal();
 }
 /* --- suspense : probabilité que l'annonceur soit honnête selon les dés déjà révélés --- */
-function honestP(real,known,annH){
-  const unk=real.map((_,i)=>i).filter(i=>!known.has(i)),arr=real.map((v,i)=>known.has(i)?v:0);
-  let ok=0,tot=0;const rec=k=>{if(k===unk.length){tot++;if(cmp(analyse(arr),annH)>=0)ok++;return}for(let v=1;v<=6;v++){arr[unk[k]]=v;rec(k+1)}};
-  rec(0);return ok/tot;
+/* Les dés sont toujours rangés de la même façon (combinaison à gauche, puis dés seuls décroissants) :
+   on ne garde que les mains qui, une fois rangées, commencent par les dés déjà retournés.
+   Ex. : 5, 5 puis 6 => il n'y a pas d'autre 5, sinon il serait avant le 6. */
+function honestP(pre,annH){
+  const arr=[...pre,...Array(NB_DES-pre.length).fill(0)];let ok=0,tot=0;
+  const rec=j=>{
+    if(j===NB_DES){
+      if(pre.length){const s=sortHand(arr);for(let x=0;x<pre.length;x++)if(s[x]!==pre[x])return}
+      tot++;if(cmp(analyse(arr),annH)>=0)ok++;return}
+    for(let v=1;v<=DE_MAX;v++){arr[j]=v;rec(j+1)}};
+  rec(pre.length);return tot?ok/tot:0;
 }
 /* les dés sont rangés puis retournés de gauche à droite ; on calcule après chaque dé si l'issue est scellée */
 function planReveal(real,annH,order){
-  const known=new Set(),steps=[];let p=honestP(real,known,annH);const p0=p;
-  for(const i of order){
-    known.add(i);const q=honestP(real,known,annH);
+  const steps=[];let p=honestP([],annH);const p0=p;
+  order.forEach((i,k)=>{
+    const q=honestP(order.slice(0,k+1).map(j=>real[j]),annH);
     steps.push({i,before:p,after:q,sealed:p>0&&p<1&&(q===0||q===1)});p=q;
-  }
+  });
   return {steps,p0};
+}
+/* --- lueur de chaque dé révélé ---
+   vert : le dé correspond à un dé annoncé (ou, si l'annonce tient, il fait partie de ce qui la bat)
+   rouge : il prend la place d'un dé annoncé qui manque, alors que l'annonce ne tient pas
+   grisé (à la fin) : dé en trop, il ne compte pas
+   Les dés conformes s'allument tout de suite ; les autres seulement quand l'issue est certaine, pour garder le suspense. */
+function glowMarks(L){
+  const vals=L.order.map(i=>L.real[i]),left={};
+  L.ann.forEach(v=>left[v]=(left[v]||0)+1);
+  const M=vals.map(v=>left[v]>0?(left[v]--,{c:"ok",sure:true}):null);
+  let miss=Object.values(left).reduce((a,b)=>a+b,0);
+  const rh=analyse(L.real),cnt={};L.real.forEach(v=>cnt[v]=(cnt[v]||0)+1);
+  const suite=rh.rank===R.PETITE_SUITE||rh.rank===R.GRANDE_SUITE;
+  return vals.map((v,j)=>{
+    if(M[j])return M[j];
+    if(L.honest&&(suite||cnt[v]>=2)){if(miss>0)miss--;return {c:"ok",sure:false}}
+    if(miss>0){miss--;return {c:L.honest?"ok":"ko",sure:false}}
+    return {c:"",sure:false};
+  });
+}
+function glowCls(L,k,shown){
+  const m=glowMarks(L)[k],p=L.done?(L.honest?1:0):(shown?L.plan[shown-1].after:L.p0);
+  if(m.c&&(m.sure||p===0||p===1))return m.c;
+  return L.done&&!m.c?"nc":"";
+}
+function paintGlow(){
+  const box=document.getElementById("rdice"),L=S.last;if(!box||!L)return;
+  [...box.children].forEach((el,k)=>{if(k>=revealN)return;const c=glowCls(L,k,revealN);
+    el.classList.toggle("ok",c==="ok");el.classList.toggle("ko",c==="ko");el.classList.toggle("nc",c==="nc")});
+}
+/* --- verdict expliqué en une phrase --- */
+function verdictHTML(L){
+  const rh=analyse(L.real),ah=analyse(L.ann),c=cmp(rh,ah);
+  const full=h=>{const a=label(h),k=kickText(h);return a&&k?a+", "+k.charAt(0).toLowerCase()+k.slice(1):a||k||"rien"};
+  const same=label(rh)&&label(rh)===label(ah),rt=same?full(rh):(label(rh)||full(rh)),at=same?full(ah):(label(ah)||full(ah));
+  const how=c>0?"mieux que":c===0?"exactement":"moins que";
+  const marks=glowMarks(L).map(m=>m.c||"nc"),has=x=>marks.includes(x);
+  return `<div class="verdict">
+      <div class="result ${L.honest?"good":"bad"}">${nm(L.announcer)} ${L.honest?"disait vrai":"a bluffé"}</div>
+      <p class="why">${label(rh)?`<b>${label(rh)}</b>${kickText(rh)?`,<br>${kickText(rh).charAt(0).toLowerCase()+kickText(rh).slice(1)}`:""}`:`<b>${kickText(rh)}</b>`}</p>
+    </div>
+    ${has("nc")?`<div class="legend"><span><i></i>Dés grisés : ils ne comptent pas</span></div>`:""}`;
 }
 let revealN=0,revealTimer=null;
 const wait=ms=>new Promise(r=>{revealTimer=setTimeout(r,ms)});
 async function runReveal(){
   const L=S.last,me=L;
-  await wait(2600);                                   // on laisse mijoter
+  await wait(550);                                    // très courte attente avant le premier dé
   for(let k=0;k<L.plan.length;k++){
     if(S.last!==me||S.phase!=="reveal")return;
     const st=L.plan[k],tension=Math.min(st.before,1-st.before);   // 0 = joué d'avance, 0.5 = tout se joue
@@ -816,8 +1052,7 @@ async function runReveal(){
     if(st.sealed){card&&card.classList.add("tense");await wait(1500+Math.random()*700);await spin(k,st.i,true);}
     else if(tension>.2&&Math.random()<.35){await wait(500+tension*900);await spin(k,st.i,false);}   // feinte
     else{await wait(450+tension*1400);place(k,L.real[st.i]);}
-    revealN=k+1;card&&card.classList.remove("tense");
-    const m=document.getElementById("meter");if(m)m.style.setProperty("--p",st.after);
+    revealN=k+1;card&&card.classList.remove("tense");setTimeout(paintGlow,140);
   }
   await wait(900);
   if(S.last!==me)return;
@@ -837,12 +1072,54 @@ async function spin(slot,i,decisive){
   place(slot,real,"rolling");buzz();
 }
 
-/* appui long sur un dé de l'annonce pour l'enlever */
-let lp=null,skipClick=false;
+/* appui long sur un dé de l'annonce pour l'enlever, puis glisser pour en enlever d'autres :
+   cadre rouge sur chaque dé survolé, flèches rouges vers les voisins ; les dés disparaissent au relâcher */
+let lp=null,skipClick=false,er=null;
+/* double chevron vers la gauche (le plus clair à l'extérieur, comme le chevron du tiroir) ; retourné pour la droite */
+const ECHEV=`<svg viewBox="0 0 24 22"><polyline class="f" points="10,3 3,11 10,19"/><polyline points="20,3 13,11 20,19"/></svg>`;
+const slotEls=()=>[...app.querySelectorAll('#drawer [data-a="slot"]')];
 app.addEventListener("pointerdown",e=>{
   const d=e.target.closest('[data-a="slot"]');if(!d)return;const i=+d.dataset.i;if(!S.ann[i])return;
-  lp={x:e.clientX,y:e.clientY,t:setTimeout(()=>{lp=null;skipClick=true;S.ann[i]=0;S.sel=i;render();buzz()},450)};
+  const id=e.pointerId;
+  lp={x:e.clientX,y:e.clientY,t:setTimeout(()=>{lp=null;startErase(i,id)},300)};
 });
+function startErase(i,id){
+  const els=slotEls();if(!els[i])return;
+  dg=null;hideHint();er={set:new Set([i]),id,cur:i};
+  const row=els[i].parentElement;row.classList.add("erasing");
+  try{row.setPointerCapture(id)}catch(_){}
+  paintErase(true);buzz();
+}
+function paintErase(arrows){
+  const els=slotEls();if(!els.length||!er)return;
+  els.forEach((el,k)=>el.classList.toggle("erase",er.set.has(k)));
+  if(!arrows)return;
+  const row=els[0].parentElement;row.querySelector(".earrows")?.remove();
+  /* flèches centrées verticalement sur le dé, de part et d'autre, par-dessus les dés voisins */
+  const el=els[er.cur],x=el.offsetLeft,w=el.offsetWidth,y=el.offsetTop+el.offsetHeight/2;
+  let h="";
+  if(er.cur>0)h+=`<span class="earrow l" style="left:${x-2-24}px;top:${y-11}px">${ECHEV}</span>`;
+  if(er.cur<NB_DES-1)h+=`<span class="earrow r" style="left:${x+w+2}px;top:${y-11}px">${ECHEV}</span>`;
+  row.insertAdjacentHTML("beforeend",`<div class="earrows" aria-hidden="true">${h}</div>`);
+}
+app.addEventListener("pointermove",e=>{
+  if(!er||e.pointerId!==er.id)return;
+  const els=slotEls(),k=els.findIndex(el=>{const r=el.getBoundingClientRect();return e.clientX>=r.left-4&&e.clientX<=r.right+4&&Math.abs(e.clientY-(r.top+r.height/2))<r.height*1.6});
+  if(k<0||!S.ann[k]||k===er.cur)return;
+  if(!er.set.has(k)){er.set.add(k);buzz()}
+  er.cur=k;paintErase(true);
+});
+function endErase(e,cancel){
+  if(!er||(e&&e.pointerId!==er.id))return;const g=er;er=null;
+  skipClick=true;setTimeout(()=>skipClick=false,0);
+  const els=slotEls(),row=els[0]&&els[0].parentElement;
+  if(row){row.classList.remove("erasing");row.querySelector(".earrows")?.remove()}
+  if(cancel){els.forEach(el=>el.classList.remove("erase"));return}
+  g.set.forEach(k=>els[k]&&els[k].classList.add("vanish"));
+  setTimeout(()=>{g.set.forEach(k=>S.ann[k]=0);S.sel=Math.min(...g.set);render()},190);
+}
+app.addEventListener("pointerup",e=>endErase(e,false));
+app.addEventListener("pointercancel",e=>endErase(e,true));
 const cancelLp=e=>{if(lp&&(e.type!=="pointermove"||Math.hypot(e.clientX-lp.x,e.clientY-lp.y)>10)){clearTimeout(lp.t);lp=null}};
 ["pointerup","pointercancel","pointermove"].forEach(t=>app.addEventListener(t,cancelLp));
 app.addEventListener("contextmenu",e=>{if(e.target.closest(".die"))e.preventDefault()});
@@ -928,13 +1205,53 @@ function titleTick(first){
     titleTick();
   },first?350:550+Math.random()*Math.random()*3000);
 }
+/* ---------- main d'aide pour l'annonce ----------
+   Tiroir ouvert et joueur inactif : la main montre une case vide, puis (une fois la case choisie) un des 6 dés.
+   Délai : 2 s à la première annonce de chaque joueur, 4 s ensuite. Disparaît au moindre toucher. */
+document.body.insertAdjacentHTML("beforeend",`<div id="hand" aria-hidden="true"><span class="rp"></span>
+  <svg viewBox="0 0 72 84"><g fill="#fff" opacity=".9">
+    <rect x="22" y="2" width="14" height="46" rx="7"/>
+    <rect x="35" y="30" width="12" height="24" rx="6"/><rect x="45" y="33" width="11" height="22" rx="5.5"/><rect x="54" y="37" width="9.5" height="19" rx="4.75"/>
+    <rect x="20" y="38" width="44" height="34" rx="14"/>
+    <rect x="5" y="36" width="12" height="32" rx="6" transform="rotate(-35 11 52)"/>
+    <path d="M12 60 Q16 52 24 46 L30 46 L30 80 L27 80 Q14 74 12 60 Z"/>
+    <rect x="27" y="66" width="32" height="16" rx="6"/></g></svg></div>`);
+const handEl=document.getElementById("hand");
+let hintTimer=null;
+function hideHint(){clearTimeout(hintTimer);hintTimer=null;handEl.classList.remove("on")}
+function armHint(){
+  hideHint();
+  if(S.phase!=="turn"||!drawerOpen||overlay)return;
+  hintTimer=setTimeout(showHint,S.annSeen&&S.annSeen[S.cur]?4000:2000);
+}
+function showHint(){
+  if(S.phase!=="turn"||!drawerOpen||overlay)return;
+  let t=null;
+  if(S.sel>=0){
+    const v=sortHand(S.real)[S.sel]||S.real[0]||1;
+    t=app.querySelector(`.pickrow [data-a="pick"][data-v="${v}"] .die`);
+  }else{
+    const k=S.ann.findIndex(v=>!v);
+    if(k>=0)t=app.querySelector(`#drawer [data-a="slot"][data-i="${k}"]`);
+  }
+  if(!t)return;
+  const r=t.getBoundingClientRect();
+  handEl.style.transform=`translate(${r.left+r.width/2-23}px,${r.top+r.height*.55-3}px)`;
+  handEl.classList.add("on");
+}
+document.addEventListener("pointerdown",hideHint,true);
+document.addEventListener("pointerup",()=>setTimeout(armHint,0),true);
+window.addEventListener("resize",hideHint);
+
 titleTick(true);
 render();
 })();
 </script>
 
+
 <script>
 if("serviceWorker" in navigator) addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}));
+try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}
 </script>
 </body>
 </html>
