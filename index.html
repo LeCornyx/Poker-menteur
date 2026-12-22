@@ -143,6 +143,22 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--blue);outline-o
   box-shadow:0 4px 12px #000a,0 0 0 calc(var(--r)*3px + var(--g)*3px) color-mix(in srgb,var(--red) calc(var(--r)*100%),color-mix(in srgb,var(--green) calc(var(--g)*100%),transparent)),
     0 0 26px color-mix(in srgb,var(--red) calc(var(--r)*90%),color-mix(in srgb,var(--green) calc(var(--g)*90%),#ffffff40))}
 .swipe.drag{cursor:grabbing}
+/* téléphone soulevé pendant le choix : le message prend la place du slider, sans décaler le reste */
+.answer{display:grid}
+.answer>*{grid-area:1/1}
+.answer .lift{visibility:hidden;align-items:center;justify-content:center;text-align:center;gap:6px}
+.answer.held .lift{visibility:visible}
+.answer.held .choice{visibility:hidden}
+.lift .lead,.pstate{color:var(--orange);text-shadow:0 0 18px #ff9d4266}
+.linkbtn{min-height:44px;padding:0 14px;background:none;border:0;color:var(--muted);font:inherit;font-size:14px;font-weight:700;text-decoration:underline;text-underline-offset:3px;align-self:center}
+.lift .linkbtn{visibility:hidden}
+.answer.held .lift.long .linkbtn{visibility:visible}
+/* écran « Pose le téléphone à plat » */
+.flat{height:150px;display:grid;place-items:center;perspective:520px}
+.flat i{width:74px;height:140px;border-radius:14px;border:3px solid var(--blue);background:#46b0ff14;box-shadow:0 0 26px #46b0ff66;
+  transform:rotateX(66deg);animation:laydown 2.4s cubic-bezier(.3,.7,.3,1) infinite}
+@keyframes laydown{0%,12%{transform:translateY(-14px) rotateX(8deg)}55%,100%{transform:rotateX(66deg)}}
+@media (prefers-reduced-motion:reduce){.flat i{animation:none}}
 .swipe.back .knob{transition:left .22s cubic-bezier(.3,1.4,.5,1)}
 .pn{color:var(--pc);text-shadow:0 0 14px color-mix(in srgb,var(--pc) 55%,transparent)}
 .result{font-size:clamp(34px,10vw,46px);font-weight:800;letter-spacing:-.03em;text-align:center}
@@ -555,6 +571,16 @@ const VIEWS={
       <div class="dspace"></div>
       ${drawerHTML()}`;
   },
+  /* seulement avec un gyroscope : on attend que le téléphone soit posé et immobile */
+  pose(){
+    return `<div class="spacer"></div>
+      <div class="flat" aria-hidden="true"><i></i></div>
+      <div class="stack" style="gap:14px"><h2 class="h2">Pose le téléphone à plat</h2>
+        <p class="hint">Au milieu de la table, l'annonce s'affichera toute seule.</p>
+        <p class="lead pstate" id="pstate">${poseText()}</p></div>
+      <div class="spacer"></div>
+      <button class="linkbtn" data-a="skippose">Continuer sans</button>`;
+  },
   /* le téléphone est posé sur la table, tout le monde voit l'annonce */
   table(){
     const t=S.target;
@@ -563,14 +589,16 @@ const VIEWS={
       <p class="lead">Qui répond ?</p>
       <div class="chips">${S.players.map((p,i)=>i===S.cur?"":`<button class="chip" data-a="target" data-i="${i}" aria-pressed="${t===i}" style="--pc:${pc(i)}">${esc(p.name)}</button>`).join("")}</div>
       <div class="spacer"></div>
-      ${t==null?`<button class="btn ghost block" data-a="back">Modifier l'annonce</button>`:`<div class="stack">
+      ${t==null?`<button class="btn ghost block" data-a="back">Modifier l'annonce</button>`:`<div class="answer ${isHeld()?"held":""}" id="answer"><div class="stack choice">
         ${maxed()?`<p class="lead">${nm(t)}, impossible de faire mieux :<br>tu dois dire menteur</p>`:`<p class="lead">${nm(t)}, tu acceptes ?</p>`}
         <div class="swipe" id="swipe" role="slider" tabindex="0" aria-valuemin="0" aria-valuemax="100" aria-valuenow="50"
           aria-label="Glisse à gauche pour Menteur, à droite pour J'accepte" style="--v:50;--r:0;--g:0">
           <div class="glow-l"></div><div class="glow-r"></div>
           <span class="lab l">Menteur</span><span class="lab r" ${maxed()?'style="opacity:.15"':""}>J'accepte</span>
           <div class="knob"><span class="ic"></span></div>
-        </div></div><div class="spacer"></div>`}`;
+        </div></div>
+        <div class="stack lift" id="lift"><p class="lead">Repose le téléphone sur la table</p><p class="hint">Il doit être à plat et immobile pour répondre.</p>
+          <button class="linkbtn" data-a="skippose">Continuer sans</button></div></div><div class="spacer"></div>`}`;
   },
   reveal(){
     const L=S.last,done=L.done,shown=done?NB_DES:revealN,disp=L.order.map(i=>L.real[i]);
@@ -613,7 +641,7 @@ const VIEWS={
       <div class="spacer"></div><button class="btn ghost block" data-a="home">Retour</button>`;
   }
 };
-const FLOATMENU=["fhand","fplay","fres","handoff","table","reveal"];
+const FLOATMENU=["fhand","fplay","fres","handoff","pose","table","reveal"];
 let menuConfirm=false;
 const menuOverlay=()=>`<div class="sheet-bg top" data-a="closeov"><div class="sheet top" data-stop="1">
   <div class="label center">Partie en cours</div>${S.players.length&&S.phase!=="fhand"&&S.phase!=="fplay"?scoresHTML():""}
@@ -822,7 +850,8 @@ const A={
   resume(){S=S._resume;overlay=null;
     const ph=S.phase;if(ph==="reveal"&&S.last)S.last.done=true;
     if(ph==="fplay"){S.phase="fhand";return}
-    const who={turn:S.cur}[ph], msg={turn:"",table:"Pose le téléphone sur la table pour l'annonce de "+esc(P(S.cur)?.name||""),
+    const onTable="Pose le téléphone sur la table pour l'annonce de "+esc(P(S.cur)?.name||"");
+    const who={turn:S.cur}[ph], msg={turn:"",pose:onTable,table:onTable,
       reveal:"Résultat de la dernière manche.",fres:"Résultats du premier dé."}[ph];
     if(msg!=null){S.resumeTo=ph;S.resumeWho=who??null;S.resumeMsg=msg;S.phase="resume"}},
   rules(){const r=S._resume;S=fresh();S._resume=r;S.phase="rules"},
@@ -859,7 +888,9 @@ const A={
   resgo(){S.phase=S.resumeTo;if(S.phase==="reveal"&&S.last)S.last.done=true},
   closeov(){overlay=null},
   dtoggle(){snap(!drawerOpen);return "done"},
-  confirm(){overlay=null;drawerOpen=false;(S.annSeen||(S.annSeen={}))[S.cur]=1;S.target=null;S.ann=[...sortHand(S.ann),...Array(NB_DES).fill(0)].slice(0,NB_DES);S.phase="table"},
+  confirm(){overlay=null;drawerOpen=false;(S.annSeen||(S.annSeen={}))[S.cur]=1;S.target=null;S.ann=[...sortHand(S.ann),...Array(NB_DES).fill(0)].slice(0,NB_DES);
+    S.noPose=false;posed=false;S.phase=sensorsOK()?"pose":"table"},
+  skippose(){S.noPose=true;S.phase="table"},
   back(){S.phase="turn"},
   target(e){S.target=+e.dataset.i},
   next(){if(S.players.some(p=>p.lives<=0)){S.phase="over";return}
@@ -1079,16 +1110,81 @@ function setSwipe(el,v){
   el.querySelector(".ic").textContent=v<42?"✕":v>58?"✓":"";
   const zone=v<=10?-1:v>=90?1:0; if(zone&&zone!==el._zone)buzz(); el._zone=zone;
 }
-function decide(el){const v=el._v;if(v>=90)accept();else if(v<=10)liar();else{el.classList.add("back");setSwipe(el,50);setTimeout(()=>el.classList.remove("back"),250)}}
+function decide(el){checkPose();const v=isHeld()?50:el._v;if(v>=90)accept();else if(v<=10)liar();else{el.classList.add("back");setSwipe(el,50);setTimeout(()=>el.classList.remove("back"),250)}}
 function bindSwipe(el){
   setSwipe(el,50);let drag=null;
   const val=x=>{const r=el.getBoundingClientRect(),k=el.querySelector(".knob").offsetWidth;return (x-r.left-k/2-6)/(r.width-k-12)*100};
   el.addEventListener("pointerdown",e=>{drag={off:val(e.clientX)-el._v};el.setPointerCapture(e.pointerId);el.classList.add("drag")});
   el.addEventListener("pointermove",e=>{if(drag)setSwipe(el,val(e.clientX)-drag.off)});
+  el._cancel=()=>{if(!drag)return;drag=null;el.classList.remove("drag");setSwipe(el,50)};
   const end=()=>{if(!drag)return;drag=null;el.classList.remove("drag");decide(el)};
   el.addEventListener("pointerup",end);el.addEventListener("pointercancel",end);
   el.addEventListener("keydown",e=>{if(e.key==="ArrowLeft")setSwipe(el,el._v-10);else if(e.key==="ArrowRight")setSwipe(el,el._v+10);else if(e.key==="Enter")decide(el);else return;e.preventDefault()});
 }
+
+/* ---------- téléphone posé à plat ----------
+   Il faut un vrai gyroscope : sans lui (ou si le capteur se tait plus d'une seconde), rien n'est demandé ni bloqué.
+   Posé = pas redressé (FLAT_MAX, large exprès pour les surfaces penchées) et immobile pendant STILL_MS.
+   Une main, même calme, tremble toujours un peu : c'est ce que le gyroscope permet de voir. */
+const FLAT_MAX=35, STILL_MS=600, STILL_ROT=2, STILL_ACC=.5; /* degrés, ms, degrés/s, m/s² */
+const LIFT_TILT=12, MOVE_ROT=4;                             /* soulevé : inclinaison qui change, ou mouvement qui dure */
+let gyroOK=false, sensorAt=0, samples=[], posed=false, restG=null, poseAt=0, heldAt=0;
+const sensorsOK=()=>gyroOK&&performance.now()-sensorAt<1000;
+const isHeld=()=>S.phase==="table"&&S.target!=null&&!S.noPose&&sensorsOK()&&!posed;
+function readPose(e){
+  const a=e.accelerationIncludingGravity,g=e.rotationRate;
+  if(!a||a.x==null||!g||g.alpha==null||g.beta==null||g.gamma==null) return;
+  /* certains téléphones sans gyroscope renvoient des zéros : on attend une vraie mesure */
+  if(g.alpha||g.beta||g.gamma)gyroOK=true;
+  const t=performance.now();sensorAt=t;samples.push([t,a.x,a.y,a.z,g.alpha,g.beta,g.gamma]);
+  while(samples[0][0]<t-1000)samples.shift();
+}
+const lastMs=ms=>{const t=performance.now()-ms;return samples.filter(s=>s[0]>=t)};
+const mean=w=>[1,2,3,4,5,6].map(k=>w.reduce((n,s)=>n+s[k],0)/w.length);
+/* angle entre l'écran et l'horizontale (le signe de z change entre Android et iPhone) */
+const tiltOf=m=>Math.acos(Math.min(1,Math.abs(m[2])/(Math.hypot(m[0],m[1],m[2])||1)))*180/Math.PI;
+const angle=(a,b)=>Math.acos(Math.max(-1,Math.min(1,(a[0]*b[0]+a[1]*b[1]+a[2]*b[2])/((Math.hypot(a[0],a[1],a[2])*Math.hypot(b[0],b[1],b[2]))||1))))*180/Math.PI;
+function isStill(){
+  const w=lastMs(STILL_MS);
+  if(w.length<8||w[0][0]>performance.now()-STILL_MS*.8) return false;
+  const m=mean(w);
+  return w.every(s=>Math.hypot(s[1]-m[0],s[2]-m[1],s[3]-m[2])<STILL_ACC&&Math.hypot(s[4]-m[3],s[5]-m[4],s[6]-m[5])<STILL_ROT);
+}
+function isLifted(){
+  const now=lastMs(250);if(now.length<3)return false;
+  const g=mean(now);
+  if(tiltOf(g)>FLAT_MAX||(restG&&angle(g,restG)>LIFT_TILT)) return true;
+  /* un appui ou un choc sur la table est bref ; un téléphone en main bouge en continu */
+  const w=lastMs(700);
+  return w.length>=8&&w.filter(s=>Math.hypot(s[4],s[5],s[6])>MOVE_ROT).length>w.length*.75;
+}
+function poseText(){
+  const w=lastMs(250);
+  return w.length&&tiltOf(mean(w))>FLAT_MAX?"Il est trop redressé":"Il bouge encore";
+}
+function checkPose(){
+  if(S.phase!=="pose"&&S.phase!=="table"){poseAt=0;return}
+  const now=performance.now();if(!poseAt)poseAt=now;
+  if(posed){if(isLifted())posed=false}
+  else if(sensorsOK()&&isStill()){const m=mean(lastMs(STILL_MS));if(tiltOf(m)<=FLAT_MAX){posed=true;restG=m}}
+  if(S.phase==="pose"){
+    if(overlay) return;
+    if(posed){S.phase="table";render();buzz()}
+    else if(!sensorsOK()&&now-poseAt>1000){S.phase="table";render()}
+    else{const el=document.getElementById("pstate"),t=poseText();if(el&&el.textContent!==t)el.textContent=t}
+    return;
+  }
+  const box=document.getElementById("answer");if(!box)return;
+  const h=isHeld();
+  if(h){if(!box.classList.contains("held")||!heldAt){heldAt=heldAt||now;const sw=document.getElementById("swipe");if(sw&&sw._cancel)sw._cancel()}}
+  else heldAt=0;
+  box.classList.toggle("held",h);
+  /* issue de secours si la table bouge sans arrêt (train, bateau…) */
+  document.getElementById("lift").classList.toggle("long",h&&now-heldAt>4000);
+}
+setInterval(()=>{if(document.visibilityState==="visible")checkPose()},100);
+window.addEventListener("devicemotion",readPose);
+document.addEventListener("visibilitychange",()=>{samples=[];poseAt=0});
 
 /* secousse : mêmes seuils que main.gd (3 secousses > 15 en 0,8 s) */
 let motionOK=false,lastAcc=null,moves=0,seqEnd=0,sensorsAsked=false;
