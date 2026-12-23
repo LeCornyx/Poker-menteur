@@ -154,10 +154,23 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--blue);outline-o
 .pcard .lead{min-height:1.4em;color:var(--orange);text-shadow:0 0 18px #ff9d4266}
 /* tant que le joueur n'a pas repris le téléphone, ses vrais dés sont vides derrière le flou */
 #app.masked .real .die i,#app.masked .real .cline,#app.masked .real .analysis{visibility:hidden}
+/* « Secoue le téléphone » : message à la place du bouton, puis petite animation dessous (place réservée) */
+.shakemsg{font-size:18px;font-weight:800;line-height:1.3;text-align:center;text-wrap:balance}
+.shk{height:92px;display:grid;place-items:center;opacity:0;transition:opacity .4s;pointer-events:none}
+.shk.on{opacity:1}
+#shk i{width:38px;height:70px;border-radius:9px;transform:rotate(-12deg)}
+.shk.on i{animation:shk 1.7s ease-in-out infinite}
+@keyframes shk{0%,55%,100%{transform:none}6%,18%,30%,42%{transform:translateX(-9px) rotate(-14deg)}12%,24%,36%,48%{transform:translateX(9px) rotate(14deg)}}
+@media (prefers-reduced-motion:reduce){.shk.on i{animation:none}}
+.rr.sk{min-height:146px;justify-content:flex-start}
+.setrow{display:flex;align-items:center;gap:12px}
+.setrow>span{flex:1;font-weight:700;font-size:15px;line-height:1.3}
+.setrow .seg{flex:none;width:124px}
 /* révélation en pause */
 #app.paused .revealcard,#app.paused .revealcard .die{animation-play-state:paused}
 .flat{height:150px;display:grid;place-items:center;perspective:520px}
-.flat i{width:74px;height:140px;border-radius:14px;border:3px solid var(--blue);background:#46b0ff14;box-shadow:0 0 26px #46b0ff66;
+.flat i,.shk i{width:74px;height:140px;border-radius:14px;border:3px solid var(--blue);background:#46b0ff14;box-shadow:0 0 26px #46b0ff66}
+.flat i{
   transform:rotateX(66deg);animation:laydown 2.4s cubic-bezier(.3,.7,.3,1) infinite}
 .ppop.up .flat i{transform:rotateX(8deg);animation-name:pickup}
 @keyframes laydown{0%,12%{transform:translateY(-14px) rotateX(8deg)}55%,100%{transform:rotateX(66deg)}}
@@ -347,7 +360,7 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--blue);outline-o
 "use strict";
 /* ---------- Règles (portées depuis global.gd, comparaison corrigée) ---------- */
 /* numéro affiché en bas de l'accueil : à augmenter à chaque mise à jour en ligne */
-const VERSION="1.4";
+const VERSION="1.5";
 const NB_DES=5, DE_MAX=6;
 const R={RIEN:0,PAIRE:1,DOUBLE_PAIRE:2,BRELAN:3,PETITE_SUITE:4,GRANDE_SUITE:5,FULL:6,CARRE:7,POKER:8};
 const PIPS=[[5],[3,7],[3,5,7],[1,3,7,9],[1,3,5,7,9],[1,3,4,6,7,9]];
@@ -415,18 +428,18 @@ function sortIdx(arr){const order=sortHand(arr),used=new Set();
 
 /* ---------- État ---------- */
 const KEY="poker-menteur-v2";
-let lastOv=null, titleDice=Array.from({length:5},()=>1+Math.floor(Math.random()*6)), nbPlayers=3, startLives=5, flatOn=true, overlay=null, rollingIdx=new Set();
+let lastOv=null, titleDice=Array.from({length:5},()=>1+Math.floor(Math.random()*6)), nbPlayers=3, startLives=5, flatOn=true, shakeOn=true, overlay=null, rollingIdx=new Set();
 let S=fresh();
 function fresh(){return {phase:"title",players:[],startLives:5,cur:0,target:null,from:null,roundStart:true,rolled:false,
   prev:[],real:[],locked:[],marked:[],ann:Array(NB_DES).fill(0),sel:0,first:null,last:null,handoff:null}}
 try{
   const sv=JSON.parse(localStorage.getItem(KEY)||"null");
-  if(sv){ if(sv.nbPlayers)nbPlayers=sv.nbPlayers; if(sv.startLives)startLives=sv.startLives; if(sv.flatOn===false)flatOn=false;
+  if(sv){ if(sv.nbPlayers)nbPlayers=sv.nbPlayers; if(sv.startLives)startLives=sv.startLives; if(sv.flatOn===false)flatOn=false; if(sv.shakeOn===false)shakeOn=false;
     if(sv.game&&sv.game.phase&&sv.game.phase!=="title") S._resume=sv.game;
     /* parties enregistrées en v1.3 : l'écran « pose » n'existe plus */
     const g=S._resume;if(g){if(g.phase==="pose")g.phase="table";if(g.resumeTo==="pose")g.resumeTo="table"} }
 }catch(e){}
-function save(){try{localStorage.setItem(KEY,JSON.stringify({nbPlayers,startLives,flatOn,game:S.phase==="title"?(S._resume||null):S}))}catch(e){}}
+function save(){try{localStorage.setItem(KEY,JSON.stringify({nbPlayers,startLives,flatOn,shakeOn,game:S.phase==="title"?(S._resume||null):S}))}catch(e){}}
 
 const P=i=>S.players[i];
 /* 12 couleurs de joueurs bien distinctes sur le feutre */
@@ -448,10 +461,14 @@ function scoresHTML(withTitles){
   const T=withTitles?titles():[],tt=i=>T.filter(t=>t.w.includes(i)).map(t=>t.t);
   return `<div class="list">`+S.players.map((p,i)=>{const t=tt(i);return `<div class="li ${p.lives<=0?"dead":""}"><span class="name ${t.length?"wrap":""}">${nm(i)}${t.length?`<span class="ptitle" style="--pc:${pc(i)}"> – ${t.join(", ")}</span>`:""}</span>${livesHTML(p)}</div>`}).join("")+`</div>`}
 const topbar=i=>`<div class="topbar"><div class="who grow">${nm(i)}</div>${livesHTML(P(i))}<button class="btn ghost sm" data-a="menu">Menu</button></div>`;
-const shakeHint=t=>motionOK?`<p class="hint">ou secoue le téléphone ${t||""}</p>`:"";
+/* lancer : secousse obligatoire si le téléphone la détecte (réglable), sinon bouton */
+const rollCtl=(what,btn,ready=true)=>shakeMode?`<p class="shakemsg" id="shakemsg">${shakeText(what,ready)}</p><div class="shk" id="shk" aria-hidden="true"><i></i></div>`
+  :btn+(motionOK?`<p class="hint">ou secoue le téléphone</p>`:"");
+const shakeText=(what,ready)=>ready?`Secoue le téléphone pour ${what}`:"Écris ton nom, puis secoue le téléphone";
 
 let prevPhase=null;
 function render(){
+  shakeMode=shakeReady();
   const tb=document.getElementById("tblock"),y0=tb?tb.getBoundingClientRect().top:null,from=prevPhase;prevPhase=S.phase;
   app.className=(S.phase==="turn"?"fit":FLOATMENU.includes(S.phase)?"fm":"")+(from!==S.phase?" enter":"");
   app.innerHTML=VIEWS[S.phase]()+(FLOATMENU.includes(S.phase)?`<button class="btn ghost sm fmenu" data-a="menu">Menu</button>`:"");
@@ -500,7 +517,7 @@ const VIEWS={
         <span class="n">${nbPlayers}</span><button class="round" data-a="nb" data-d="1" aria-label="Plus" ${nbPlayers>=12?"disabled":""}>+</button></div></div>
       <div class="card cfgin" style="animation-delay:.08s"><div class="label">Vies par joueur</div>
         <div class="seg">${[3,4,5,7].map(v=>`<button data-a="lives" data-v="${v}" aria-pressed="${v===startLives}">${v}</button>`).join("")}</div></div>
-      ${gyroOK?`<div class="card cfgin" style="animation-delay:.12s">${flatSetting()}</div>`:""}
+      ${hasSettings()?`<div class="card cfgin" style="animation-delay:.12s">${settingRows()}</div>`:""}
       <div class="spacer"></div>
       <div class="row cfgin" style="animation-delay:.16s"><button class="btn ghost" data-a="home">Retour</button><button class="btn grow" data-a="start">Valider</button></div>`;
   },
@@ -527,7 +544,7 @@ const VIEWS={
       :`<div class="big">${nm(i)}</div>`}
       <div class="card focus"><div class="label center">Le plus gros dé commence</div>
         <div class="dice">${die(v||0,v&&rollingIdx.has("f")?"tumble":"")}</div>
-        ${v?"":`<button class="btn block" data-a="froll" ${nameOK?"":"disabled"}>Lancer le dé</button>${shakeHint()}`}
+        ${v?"":`${rollCtl("lancer le dé",`<button class="btn block" data-a="froll" ${nameOK?"":"disabled"}>Lancer le dé</button>`,nameOK)}`}
       </div>
       <div class="spacer"></div>
       ${v?`<button class="btn block" data-a="fnext">${F.pos+1<F.queue.length?"Suivant":"Voir les résultats"}</button>`:""}`;
@@ -563,7 +580,7 @@ const VIEWS={
     if(showRoll) return `${topbar(S.cur)}
       <div class="spacer"></div>
       <section class="real">${diceRow(Array(NB_DES).fill(0))}
-        <button class="btn" style="align-self:center;min-width:220px" data-a="roll">Lancer les dés</button>${shakeHint()}</section>
+        ${rollCtl("lancer les dés",`<button class="btn" style="align-self:center;min-width:220px" data-a="roll">Lancer les dés</button>`)}</section>
       <div class="spacer"></div>`;
     return `${topbar(S.cur)}
       ${!S.roundStart?`<div class="card compact prevann"><div class="label">Annonce de ${nm(S.from)}</div>
@@ -573,7 +590,7 @@ const VIEWS={
       <section class="real" aria-label="Tes dés" style="--pc:${pc(S.cur)}">
         <div class="dice">${S.real.map((v,i)=>die(v,[S.roundStart?"":S.locked[i]?"locked":"tap",S.marked[i]?"marked":"",rollingIdx.has(i)?"tumble":""].join(" "),`data-a="mark" data-i="${i}"`)).join("")}</div>
         <div class="analysis ${rollingIdx.size?"late":""}">${analysisHTML(S.real)}</div>
-        <div class="rr fadeopen">${nMarked?`<button class="btn sm" data-a="reroll">Relancer ${nMarked} ${nMarked>1?"dés":"dé"}</button>${shakeHint()}`
+        <div class="rr fadeopen ${shakeMode&&canReroll?"sk":""}">${nMarked?rollCtl(`relancer ${nMarked>1?nMarked+" dés":"le dé"}`,`<button class="btn sm" data-a="reroll">Relancer ${nMarked} ${nMarked>1?"dés":"dé"}</button>`)
           :canReroll?`<p class="hint">Touche un dé pour le relancer (une fois par dé)</p>`:S.roundStart?"":`<p class="hint">Tous tes dés ont été relancés</p>`}</div>
       </section>
       <div class="spacer"></div>
@@ -639,21 +656,23 @@ const VIEWS={
   }
 };
 const FLOATMENU=["fhand","fplay","fres","handoff","table","reveal"];
-const flatSetting=()=>`<div class="label">Vérifier la position du téléphone</div>
-        <div class="seg">${[[1,"Oui"],[0,"Non"]].map(([v,l])=>`<button data-a="flat" data-v="${v}" aria-pressed="${!!v===flatOn}">${l}</button>`).join("")}</div>`;
+/* chaque réglage n'est proposé que si le téléphone a le capteur nécessaire */
+const hasSettings=()=>gyroOK||canShake();
+const setRow=(a,on,label)=>`<div class="setrow"><span>${label}</span><div class="seg" role="group" aria-label="${label}">${[[1,"Oui"],[0,"Non"]].map(([v,l])=>`<button data-a="${a}" data-v="${v}" aria-pressed="${!!v===on}">${l}</button>`).join("")}</div></div>`;
+const settingRows=()=>(gyroOK?setRow("flat",flatOn,"Vérifier la position du téléphone"):"")+(canShake()?setRow("shakeset",shakeOn,"Secouer pour lancer les dés"):"");
 let menuConfirm=false;
 const menuOverlay=()=>`<div class="sheet-bg top" data-a="closeov"><div class="sheet top" data-stop="1">
   <div class="label center">Partie en cours</div>${S.players.length&&S.phase!=="fhand"&&S.phase!=="fplay"?scoresHTML():""}
   <button class="btn block" data-a="closeov">Reprendre</button>
   ${S.stats?`<button class="btn ghost block" data-a="stats">Statistiques</button>`:""}
-  ${gyroOK?`<button class="btn ghost block" data-a="settings">Réglages</button>`:""}
+  ${hasSettings()?`<button class="btn ghost block" data-a="settings">Réglages</button>`:""}
   <button class="btn ghost block" data-a="quit">Sauvegarder et quitter</button>
   ${menuConfirm?`<button class="btn block danger" data-a="abandon">Oui, abandonner la partie</button>`:`<button class="btn ghost block" data-a="askabandon">Abandonner la partie</button>`}
 </div></div>`;
 const settingsOverlay=()=>`<div class="sheet-bg top" data-a="closeov"><div class="sheet top" data-stop="1">
   <div class="label center">Réglages</div>
-  <div class="stack">${flatSetting()}
-    <p class="hint">Oui : le téléphone doit être posé à plat pour l'annonce et la révélation, et repris en main pour voir ses dés.</p></div>
+  <div class="stack">${settingRows()}</div>
+  <p class="hint">${gyroOK?"Position : à plat pour l'annonce et la révélation, en main pour voir ses dés. ":""}${canShake()?"Secousse : sur Non, un bouton lance les dés.":""}</p>
   <button class="btn block" data-a="closeov">Reprendre</button>
   <button class="btn ghost block" data-a="menu">Retour</button>
 </div></div>`;
@@ -865,6 +884,7 @@ const A={
   nb(e){nbPlayers=Math.min(12,Math.max(2,nbPlayers+ +e.dataset.d))},
   lives(e){startLives=+e.dataset.v},
   flat(e){flatOn=e.dataset.v==="1"},
+  shakeset(e){shakeOn=e.dataset.v==="1"},
   start(){S.startLives=startLives;const cols=[...COL].sort(()=>Math.random()-.5);S.players=Array.from({length:nbPlayers},(_,i)=>({name:"Joueur "+(i+1),lives:startLives,color:cols[i]}));
     resetStats();newFirst(S.players.map((_,i)=>i),true,false)},
   fok(){S.phase="fplay";if(S.first.naming)setTimeout(()=>{const el=document.getElementById("pname");if(el&&!el.value)el.focus()},50)},
@@ -903,7 +923,7 @@ const A={
   next(){if(S.players.some(p=>p.lives<=0)){S.phase="over";return}
     S.cur=S.last.loser;S.roundStart=true;S.rolled=false;S.prev=[];S.real=[];S.from=null;
     S.handoff={msg:"Nouvelle manche, c'est toi qui lances."};S.phase="handoff"},
-  replay(){S.players.forEach(p=>p.lives=S.startLives);S.annSeen={};resetStats();newFirst(S.players.map((_,i)=>i),false,false)},
+  replay(){S.players.forEach(p=>p.lives=S.startLives);S.annSeen={};S.shookSeen={};resetStats();newFirst(S.players.map((_,i)=>i),false,false)},
 };
 /* ---------- Statistiques ---------- */
 const st0=()=>({ann:0,lies:0,acc:0,accLies:0,bluffs:0,cry:0,cryRight:0,accused:0,accHonest:0,accLied:0});
@@ -1113,7 +1133,8 @@ app.addEventListener("click",ev=>{
 });
 app.addEventListener("input",ev=>{
   const el=ev.target;
-  if(el.id==="pname"&&S.first){S.first.draft=el.value;save();const b=app.querySelector('[data-a="froll"]');if(b)b.disabled=!el.value.trim()}
+  if(el.id==="pname"&&S.first){S.first.draft=el.value;save();const ready=!!el.value.trim(),b=app.querySelector('[data-a="froll"]'),m=document.getElementById("shakemsg");
+    if(b)b.disabled=!ready;if(m)m.textContent=shakeText("lancer le dé",ready);armHint()}
 });
 app.addEventListener("keydown",ev=>{if(ev.key==="Enter"&&ev.target.id==="pname")ev.target.blur()});
 /* slider Menteur / J'accepte */
@@ -1204,7 +1225,8 @@ function checkPose(){
       popEl.querySelector(".hint").textContent=want==="up"?"Redresse-le vers toi pour voir tes dés.":
         S.phase==="reveal"?"La révélation reprendra toute seule.":"Au milieu de la table, écran vers le haut.";
       const sw=document.getElementById("swipe");if(sw&&sw._cancel)sw._cancel();
-    }else if(confirmed)buzz();
+      hideHint();
+    }else{if(confirmed)buzz();armHint()}
   }
   popEl.classList.toggle("on",!!popOn);
   app.classList.toggle("masked",popOn==="up");app.classList.toggle("paused",popOn==="down");
@@ -1218,11 +1240,28 @@ window.addEventListener("devicemotion",readPose);
 document.addEventListener("visibilitychange",()=>{samples=[];if(gyroOK)sensorAt=performance.now()});
 
 /* secousse : mêmes seuils que main.gd (3 secousses > 15 en 0,8 s) */
-let motionOK=false,lastAcc=null,moves=0,seqEnd=0,sensorsAsked=false;
+/* secousse possible : écran tactile et accéléromètre qui répond ; si le capteur se tait plus d'une seconde, le bouton revient */
+const touchScreen=matchMedia("(pointer:coarse)").matches;
+const canShake=()=>touchScreen&&motionOK;
+const shakeReady=()=>shakeOn&&canShake()&&performance.now()-motionAt<1000;
+/* un lancer est-il attendu, et possible tout de suite ? */
+function rollWait(){
+  if(S.phase==="fplay"){const F=S.first;return !F.rolls[F.queue[F.pos]]&&(!F.naming||!!(F.draft||"").trim())}
+  return S.phase==="turn"&&((S.roundStart&&!S.rolled)||S.marked.some(Boolean));
+}
+setInterval(()=>{
+  if(document.visibilityState!=="visible"||overlay||shakeReady()===shakeMode) return;
+  /* pas pendant la saisie du nom (le clavier se fermerait) ni pendant un glissement */
+  if(document.activeElement?.id==="pname"||app.querySelector(".dragging")) return;
+  if(S.phase==="fplay"||rollWait())render();
+},200);
+document.addEventListener("visibilitychange",()=>{if(motionOK)motionAt=performance.now()});
+let shakeMode=false,motionAt=0,motionOK=false,lastAcc=null,moves=0,seqEnd=0,sensorsAsked=false;
 function onMotion(e){
   const a=e.accelerationIncludingGravity; if(!a||a.x==null) return;
-  if(!motionOK){motionOK=true;if(!overlay)render()}
   const now=performance.now();
+  if(!motionOK){if(Math.hypot(a.x,a.y,a.z)<1)return;motionOK=true;motionAt=now;if(S.phase==="config")render()}
+  motionAt=now;
   if(lastAcc){
     if(seqEnd&&now>seqEnd)moves=0;
     if(Math.hypot(a.x-lastAcc.x,a.y-lastAcc.y,a.z-lastAcc.z)>15){moves++;seqEnd=now+800;
@@ -1231,10 +1270,11 @@ function onMotion(e){
   lastAcc={x:a.x,y:a.y,z:a.z};
 }
 function shake(){
-  if(popOn) return;
+  if(popOn||!rollWait()) return;
+  (S.shookSeen||(S.shookSeen={}))[S.phase==="fplay"?S.first.queue[S.first.pos]:S.cur]=1;
   if(S.phase==="fplay") firstRoll();
-  else if(S.phase==="turn"&&S.roundStart&&!S.rolled) rollAll();
-  else if(S.phase==="turn"&&S.marked.some(Boolean)) reroll();
+  else if(S.roundStart) rollAll();
+  else reroll();
 }
 window.addEventListener("devicemotion",onMotion);
 let lock=null;
@@ -1268,7 +1308,8 @@ function titleTick(first){
 }
 /* ---------- main d'aide pour l'annonce ----------
    Tiroir ouvert et joueur inactif : la main montre une case vide, puis (une fois la case choisie) un des 6 dés.
-   Délai : 2 s à la première annonce de chaque joueur, 4 s ensuite. Disparaît au moindre toucher. */
+   Délai : 2 s à la première annonce de chaque joueur, 4 s ensuite. Disparaît au moindre toucher.
+   Même principe et mêmes délais pour l'animation « Secoue le téléphone » quand un lancer est attendu. */
 document.body.insertAdjacentHTML("beforeend",`<div id="hand" aria-hidden="true"><span class="rp"></span>
   <svg viewBox="0 0 72 84"><g fill="#fff" opacity=".9">
     <rect x="22" y="2" width="14" height="46" rx="7"/>
@@ -1279,10 +1320,16 @@ document.body.insertAdjacentHTML("beforeend",`<div id="hand" aria-hidden="true">
     <rect x="27" y="66" width="32" height="16" rx="6"/></g></svg></div>`);
 const handEl=document.getElementById("hand");
 let hintTimer=null;
-function hideHint(){clearTimeout(hintTimer);hintTimer=null;handEl.classList.remove("on")}
+function hideHint(){clearTimeout(hintTimer);hintTimer=null;handEl.classList.remove("on");document.getElementById("shk")?.classList.remove("on")}
 function armHint(){
   hideHint();
-  if(S.phase!=="turn"||!drawerOpen||overlay)return;
+  if(overlay||popOn)return;
+  if(shakeMode&&!drawerOpen&&rollWait()){
+    const who=S.phase==="fplay"?S.first.queue[S.first.pos]:S.cur;
+    hintTimer=setTimeout(()=>document.getElementById("shk")?.classList.add("on"),S.shookSeen&&S.shookSeen[who]?4000:2000);
+    return;
+  }
+  if(S.phase!=="turn"||!drawerOpen)return;
   hintTimer=setTimeout(showHint,S.annSeen&&S.annSeen[S.cur]?4000:2000);
 }
 function showHint(){
