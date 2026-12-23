@@ -364,7 +364,7 @@ div.shk i{width:38px;height:70px;border-radius:9px;transform:rotate(-12deg)}
 "use strict";
 /* ---------- Règles (portées depuis global.gd, comparaison corrigée) ---------- */
 /* numéro affiché en bas de l'accueil : à augmenter à chaque mise à jour en ligne */
-const VERSION="1.7.1";
+const VERSION="1.7.2";
 const NB_DES=5, DE_MAX=6;
 const R={RIEN:0,PAIRE:1,DOUBLE_PAIRE:2,BRELAN:3,PETITE_SUITE:4,GRANDE_SUITE:5,FULL:6,CARRE:7,POKER:8};
 const PIPS=[[5],[3,7],[3,5,7],[1,3,7,9],[1,3,5,7,9],[1,3,4,6,7,9]];
@@ -860,13 +860,15 @@ function startTurn(){
   S.ann=S.roundStart?Array(NB_DES).fill(0):[...S.prev,...Array(NB_DES).fill(0)].slice(0,NB_DES);
   S.sel=-1; pickWasOn=false; S.phase="turn";
 }
+const markShook=()=>{(S.shook||(S.shook={}))[S.cur]=1};
 function rollAll(){
   if(!(S.phase==="turn"&&S.roundStart&&!S.rolled)) return;
-  S.real=sortHand(Array.from({length:NB_DES},rnd));S.rolled=true;startTurn();
+  S.real=sortHand(Array.from({length:NB_DES},rnd));S.rolled=true;startTurn();markShook();
   S.real.forEach((_,i)=>rollingIdx.add(i));render();buzz();
 }
 function reroll(){
   const idx=S.marked.map((m,i)=>m?i:-1).filter(i=>i>=0); if(!idx.length) return;
+  markShook();
   idx.forEach(i=>{S.real[i]=rnd();S.locked[i]=true;S.marked[i]=false;rollingIdx.add(i)});render();buzz();
 }
 function firstRoll(){
@@ -929,7 +931,7 @@ const A={
   next(){if(S.players.some(p=>p.lives<=0)){S.phase="over";return}
     S.cur=S.last.loser;S.roundStart=true;S.rolled=false;S.prev=[];S.real=[];S.from=null;
     S.handoff={msg:"Nouvelle manche, c'est toi qui lances."};S.phase="handoff"},
-  replay(){S.players.forEach(p=>p.lives=S.startLives);resetStats();newFirst(S.players.map((_,i)=>i),false,false)},
+  replay(){S.players.forEach(p=>p.lives=S.startLives);S.shook={};resetStats();newFirst(S.players.map((_,i)=>i),false,false)},
 };
 /* ---------- Statistiques ---------- */
 const st0=()=>({ann:0,lies:0,acc:0,accLies:0,bluffs:0,cry:0,cryRight:0,accused:0,accHonest:0,accLied:0});
@@ -1328,6 +1330,8 @@ function titleTick(first){
    Même principe et même délai pour l'animation « Secoue le téléphone » quand un lancer est attendu ;
    au premier dé, il part de la validation du nom (fermeture du clavier). */
 const HINT_MS=2000;
+/* « Secoue » : plus rapide au premier dé et au premier lancer de chaque joueur dans la partie */
+const SHK_FIRST_MS=1000, shkDelay=()=>S.phase==="fplay"||!(S.shook&&S.shook[S.cur])?SHK_FIRST_MS:HINT_MS;
 document.body.insertAdjacentHTML("beforeend",`<div id="hand" aria-hidden="true"><span class="rp"></span>
   <svg viewBox="0 0 72 84"><g fill="#fff" opacity=".9">
     <rect x="22" y="2" width="14" height="46" rx="7"/>
@@ -1349,7 +1353,7 @@ function armHint(){
   const free=!overlay&&!popOn;
   /* tiroir ouvert avec des dés à relancer : on rappelle de secouer, tant qu'aucune case n'est choisie */
   if(free&&shakeMode&&rollWait()&&!(drawerOpen&&S.sel>=0)){
-    if(shkOn)showShk(true);else if(!shkTimer)shkTimer=setTimeout(()=>showShk(true),HINT_MS);
+    if(shkOn)showShk(true);else if(!shkTimer)shkTimer=setTimeout(()=>showShk(true),shkDelay());
     return;
   }
   showShk(false);
