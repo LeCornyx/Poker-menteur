@@ -288,7 +288,18 @@ div.shk i{width:38px;height:70px;border-radius:9px;transform:rotate(-12deg)}
 .sname{font-weight:800;font-size:17px}
 .sgrid{display:grid;grid-template-columns:auto auto 1fr;gap:4px 10px;font-size:14px;align-items:baseline}
 .sgrid span{color:var(--muted)} .sgrid b{font-variant-numeric:tabular-nums;text-align:right} .sgrid em{font-style:normal;color:var(--muted);font-size:13px}
-.li .name.wrap{white-space:normal}
+/* score sur plusieurs parties */
+.sc{align-items:flex-start;padding:11px 2px}
+.sc .who2{flex:1;min-width:0;display:flex;flex-direction:column;gap:5px}
+.sc .name{overflow:visible;white-space:normal;overflow-wrap:anywhere}
+.sc .marks{display:flex;flex-wrap:wrap;align-items:center;gap:4px 12px}
+.sc .pts{flex:none;text-align:right;font-size:24px;font-weight:800;line-height:1.1;font-variant-numeric:tabular-nums}
+.sc .pts small{display:block;font-size:13px;font-weight:700;color:var(--muted)}
+.mark{display:inline-flex;align-items:center;gap:4px;font-size:14px;font-weight:800;color:var(--mc)}
+.mark svg{width:20px;height:20px;overflow:visible;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;filter:drop-shadow(0 0 4px var(--mc))}
+/* deux joueurs du même nom */
+.dupname{display:flex;align-items:center;gap:10px}
+.dupname b{font-size:20px;font-weight:800;color:var(--pc);text-shadow:0 0 14px color-mix(in srgb,var(--pc) 55%,transparent);max-width:60%;overflow-wrap:anywhere}
 .ptitle{color:var(--pc);font-weight:700;font-size:14px;opacity:.9;text-decoration:none;display:inline}
 .li.dead .name>.pn{text-decoration:line-through}
 /* lancer : le dé tourne d'un côté puis de l'autre en se posant */
@@ -364,7 +375,7 @@ div.shk i{width:38px;height:70px;border-radius:9px;transform:rotate(-12deg)}
 "use strict";
 /* ---------- Règles (portées depuis global.gd, comparaison corrigée) ---------- */
 /* numéro affiché en bas de l'accueil : à augmenter à chaque mise à jour en ligne */
-const VERSION="1.7.2";
+const VERSION="1.8";
 const NB_DES=5, DE_MAX=6;
 const R={RIEN:0,PAIRE:1,DOUBLE_PAIRE:2,BRELAN:3,PETITE_SUITE:4,GRANDE_SUITE:5,FULL:6,CARRE:7,POKER:8};
 const PIPS=[[5],[3,7],[3,5,7],[1,3,7,9],[1,3,5,7,9],[1,3,4,6,7,9]];
@@ -446,6 +457,8 @@ try{
 function save(){try{localStorage.setItem(KEY,JSON.stringify({nbPlayers,startLives,flatOn,shakeOn,game:S.phase==="title"?(S._resume||null):S}))}catch(e){}}
 
 const P=i=>S.players[i];
+/* à deux, un seul joueur peut répondre : il est désigné d'office */
+const duel=()=>S.players.length===2;
 /* 12 couleurs de joueurs bien distinctes sur le feutre */
 const COL=["#4aa8ff","#ff9a3d","#b388ff","#2ee6c5","#ff6ec7","#ffe14d","#9be15d","#ff6b6b","#f1f4f8","#d29a5c","#7c83ff","#8fa3b8"];
 const pc=i=>(P(i)&&P(i).color)||COL[i%COL.length];
@@ -461,9 +474,25 @@ function die(v,cls="",attrs=""){
 }
 const diceRow=(arr,cls="")=>`<div class="dice">${arr.map(v=>die(v,cls)).join("")}</div>`;
 function livesHTML(p){let s="";for(let i=0;i<S.startLives;i++)s+=`<span class="${i<p.lives?"":"off"}">●</span>`;return `<span class="lives" style="--pc:${p.color||"var(--orange)"}" aria-label="${p.lives} vies">${s}</span>`}
-function scoresHTML(withTitles){
-  const T=withTitles?titles():[],tt=i=>T.filter(t=>t.w.includes(i)).map(t=>t.t);
-  return `<div class="list">`+S.players.map((p,i)=>{const t=tt(i);return `<div class="li ${p.lives<=0?"dead":""}"><span class="name ${t.length?"wrap":""}">${nm(i)}${t.length?`<span class="ptitle" style="--pc:${pc(i)}"> – ${t.join(", ")}</span>`:""}</span>${livesHTML(p)}</div>`}).join("")+`</div>`}
+const scoresHTML=()=>`<div class="list">`+S.players.map((p,i)=>`<div class="li ${p.lives<=0?"dead":""}"><span class="name">${nm(i)}</span>${livesHTML(p)}</div>`).join("")+`</div>`;
+/* étoile : partie finie sans perdre de vie ; tête de mort : éliminé */
+const ICON={
+  star:'<path d="M12 3l2.7 5.6 6.1.8-4.5 4.2 1.1 6.1L12 16.8l-5.4 2.9 1.1-6.1L3.2 9.4l6.1-.8z"/>',
+  skull:'<path d="M12 3a8 8 0 0 0-8 8c0 2.7 1.3 4.6 3 5.8V20a1 1 0 0 0 1 1h8a1 1 0 0 0 1-1v-3.2c1.7-1.2 3-3.1 3-5.8a8 8 0 0 0-8-8z"/><circle cx="9" cy="11.5" r="1.6"/><circle cx="15" cy="11.5" r="1.6"/><path d="M10.5 21v-2.5M13.5 21v-2.5"/>'};
+const mark=(k,n,c,label)=>n?`<span class="mark" style="--mc:${c}" role="img" aria-label="${label} : ${n} fois"><svg viewBox="0 0 24 24" aria-hidden="true">${ICON[k]}</svg>${n>1?"×"+n:""}</span>`:"";
+/* score : une vie restante = un point, additionné tant qu'on rejoue avec les mêmes joueurs */
+function addScore(){
+  if(!S.score)S.score={games:0,p:S.players.map(()=>({pts:0,skull:0,star:0}))};
+  S.score.games++;
+  S.players.forEach((p,i)=>{const x=S.score.p[i];x.pts+=p.lives;if(p.lives<=0)x.skull++;if(p.lives===S.startLives)x.star++});
+}
+function finalHTML(){
+  const T=titles(),x=i=>S.score.p[i],order=S.players.map((_,i)=>i).sort((a,b)=>x(b).pts-x(a).pts||x(a).skull-x(b).skull||x(b).star-x(a).star);
+  return `<div class="label center">${S.score.games>1?`Score après ${S.score.games} parties`:"Score"}</div><div class="list">`+order.map(i=>{const p=P(i),t=T.filter(t=>t.w.includes(i)).map(t=>t.t);
+    return `<div class="li sc"><div class="who2"><span class="name">${nm(i)}${t.length?`<span class="ptitle" style="--pc:${pc(i)}"> – ${t.join(", ")}</span>`:""}</span>
+      <span class="marks">${livesHTML(p)}${mark("star",x(i).star,"#ffe14d","Toutes ses vies gardées")}${mark("skull",x(i).skull,"var(--bad)","Éliminé")}</span></div>
+      <div class="pts">${x(i).pts}<small>${S.score.games>1?"+"+p.lives:x(i).pts>1?"points":"point"}</small></div></div>`}).join("")+`</div>`;
+}
 const topbar=i=>`<div class="topbar"><div class="who grow">${nm(i)}</div>${livesHTML(P(i))}<button class="btn ghost sm" data-a="menu">Menu</button></div>`;
 /* lancer : secousse obligatoire si le téléphone la détecte (réglable), sinon bouton */
 const rollCtl=(what,btn,ready=true)=>shakeMode?`<p class="shakemsg" id="shakemsg">${shakeText(what,ready)}</p><div class="shk" aria-hidden="true"><i></i></div>`
@@ -554,6 +583,18 @@ const VIEWS={
       <div class="spacer"></div>
       ${v?`<button class="btn block" data-a="fnext">${F.pos+1<F.queue.length?"Suivant":"Voir les résultats"}</button>`:""}`;
   },
+  /* deux joueurs du même nom : chacun ajoute quelque chose au sien */
+  dup(){
+    const D=S.dup,i=D.queue[D.pos],n=D.queue.filter(j=>nameKey(D.base[j])===nameKey(D.base[i])).length,st=dupState();
+    return `<div class="spacer"></div>
+      <div class="stack" style="gap:14px"><div class="label center">Vous êtes ${n} à vous appeler ${esc(D.base[i])}</div>
+        <p class="lead muted">Donne le téléphone à</p><div class="big">${nm(i)}</div><p class="hint">Le joueur ${i+1}, de cette couleur</p></div>
+      <div class="card" style="--pc:${pc(i)}"><div class="label center">Ajoute un petit truc à ton nom</div>
+        <div class="dupname"><b>${esc(D.base[i])}</b><input class="field grow" id="dname" maxlength="10" placeholder="initiale, surnom…" value="${esc(D.draft)}" autocomplete="off" enterkeyhint="done"></div>
+        <p class="hint" id="duphint">${st.msg}</p></div>
+      <div class="spacer"></div>
+      <button class="btn block" data-a="dupok" ${st.ok?"":"disabled"}>Valider</button>`;
+  },
   fres(){
     const F=S.first,best=Math.max(...F.queue.map(i=>F.rolls[i])),win=F.queue.filter(i=>F.rolls[i]===best);
     return `<h2 class="h2">${F.tie?"Résultats de l'égalité":"Résultats"}</h2>
@@ -607,8 +648,8 @@ const VIEWS={
     const t=S.target;
     return `<div class="label center">${nm(S.cur)} annonce</div>
       <div class="card focus">${diceRow(S.ann.filter(Boolean))}<div class="analysis" style="font-size:20px">${analysisHTML(S.ann)}</div></div>
-      <p class="lead">Qui répond ?</p>
-      <div class="chips">${S.players.map((p,i)=>i===S.cur?"":`<button class="chip" data-a="target" data-i="${i}" aria-pressed="${t===i}" style="--pc:${pc(i)}">${esc(p.name)}</button>`).join("")}</div>
+      ${duel()?"":`<p class="lead">Qui répond ?</p>
+      <div class="chips">${S.players.map((p,i)=>i===S.cur?"":`<button class="chip" data-a="target" data-i="${i}" aria-pressed="${t===i}" style="--pc:${pc(i)}">${esc(p.name)}</button>`).join("")}</div>`}
       <div class="spacer"></div>
       ${t==null?`<button class="btn ghost block" data-a="back">Modifier l'annonce</button>`:`<div class="stack">
         ${maxed()?`<p class="lead">${nm(t)}, impossible de faire mieux :<br>tu dois dire menteur</p>`:`<p class="lead">${nm(t)}, tu acceptes ?</p>`}
@@ -617,7 +658,7 @@ const VIEWS={
           <div class="glow-l"></div><div class="glow-r"></div>
           <span class="lab l">Menteur</span><span class="lab r" ${maxed()?'style="opacity:.15"':""}>J'accepte</span>
           <div class="knob"><span class="ic"></span></div>
-        </div></div><div class="spacer"></div>`}`;
+        </div></div><div class="spacer"></div>${duel()?`<button class="btn ghost block" data-a="back">Modifier l'annonce</button>`:""}`}`;
   },
   reveal(){
     const L=S.last,done=L.done,shown=done?NB_DES:revealN,disp=L.order.map(i=>L.real[i]);
@@ -636,11 +677,12 @@ const VIEWS={
       <button class="btn block" data-a="next">${S.players.some(p=>p.lives<=0)?"Voir le résultat":"Manche suivante"}</button>`:`<div style="height:52px"></div>`}`;
   },
   over(){
+    if(!S.score)addScore();
     const dead=S.players.map((p,i)=>p.lives<=0?nm(i):null).filter(Boolean);
     return `<div class="spacer"></div>
       <div class="stack" style="gap:12px"><div class="label center">Partie terminée</div>
         <div class="big" style="color:var(--orange)">${dead.join(", ")}</div><p class="lead">${dead.length>1?"ont perdu":"a perdu"}</p></div>
-      <div class="card">${scoresHTML(true)}</div>
+      <div class="card">${finalHTML()}</div>
       <div class="spacer"></div>
       <div class="stack"><button class="btn ghost block" data-a="stats">Statistiques détaillées</button>
       <button class="btn block" data-a="replay">Rejouer avec les mêmes</button>
@@ -660,7 +702,7 @@ const VIEWS={
       <div class="spacer"></div><button class="btn ghost block" data-a="home">Retour</button>`;
   }
 };
-const FLOATMENU=["fhand","fplay","fres","handoff","table","reveal"];
+const FLOATMENU=["fhand","fplay","dup","fres","handoff","table","reveal"];
 /* chaque réglage n'est proposé que si le téléphone a le capteur nécessaire */
 const hasSettings=()=>gyroOK||canShake();
 const setRow=(a,on,label)=>`<div class="setrow"><span>${label}</span><div class="seg" role="group" aria-label="${label}">${[[1,"Oui"],[0,"Non"]].map(([v,l])=>`<button data-a="${a}" data-v="${v}" aria-pressed="${!!v===on}">${l}</button>`).join("")}</div></div>`;
@@ -871,6 +913,17 @@ function reroll(){
   markShook();
   idx.forEach(i=>{S.real[i]=rnd();S.locked[i]=true;S.marked[i]=false;rollingIdx.add(i)});render();buzz();
 }
+/* « Léa », « lea » et « Lea » sont le même nom */
+const nameKey=n=>n.trim().replace(/\s+/g," ").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase();
+function findDup(){
+  const k=S.players.map(p=>nameKey(p.name)),queue=k.map((x,i)=>i).filter(i=>k.indexOf(k[i])!==k.lastIndexOf(k[i])).sort((a,b)=>k.indexOf(k[a])-k.indexOf(k[b])||a-b);
+  return queue.length?{queue,pos:0,draft:"",base:S.players.map(p=>p.name)}:null;
+}
+function dupState(){
+  const D=S.dup,i=D.queue[D.pos],add=D.draft.trim(),name=D.base[i]+" "+add;
+  if(!add)return {ok:false,msg:"Il sera affiché pendant toute la partie."};
+  return S.players.some((p,j)=>j!==i&&nameKey(p.name)===nameKey(name))?{ok:false,msg:"Ce nom est déjà pris, essaie autre chose."}:{ok:true,name,msg:`Tu seras « ${esc(name)} ».`};
+}
 function firstRoll(){
   const F=S.first; if(S.phase!=="fplay") return; const i=F.queue[F.pos]; if(F.rolls[i]) return;
   if(F.naming){const n=(F.draft||"").trim(); if(!n) return; P(i).name=n;}
@@ -897,7 +950,9 @@ const A={
     resetStats();newFirst(S.players.map((_,i)=>i),true,false)},
   fok(){S.phase="fplay";if(S.first.naming)setTimeout(()=>{const el=document.getElementById("pname");if(el&&!el.value)el.focus()},50)},
   froll(){firstRoll();return "done"},
-  fnext(){const F=S.first;F.pos++;if(F.pos<F.queue.length){F.draft="";F.palette=false;S.phase="fhand"}else S.phase="fres"},
+  fnext(){const F=S.first;F.pos++;if(F.pos<F.queue.length){F.draft="";F.palette=false;S.phase="fhand"}
+    else if(F.naming&&(S.dup=findDup()))S.phase="dup";else S.phase="fres"},
+  dupok(){const D=S.dup,st=dupState();if(!st.ok)return;P(D.queue[D.pos]).name=st.name;D.pos++;D.draft="";if(D.pos>=D.queue.length){S.dup=null;S.phase="fres"}},
   ftie(){const F=S.first,best=Math.max(...F.queue.map(i=>F.rolls[i]));newFirst(F.queue.filter(i=>F.rolls[i]===best),false,true)},
   fgo(e){S.cur=+e.dataset.i;S.roundStart=true;S.rolled=false;S.prev=[];S.from=null;S.handoff={msg:"C'est toi qui commences."};S.phase="handoff"},
   iam(){S.taken=false;startTurn()},
@@ -921,14 +976,14 @@ const A={
   quit(){overlay=null;A.home()},
   askabandon(){menuConfirm=true},
   abandon(){overlay=null;menuConfirm=false;S=fresh()},
-  resgo(){S.phase=S.resumeTo;S.taken=false;if(S.phase==="reveal"&&S.last)S.last.done=true},
+  resgo(){S.phase=S.resumeTo;if(S.phase==="table"&&duel())S.target=1-S.cur;S.taken=false;if(S.phase==="reveal"&&S.last)S.last.done=true},
   closeov(){overlay=null},
   dtoggle(){snap(!drawerOpen);return "done"},
-  confirm(){overlay=null;drawerOpen=false;S.target=null;S.ann=[...sortHand(S.ann),...Array(NB_DES).fill(0)].slice(0,NB_DES);
+  confirm(){overlay=null;drawerOpen=false;S.target=duel()?1-S.cur:null;S.ann=[...sortHand(S.ann),...Array(NB_DES).fill(0)].slice(0,NB_DES);
     posed=false;S.phase="table"},
   back(){S.taken=false;S.phase="turn"},
   target(e){S.target=+e.dataset.i},
-  next(){if(S.players.some(p=>p.lives<=0)){S.phase="over";return}
+  next(){if(S.players.some(p=>p.lives<=0)){addScore();S.phase="over";return}
     S.cur=S.last.loser;S.roundStart=true;S.rolled=false;S.prev=[];S.real=[];S.from=null;
     S.handoff={msg:"Nouvelle manche, c'est toi qui lances."};S.phase="handoff"},
   replay(){S.players.forEach(p=>p.lives=S.startLives);S.shook={};resetStats();newFirst(S.players.map((_,i)=>i),false,false)},
@@ -1141,10 +1196,12 @@ app.addEventListener("click",ev=>{
 });
 app.addEventListener("input",ev=>{
   const el=ev.target;
+  if(el.id==="dname"&&S.dup){S.dup.draft=el.value;save();const st=dupState();
+    app.querySelector('[data-a="dupok"]').disabled=!st.ok;document.getElementById("duphint").innerHTML=st.msg}
   if(el.id==="pname"&&S.first){S.first.draft=el.value;save();const ready=!!el.value.trim(),b=app.querySelector('[data-a="froll"]'),m=document.getElementById("shakemsg");
     if(b)b.disabled=!ready;if(m)m.textContent=shakeText("lancer le dé",ready);restartShk()}
 });
-app.addEventListener("keydown",ev=>{if(ev.key==="Enter"&&ev.target.id==="pname")ev.target.blur()});
+app.addEventListener("keydown",ev=>{if(ev.key==="Enter"&&["pname","dname"].includes(ev.target.id))ev.target.blur()});
 /* slider Menteur / J'accepte */
 /* rien ne bat un poker de 6 : on ne peut pas l'accepter */
 const maxed=()=>{const h=analyse(S.ann.filter(Boolean));return h.rank===R.POKER&&h.vals[0]===DE_MAX};
