@@ -289,12 +289,17 @@ div.shk i{width:38px;height:70px;border-radius:9px;transform:rotate(-12deg)}
 .sgrid{display:grid;grid-template-columns:auto auto 1fr;gap:4px 10px;font-size:14px;align-items:baseline}
 .sgrid span{color:var(--muted)} .sgrid b{font-variant-numeric:tabular-nums;text-align:right} .sgrid em{font-style:normal;color:var(--muted);font-size:13px}
 /* score sur plusieurs parties */
-.sc{align-items:flex-start;padding:11px 2px}
+.scard{overflow:clip}
+.sc{position:relative;padding:11px 2px;gap:14px}
 .sc .who2{flex:1;min-width:0;display:flex;flex-direction:column;gap:5px}
 .sc .name{overflow:visible;white-space:normal;overflow-wrap:anywhere}
 .sc .marks{display:flex;flex-wrap:wrap;align-items:center;gap:4px 12px}
-.sc .pts{flex:none;text-align:right;font-size:24px;font-weight:800;line-height:1.1;font-variant-numeric:tabular-nums}
-.sc .pts small{display:block;font-size:13px;font-weight:700;color:var(--muted)}
+.sc .pts{flex:none;min-width:44px;text-align:center;font-size:28px;font-weight:800;line-height:1;font-variant-numeric:tabular-nums}
+.sc .pts b{display:block;font-weight:800}
+.sc .pts small{display:block;margin-top:4px;font-size:13px;font-weight:700;color:var(--muted)}
+/* points de la partie, qui filent de la droite vers le total */
+.gain{position:absolute;right:2px;top:50%;margin-top:-18px;height:36px;min-width:44px;padding:0 10px;border-radius:18px;display:grid;place-items:center;
+  font-size:19px;font-weight:800;color:var(--pc);background:#0a2028;border:1.5px solid var(--pc);box-shadow:0 0 18px color-mix(in srgb,var(--pc) 50%,transparent);pointer-events:none}
 .mark{display:inline-flex;align-items:center;gap:4px;font-size:14px;font-weight:800;color:var(--mc)}
 .mark svg{width:20px;height:20px;overflow:visible;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;filter:drop-shadow(0 0 4px var(--mc))}
 /* deux joueurs du même nom */
@@ -475,24 +480,57 @@ function die(v,cls="",attrs=""){
 const diceRow=(arr,cls="")=>`<div class="dice">${arr.map(v=>die(v,cls)).join("")}</div>`;
 function livesHTML(p){let s="";for(let i=0;i<S.startLives;i++)s+=`<span class="${i<p.lives?"":"off"}">●</span>`;return `<span class="lives" style="--pc:${p.color||"var(--orange)"}" aria-label="${p.lives} vies">${s}</span>`}
 const scoresHTML=()=>`<div class="list">`+S.players.map((p,i)=>`<div class="li ${p.lives<=0?"dead":""}"><span class="name">${nm(i)}</span>${livesHTML(p)}</div>`).join("")+`</div>`;
-/* étoile : partie finie sans perdre de vie ; tête de mort : éliminé */
+/* couronne : partie finie sans perdre de vie ; tête de mort : éliminé */
 const ICON={
-  star:'<path d="M12 3l2.7 5.6 6.1.8-4.5 4.2 1.1 6.1L12 16.8l-5.4 2.9 1.1-6.1L3.2 9.4l6.1-.8z"/>',
+  crown:'<path d="M3.5 7.5l4.4 4L12 4.500l4.100 7 4.400-4-1.800 9.500H5.300zM5.500 20.500h13"/>',
   skull:'<path d="M12 3a8 8 0 0 0-8 8c0 2.7 1.3 4.6 3 5.8V20a1 1 0 0 0 1 1h8a1 1 0 0 0 1-1v-3.2c1.7-1.2 3-3.1 3-5.8a8 8 0 0 0-8-8z"/><circle cx="9" cy="11.5" r="1.6"/><circle cx="15" cy="11.5" r="1.6"/><path d="M10.5 21v-2.5M13.5 21v-2.5"/>'};
 const mark=(k,n,c,label)=>n?`<span class="mark" style="--mc:${c}" role="img" aria-label="${label} : ${n} fois"><svg viewBox="0 0 24 24" aria-hidden="true">${ICON[k]}</svg>${n>1?"×"+n:""}</span>`:"";
 /* score : une vie restante = un point, additionné tant qu'on rejoue avec les mêmes joueurs */
 function addScore(){
-  if(!S.score)S.score={games:0,p:S.players.map(()=>({pts:0,skull:0,star:0}))};
+  if(!S.score)S.score={games:0,p:S.players.map(()=>({pts:0,skull:0,crown:0}))};
   S.score.games++;
-  S.players.forEach((p,i)=>{const x=S.score.p[i];x.pts+=p.lives;if(p.lives<=0)x.skull++;if(p.lives===S.startLives)x.star++});
+  S.players.forEach((p,i)=>{const x=S.score.p[i];x.pts+=p.lives;if(p.lives<=0)x.skull++;if(p.lives===S.startLives)x.crown++});
 }
+/* classement ; before = tel qu'il était avant la partie qui vient de finir */
+const scoreOrder=before=>{const v=i=>S.score.p[i].pts-(before?P(i).lives:0),x=i=>S.score.p[i];
+  return S.players.map((_,i)=>i).sort((a,b)=>v(b)-v(a)||(before?a-b:x(a).skull-x(b).skull||x(b).crown-x(a).crown||a-b))};
+let scoreAnim=false; /* vrai une seule fois, à l'arrivée sur l'écran de fin */
 function finalHTML(){
-  const T=titles(),x=i=>S.score.p[i],order=S.players.map((_,i)=>i).sort((a,b)=>x(b).pts-x(a).pts||x(a).skull-x(b).skull||x(b).star-x(a).star);
-  return `<div class="label center">${S.score.games>1?`Score après ${S.score.games} parties`:"Score"}</div><div class="list">`+order.map(i=>{const p=P(i),t=T.filter(t=>t.w.includes(i)).map(t=>t.t);
-    return `<div class="li sc"><div class="who2"><span class="name">${nm(i)}${t.length?`<span class="ptitle" style="--pc:${pc(i)}"> – ${t.join(", ")}</span>`:""}</span>
-      <span class="marks">${livesHTML(p)}${mark("star",x(i).star,"#ffe14d","Toutes ses vies gardées")}${mark("skull",x(i).skull,"var(--bad)","Éliminé")}</span></div>
-      <div class="pts">${x(i).pts}<small>${S.score.games>1?"+"+p.lives:x(i).pts>1?"points":"point"}</small></div></div>`}).join("")+`</div>`;
+  const T=titles(),x=i=>S.score.p[i];
+  return `<div class="label center">${S.score.games>1?`Score après ${S.score.games} parties`:"Score"}</div><div class="list" id="scores">`+scoreOrder(scoreAnim).map(i=>{const p=P(i),n=x(i).pts-(scoreAnim?p.lives:0),t=T.filter(t=>t.w.includes(i)).map(t=>t.t);
+    return `<div class="li sc" data-i="${i}" style="--pc:${pc(i)}"><div class="pts"><b>${n}</b><small>${x(i).pts>1?"points":"point"}</small></div>
+      <div class="who2"><span class="name">${nm(i)}${t.length?`<span class="ptitle"> – ${t.join(", ")}</span>`:""}</span>
+      <span class="marks">${livesHTML(p)}${mark("crown",x(i).crown,"#ffe14d","Toutes ses vies gardées")}${mark("skull",x(i).skull,"var(--bad)","Éliminé")}</span></div></div>`}).join("")+`</div>`;
 }
+/* les points de la partie arrivent de la droite, entrent dans le total, puis le classement se met à jour */
+async function playScore(){
+  const list=document.getElementById("scores");scoreAnim=false;
+  if(!list)return;
+  const rows=[...list.children],ease="cubic-bezier(.3,.7,.2,1)";
+  if(!list.animate||matchMedia("(prefers-reduced-motion:reduce)").matches){settle();return}
+  function settle(){scoreOrder().forEach(i=>{const r=rows.find(r=>+r.dataset.i===i);r.querySelector(".gain")?.remove();r.querySelector(".pts b").textContent=S.score.p[i].pts;list.appendChild(r)})}
+  const chips=rows.map((r,k)=>{
+    const c=document.createElement("span");c.className="gain";c.setAttribute("aria-hidden","true");c.textContent="+"+P(+r.dataset.i).lives;r.appendChild(c);
+    const m=markOf(r);if(m)m.style.opacity=0;
+    c.animate([{transform:"translateX(90px)",opacity:0},{transform:"none",opacity:1}],{duration:420,delay:350+k*80,easing:ease,fill:"backwards"});return c});
+  await wait(350+rows.length*80+420+350);
+  await Promise.all(rows.map(async(r,k)=>{
+    await wait(k*130);if(!list.isConnected)return;
+    const i=+r.dataset.i,b=r.querySelector(".pts b"),c=chips[k],a=c.getBoundingClientRect(),z=b.getBoundingClientRect(),n=P(i).lives;
+    const dx=z.left+z.width/2-a.left-a.width/2,dy=z.top+z.height/2-a.top-a.height/2;
+    c.animate([{transform:"none",opacity:1},{transform:`translate(${dx*.85}px,${dy*.85}px) scale(.95)`,opacity:1,offset:.8},{transform:`translate(${dx}px,${dy}px) scale(.4)`,opacity:0}],{duration:520,easing:"cubic-bezier(.5,0,.6,1)",fill:"forwards"});
+    await wait(470);
+    if(n)b.animate([{transform:"none",color:"var(--pc)"},{transform:"scale(1.35)",color:"var(--pc)",textShadow:"0 0 22px var(--pc)",offset:.35},{transform:"none"}],{duration:520,easing:"ease-out"});
+    const m=markOf(r);if(m){m.style.opacity="";m.animate([{transform:"scale(0)"},{transform:"scale(1.4)",offset:.6},{transform:"none"}],{duration:420,easing:"ease-out"})}
+    for(let v=1;v<=n;v++){b.textContent=S.score.p[i].pts-n+v;await wait(55)}
+    c.remove();
+  }));
+  await wait(350);if(!list.isConnected)return;
+  const y0=new Map(rows.map(r=>[r,r.getBoundingClientRect().top]));settle();
+  for(const r of rows){const d=y0.get(r)-r.getBoundingClientRect().top;if(d)r.animate([{transform:`translateY(${d}px)`},{transform:"none"}],{duration:600,easing:ease})}
+}
+/* couronne ou tête de mort gagnée dans cette partie : elle apparaît en même temps que les points */
+function markOf(r){const p=P(+r.dataset.i),m=r.querySelectorAll(".mark");return p.lives<=0?m[m.length-1]:p.lives===S.startLives?m[0]:null}
 const topbar=i=>`<div class="topbar"><div class="who grow">${nm(i)}</div>${livesHTML(P(i))}<button class="btn ghost sm" data-a="menu">Menu</button></div>`;
 /* lancer : secousse obligatoire si le téléphone la détecte (réglable), sinon bouton */
 const rollCtl=(what,btn,ready=true)=>shakeMode?`<p class="shakemsg" id="shakemsg">${shakeText(what,ready)}</p><div class="shk" aria-hidden="true"><i></i></div>`
@@ -524,6 +562,7 @@ function render(){
   if(S.phase==="turn")setupDrawer();else{DR=null;drawerOpen=false}
   if(typeof armHint==="function")armHint();
   checkPose();
+  if(S.phase==="over"&&scoreAnim)playScore();
 }
 
 const titleBlock=()=>`<div class="stack" id="tblock" style="gap:22px">
@@ -682,7 +721,7 @@ const VIEWS={
     return `<div class="spacer"></div>
       <div class="stack" style="gap:12px"><div class="label center">Partie terminée</div>
         <div class="big" style="color:var(--orange)">${dead.join(", ")}</div><p class="lead">${dead.length>1?"ont perdu":"a perdu"}</p></div>
-      <div class="card">${finalHTML()}</div>
+      <div class="card scard">${finalHTML()}</div>
       <div class="spacer"></div>
       <div class="stack"><button class="btn ghost block" data-a="stats">Statistiques détaillées</button>
       <button class="btn block" data-a="replay">Rejouer avec les mêmes</button>
@@ -983,7 +1022,7 @@ const A={
     posed=false;S.phase="table"},
   back(){S.taken=false;S.phase="turn"},
   target(e){S.target=+e.dataset.i},
-  next(){if(S.players.some(p=>p.lives<=0)){addScore();S.phase="over";return}
+  next(){if(S.players.some(p=>p.lives<=0)){addScore();scoreAnim=true;S.phase="over";return}
     S.cur=S.last.loser;S.roundStart=true;S.rolled=false;S.prev=[];S.real=[];S.from=null;
     S.handoff={msg:"Nouvelle manche, c'est toi qui lances."};S.phase="handoff"},
   replay(){S.players.forEach(p=>p.lives=S.startLives);S.shook={};resetStats();newFirst(S.players.map((_,i)=>i),false,false)},
