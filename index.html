@@ -1171,8 +1171,9 @@ function bindSwipe(el){
    Une main, même calme, tremble toujours un peu : c'est ce que le gyroscope permet de voir. */
 const FLAT_MAX=35, STILL_MS=600, STILL_ROT=2, STILL_ACC=.5; /* degrés, ms, degrés/s, m/s² */
 const LIFT_TILT=12, MOVE_ROT=4;                             /* soulevé : inclinaison qui change, ou mouvement qui dure */
+const PIVOT=1.8;                                            /* pivot à plat : un axe tourne nettement plus que les autres */
 const HAND_ROT=1.5, HAND_MS=400;                            /* en main : tremblement continu, confirmé pendant HAND_MS */
-let gyroOK=false, sensorAt=0, samples=[], posed=false, restG=null, handSince=0, popOn="";
+let gyroOK=false, sensorAt=0, samples=[], posed=false, restTilt=null, handSince=0, popOn="";
 const sensorsOK=()=>gyroOK&&performance.now()-sensorAt<1000;
 /* se désactive dans Menu > Réglages, jamais par un bouton sur l'écran qui bloque */
 const checkOn=()=>flatOn&&sensorsOK();
@@ -1190,19 +1191,29 @@ const lastMs=ms=>{const t=performance.now()-ms;return samples.filter(s=>s[0]>=t)
 const mean=w=>[1,2,3,4,5,6].map(k=>w.reduce((n,s)=>n+s[k],0)/w.length);
 /* angle entre l'écran et l'horizontale (le signe de z change entre Android et iPhone) */
 const tiltOf=m=>Math.acos(Math.min(1,Math.abs(m[2])/(Math.hypot(m[0],m[1],m[2])||1)))*180/Math.PI;
-const angle=(a,b)=>Math.acos(Math.max(-1,Math.min(1,(a[0]*b[0]+a[1]*b[1]+a[2]*b[2])/((Math.hypot(a[0],a[1],a[2])*Math.hypot(b[0],b[1],b[2]))||1))))*180/Math.PI;
 function isStill(){
   const w=lastMs(STILL_MS);
   if(w.length<8||w[0][0]>performance.now()-STILL_MS*.8) return false;
   const m=mean(w);
   return w.every(s=>Math.hypot(s[1]-m[0],s[2]-m[1],s[3]-m[2])<STILL_ACC&&Math.hypot(s[4]-m[3],s[5]-m[4],s[6]-m[5])<STILL_ROT);
 }
+/* tourner le téléphone à plat (pour le présenter à quelqu'un) n'est pas le soulever :
+   la rotation se fait alors surtout autour d'un seul axe, alpha ou gamma selon le navigateur */
+const rms=(w,f)=>Math.sqrt(w.reduce((n,s)=>n+f(s)**2,0)/w.length);
+const pivoting=w=>[[4,5,6],[6,4,5]].some(([z,a,b])=>rms(w,s=>s[z])>PIVOT*rms(w,s=>Math.hypot(s[a],s[b])));
 /* un appui ou un choc sur la table est bref ; un téléphone en main bouge en continu */
-function moving(rot){const w=lastMs(700);return w.length>=8&&w.filter(s=>Math.hypot(s[4],s[5],s[6])>rot).length>w.length*.75}
+let pivotAt=-1e9; /* courte tolérance après un pivot : il ralentit avant de s'arrêter ou de changer de sens */
+function moving(rot){
+  const w=lastMs(700),now=performance.now();
+  if(w.length<8||w.filter(s=>Math.hypot(s[4],s[5],s[6])>rot).length<=w.length*.75) return false;
+  if(pivoting(w))pivotAt=now;
+  return now-pivotAt>400;
+}
 function isLifted(rot){
-  const now=lastMs(250);if(now.length<3)return false;
-  const g=mean(now);
-  return tiltOf(g)>FLAT_MAX||(restG&&angle(g,restG)>LIFT_TILT)||moving(rot);
+  /* une demi-seconde de moyenne, pour qu'une poussée sur le côté ne passe pas pour une inclinaison */
+  const now=lastMs(500);if(now.length<3)return false;
+  const t=tiltOf(mean(now));
+  return t>FLAT_MAX||(restTilt!=null&&Math.abs(t-restTilt)>LIFT_TILT)||moving(rot);
 }
 function poseText(){
   const w=lastMs(250);
@@ -1217,7 +1228,7 @@ function checkPose(){
   const now=performance.now(),ok=checkOn();
   if(!tablePhase())posed=false;
   else if(posed){if(isLifted(MOVE_ROT))posed=false}
-  else if(ok&&isStill()){const m=mean(lastMs(STILL_MS));if(tiltOf(m)<=FLAT_MAX){posed=true;restG=m}}
+  else if(ok&&isStill()){const m=mean(lastMs(STILL_MS));if(tiltOf(m)<=FLAT_MAX){posed=true;restTilt=tiltOf(m)}}
   handSince=isLifted(HAND_ROT)?handSince||now:0;
   if(S.phase==="turn"&&!S.taken&&!overlay&&(!ok||(handSince&&now-handSince>=HAND_MS)))S.taken=true;
   let want=!ok?"":tablePhase()&&!posed?"down":S.phase==="turn"&&!S.taken?"up":"";
