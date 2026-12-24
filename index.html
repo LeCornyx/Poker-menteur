@@ -380,7 +380,7 @@ div.shk i{width:38px;height:70px;border-radius:9px;transform:rotate(-12deg)}
 "use strict";
 /* ---------- Règles (portées depuis global.gd, comparaison corrigée) ---------- */
 /* numéro affiché en bas de l'accueil : à augmenter à chaque mise à jour en ligne */
-const VERSION="1.8";
+const VERSION="1.8.1";
 const NB_DES=5, DE_MAX=6;
 const R={RIEN:0,PAIRE:1,DOUBLE_PAIRE:2,BRELAN:3,PETITE_SUITE:4,GRANDE_SUITE:5,FULL:6,CARRE:7,POKER:8};
 const PIPS=[[5],[3,7],[3,5,7],[1,3,7,9],[1,3,5,7,9],[1,3,4,6,7,9]];
@@ -480,16 +480,21 @@ function die(v,cls="",attrs=""){
 const diceRow=(arr,cls="")=>`<div class="dice">${arr.map(v=>die(v,cls)).join("")}</div>`;
 function livesHTML(p){let s="";for(let i=0;i<S.startLives;i++)s+=`<span class="${i<p.lives?"":"off"}">●</span>`;return `<span class="lives" style="--pc:${p.color||"var(--orange)"}" aria-label="${p.lives} vies">${s}</span>`}
 const scoresHTML=()=>`<div class="list">`+S.players.map((p,i)=>`<div class="li ${p.lives<=0?"dead":""}"><span class="name">${nm(i)}</span>${livesHTML(p)}</div>`).join("")+`</div>`;
-/* couronne : partie finie sans perdre de vie ; tête de mort : éliminé */
+/* couronne : aucune vie perdue et, parmi ces joueurs, le plus de menteurs démasqués ; tête de mort : éliminé */
 const ICON={
   crown:'<path d="M3.5 7.5l4.4 4L12 4.500l4.100 7 4.400-4-1.800 9.500H5.300zM5.500 20.500h13"/>',
   skull:'<path d="M12 3a8 8 0 0 0-8 8c0 2.7 1.3 4.6 3 5.8V20a1 1 0 0 0 1 1h8a1 1 0 0 0 1-1v-3.2c1.7-1.2 3-3.1 3-5.8a8 8 0 0 0-8-8z"/><circle cx="9" cy="11.5" r="1.6"/><circle cx="15" cy="11.5" r="1.6"/><path d="M10.5 21v-2.5M13.5 21v-2.5"/>'};
 const mark=(k,n,c,label)=>n?`<span class="mark" style="--mc:${c}" role="img" aria-label="${label} : ${n} fois"><svg viewBox="0 0 24 24" aria-hidden="true">${ICON[k]}</svg>${n>1?"×"+n:""}</span>`:"";
+/* la couronne n'est partagée qu'en cas de vraie égalité */
+function crowned(){
+  const full=S.players.map((_,i)=>i).filter(i=>P(i).lives===S.startLives),best=Math.max(...full.map(i=>stat(i).cryRight));
+  return full.filter(i=>stat(i).cryRight===best);
+}
 /* score : une vie restante = un point, additionné tant qu'on rejoue avec les mêmes joueurs */
 function addScore(){
   if(!S.score)S.score={games:0,p:S.players.map(()=>({pts:0,skull:0,crown:0}))};
-  S.score.games++;
-  S.players.forEach((p,i)=>{const x=S.score.p[i];x.pts+=p.lives;if(p.lives<=0)x.skull++;if(p.lives===S.startLives)x.crown++});
+  S.score.games++;S.crowns=crowned();
+  S.players.forEach((p,i)=>{const x=S.score.p[i];x.pts+=p.lives;if(p.lives<=0)x.skull++;if(S.crowns.includes(i))x.crown++});
 }
 /* classement ; before = tel qu'il était avant la partie qui vient de finir */
 const scoreOrder=before=>{const v=i=>S.score.p[i].pts-(before?P(i).lives:0),x=i=>S.score.p[i];
@@ -500,7 +505,7 @@ function finalHTML(){
   return `<div class="label center">${S.score.games>1?`Score après ${S.score.games} parties`:"Score"}</div><div class="list" id="scores">`+scoreOrder(scoreAnim).map(i=>{const p=P(i),n=x(i).pts-(scoreAnim?p.lives:0),t=T.filter(t=>t.w.includes(i)).map(t=>t.t);
     return `<div class="li sc" data-i="${i}" style="--pc:${pc(i)}"><div class="pts"><b>${n}</b><small>${x(i).pts>1?"points":"point"}</small></div>
       <div class="who2"><span class="name">${nm(i)}${t.length?`<span class="ptitle"> – ${t.join(", ")}</span>`:""}</span>
-      <span class="marks">${livesHTML(p)}${mark("crown",x(i).crown,"#ffe14d","Toutes ses vies gardées")}${mark("skull",x(i).skull,"var(--bad)","Éliminé")}</span></div></div>`}).join("")+`</div>`;
+      <span class="marks">${livesHTML(p)}${mark("crown",x(i).crown,"#ffe14d","Couronne")}${mark("skull",x(i).skull,"var(--bad)","Éliminé")}</span></div></div>`}).join("")+`</div>`;
 }
 /* les points de la partie arrivent de la droite, entrent dans le total, puis le classement se met à jour */
 async function playScore(){
@@ -530,7 +535,7 @@ async function playScore(){
   for(const r of rows){const d=y0.get(r)-r.getBoundingClientRect().top;if(d)r.animate([{transform:`translateY(${d}px)`},{transform:"none"}],{duration:600,easing:ease})}
 }
 /* couronne ou tête de mort gagnée dans cette partie : elle apparaît en même temps que les points */
-function markOf(r){const p=P(+r.dataset.i),m=r.querySelectorAll(".mark");return p.lives<=0?m[m.length-1]:p.lives===S.startLives?m[0]:null}
+function markOf(r){const p=P(+r.dataset.i),m=r.querySelectorAll(".mark");return p.lives<=0?m[m.length-1]:S.crowns.includes(+r.dataset.i)?m[0]:null}
 const topbar=i=>`<div class="topbar"><div class="who grow">${nm(i)}</div>${livesHTML(P(i))}<button class="btn ghost sm" data-a="menu">Menu</button></div>`;
 /* lancer : secousse obligatoire si le téléphone la détecte (réglable), sinon bouton */
 const rollCtl=(what,btn,ready=true)=>shakeMode?`<p class="shakemsg" id="shakemsg">${shakeText(what,ready)}</p><div class="shk" aria-hidden="true"><i></i></div>`
