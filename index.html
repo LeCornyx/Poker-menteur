@@ -219,6 +219,8 @@ div.shk i{width:38px;height:70px;border-radius:9px;transform:rotate(-12deg)}
 .revealcard .result{animation:pop .4s cubic-bezier(.3,1.6,.5,1)}
 @keyframes pop{from{transform:scale(.6);opacity:0}}
 @media (prefers-reduced-motion:reduce){.die.down,.revealcard.tense{animation:none}}
+.dnd{display:flex;align-items:center;justify-content:center;gap:7px}
+.dnd svg{width:14px;height:14px;flex:none;fill:currentColor}
 .hint.one{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .tbox{position:relative;isolation:isolate}
 .tflash{position:absolute;inset:-14px -10px;border-radius:20px;z-index:-1;opacity:0;pointer-events:none}
@@ -590,6 +592,7 @@ const VIEWS={
   config(){
     return `${titleBlock()}
       <div class="spacer"></div>
+      <p class="hint dnd cfgin"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5z"/></svg>Pense à activer « Ne pas déranger »</p>
       <div class="card cfgin"><div class="label center">Nombre de joueurs</div>
         <div class="stepper"><button class="round" data-a="nb" data-d="-1" aria-label="Moins" ${nbPlayers<=2?"disabled":""}>−</button>
         <span class="n">${nbPlayers}</span><button class="round" data-a="nb" data-d="1" aria-label="Plus" ${nbPlayers>=12?"disabled":""}>+</button></div></div>
