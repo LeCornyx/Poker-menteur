@@ -20,6 +20,8 @@
   unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C4,U+2113,U+2C60-2C7F,U+A720-A7FF}
 @font-face{font-family:"Manrope";font-weight:500 800;font-display:swap;src:url("manrope-latin.woff2") format("woff2");
   unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+/* commentaires de la révélation (licence : sora-LICENSE.txt) ; lettres rares : Manrope */
+@font-face{font-family:"Sora";font-weight:800;font-display:swap;src:url("sora-latin.woff2") format("woff2")}
 /* Layout: une colonne centrée sur un tapis de feutre éclairé, un écran par étape, actions sous le pouce */
 :root{
   --bg:#061217; --surface:#0a1d24b8; --line:#ffffff1c; --fg:#e8f3f7; --muted:#83a0ab;
@@ -340,6 +342,16 @@ div.shk i{width:38px;height:70px;border-radius:9px;transform:rotate(-12deg)}
 .die.vanish{animation:vanish .19s ease-in forwards}
 @keyframes vanish{to{filter:brightness(.2);opacity:0;transform:scale(.6)}}
 @media (prefers-reduced-motion:reduce){.earrow.l,.earrow.r{animation:none}}
+/* commentaire de la révélation : lettres blanches penchées avec une épaisseur en biais, noms dans la couleur du joueur.
+   L'épaisseur est dessinée par ::before, derrière le texte, pour ne pas mordre sur la lettre voisine. */
+.saybox{flex:1;display:grid;place-items:center}
+.say{font:800 var(--sz,24px)/1.28 "Sora",var(--f);letter-spacing:-.02em;text-align:center;text-wrap:balance;width:100%}
+.say .w,.say .k,.say .p{display:inline-block;white-space:nowrap}
+.say .k{transform:skewX(-8deg)}
+.say .p{--c:#eef6f9;--o:color-mix(in srgb,var(--c) 36%,#071419);--gl:0 0 12px #fff3;position:relative;isolation:isolate;color:var(--c)}
+.say .p.n{--c:var(--pc);--o:color-mix(in srgb,var(--c) 42%,#071419);--gl:0 0 14px color-mix(in srgb,var(--pc) 55%,transparent)}
+.say .p::before{content:attr(data-t);position:absolute;inset:0;z-index:-1;color:var(--o);
+  text-shadow:.5px .5px 0 var(--o),1px 1px 0 var(--o),1.5px 1.5px 0 var(--o),2px 2px 0 var(--o),2.5px 2.5px 0 var(--o),var(--gl)}
 /* révélation : lueur par dé (vert = conforme à l'annonce, rouge = ce qui manque, grisé = ne compte pas) */
 .revealcard .die{transition:transform .15s,box-shadow .45s,border-color .45s,opacity .45s}
 .die.ok{border-color:var(--good);box-shadow:0 3px 0 #1f9c61,0 0 0 2px var(--good),0 0 22px #3ee08fcc,0 0 44px #3ee08f59}
@@ -382,7 +394,7 @@ div.shk i{width:38px;height:70px;border-radius:9px;transform:rotate(-12deg)}
 "use strict";
 /* ---------- Règles (portées depuis global.gd, comparaison corrigée) ---------- */
 /* numéro affiché en bas de l'accueil : à augmenter à chaque mise à jour en ligne */
-const VERSION="1.8.2";
+const VERSION="1.9";
 const NB_DES=5, DE_MAX=6;
 const R={RIEN:0,PAIRE:1,DOUBLE_PAIRE:2,BRELAN:3,PETITE_SUITE:4,GRANDE_SUITE:5,FULL:6,CARRE:7,POKER:8};
 const PIPS=[[5],[3,7],[3,5,7],[1,3,7,9],[1,3,5,7,9],[1,3,4,6,7,9]];
@@ -450,18 +462,18 @@ function sortIdx(arr){const order=sortHand(arr),used=new Set();
 
 /* ---------- État ---------- */
 const KEY="poker-menteur-v2";
-let lastOv=null, titleDice=Array.from({length:5},()=>1+Math.floor(Math.random()*6)), nbPlayers=3, startLives=5, flatOn=true, shakeOn=true, overlay=null, rollingIdx=new Set();
+let lastOv=null, titleDice=Array.from({length:5},()=>1+Math.floor(Math.random()*6)), nbPlayers=3, startLives=5, said={}, flatOn=true, shakeOn=true, overlay=null, rollingIdx=new Set();
 let S=fresh();
 function fresh(){return {phase:"title",players:[],startLives:5,cur:0,target:null,from:null,roundStart:true,rolled:false,
   prev:[],real:[],locked:[],marked:[],ann:Array(NB_DES).fill(0),sel:0,first:null,last:null,handoff:null}}
 try{
   const sv=JSON.parse(localStorage.getItem(KEY)||"null");
-  if(sv){ if(sv.nbPlayers)nbPlayers=sv.nbPlayers; if(sv.startLives)startLives=sv.startLives; if(sv.flatOn===false)flatOn=false; if(sv.shakeOn===false)shakeOn=false;
+  if(sv){ if(sv.nbPlayers)nbPlayers=sv.nbPlayers; if(sv.startLives)startLives=sv.startLives; if(sv.said)said=sv.said; if(sv.flatOn===false)flatOn=false; if(sv.shakeOn===false)shakeOn=false;
     if(sv.game&&sv.game.phase&&sv.game.phase!=="title") S._resume=sv.game;
     /* parties enregistrées en v1.3 : l'écran « pose » n'existe plus */
     const g=S._resume;if(g){if(g.phase==="pose")g.phase="table";if(g.resumeTo==="pose")g.resumeTo="table"} }
 }catch(e){}
-function save(){try{localStorage.setItem(KEY,JSON.stringify({nbPlayers,startLives,flatOn,shakeOn,game:S.phase==="title"?(S._resume||null):S}))}catch(e){}}
+function save(){try{localStorage.setItem(KEY,JSON.stringify({nbPlayers,startLives,said,flatOn,shakeOn,game:S.phase==="title"?(S._resume||null):S}))}catch(e){}}
 
 const P=i=>S.players[i];
 /* à deux, un seul joueur peut répondre : il est désigné d'office */
@@ -570,6 +582,7 @@ function render(){
   if(typeof armHint==="function")armHint();
   checkPose();
   if(S.phase==="over"&&scoreAnim)playScore();
+  if(S.phase==="reveal"&&S.last.done)showSay();
 }
 
 const titleBlock=()=>`<div class="stack" id="tblock" style="gap:22px">
@@ -719,7 +732,7 @@ const VIEWS={
         <div class="dice" id="rdice">${disp.map((v,k)=>k<shown?die(v,glowCls(L,k,shown)):die(0,"down")).join("")}</div>
         ${done?verdictHTML(L):""}
       </section>
-      <div class="spacer"></div>
+      ${done&&L.say?`<div class="saybox">${sayHTML(L)}</div>`:`<div class="spacer"></div>`}
       ${done?`<div class="card compact"><p class="lead">${L.honest?`${nm(L.challenger)} a douté à tort de ${nm(L.announcer)} et perd une vie`:`${nm(L.challenger)} a démasqué ${nm(L.announcer)}, qui perd une vie`} ${livesHTML(P(L.loser))}</p></div>
       <button class="btn block" data-a="next">${S.players.some(p=>p.lives<=0)?"Voir le résultat":"Manche suivante"}</button>`:`<div style="height:52px"></div>`}`;
   },
@@ -1001,7 +1014,7 @@ const A={
     else if(F.naming&&(S.dup=findDup()))S.phase="dup";else S.phase="fres"},
   dupok(){const D=S.dup,st=dupState();if(!st.ok)return;P(D.queue[D.pos]).name=st.name;D.pos++;D.draft="";if(D.pos>=D.queue.length){S.dup=null;S.phase="fres"}},
   ftie(){const F=S.first,best=Math.max(...F.queue.map(i=>F.rolls[i]));newFirst(F.queue.filter(i=>F.rolls[i]===best),false,true)},
-  fgo(e){S.cur=+e.dataset.i;S.roundStart=true;S.rolled=false;S.prev=[];S.from=null;S.handoff={msg:"C'est toi qui commences."};S.phase="handoff"},
+  fgo(e){S.cur=+e.dataset.i;S.roundStart=true;S.accepted=0;S.rolled=false;S.prev=[];S.from=null;S.handoff={msg:"C'est toi qui commences."};S.phase="handoff"},
   iam(){S.taken=false;startTurn()},
   roll(){rollAll();return "done"},
   mark(e){const i=+e.dataset.i;if(!S.roundStart&&!S.locked[i])S.marked[i]=!S.marked[i]},
@@ -1031,13 +1044,13 @@ const A={
   back(){S.taken=false;S.phase="turn"},
   target(e){S.target=+e.dataset.i},
   next(){if(S.players.some(p=>p.lives<=0)){addScore();scoreAnim=true;S.phase="over";return}
-    S.cur=S.last.loser;S.roundStart=true;S.rolled=false;S.prev=[];S.real=[];S.from=null;
+    S.cur=S.last.loser;S.roundStart=true;S.accepted=0;S.rolled=false;S.prev=[];S.real=[];S.from=null;
     S.handoff={msg:"Nouvelle manche, c'est toi qui lances."};S.phase="handoff"},
-  replay(){S.players.forEach(p=>p.lives=S.startLives);S.shook={};resetStats();newFirst(S.players.map((_,i)=>i),false,false)},
+  replay(){S.lastOut=S.players.map((_,i)=>i).filter(i=>P(i).lives<=0);S.players.forEach(p=>p.lives=S.startLives);S.shook={};resetStats();newFirst(S.players.map((_,i)=>i),false,false)},
 };
 /* ---------- Statistiques ---------- */
 const st0=()=>({ann:0,lies:0,acc:0,accLies:0,bluffs:0,cry:0,cryRight:0,accused:0,accHonest:0,accLied:0});
-function resetStats(){S.stats={p:S.players.map(st0),duel:{}}}
+function resetStats(){S.stats={p:S.players.map(st0),duel:{},hist:[]}}
 function stat(i){if(!S.stats)resetStats();while(S.stats.p.length<S.players.length)S.stats.p.push(st0());return S.stats.p[i]}
 function recordAnnounce(){const lie=cmp(analyse(S.real),analyse(S.ann.filter(Boolean)))<0,a=stat(S.cur);a.ann++;if(lie)a.lies++;return lie}
 function titles(){
@@ -1067,7 +1080,7 @@ const statsOverlay=()=>`<div class="sheet-bg top" data-a="closeov"><div class="s
 
 function accept(){
   {const lie=recordAnnounce(),t=stat(S.target);t.acc++;if(lie){t.accLies++;stat(S.cur).bluffs++}}
-  S.from=S.cur;S.prev=S.ann.filter(Boolean);S.real=sortHand(S.real);S.cur=S.target;S.target=null;S.roundStart=false;S.rolled=true;
+  S.from=S.cur;S.prev=S.ann.filter(Boolean);S.real=sortHand(S.real);S.cur=S.target;S.target=null;S.roundStart=false;S.rolled=true;S.accepted=(S.accepted||0)+1;
   S.handoff={msg:`Tu as accepté l'annonce de ${nm(S.from)}.`};S.phase="handoff";render();buzz();
 }
 function liar(){
@@ -1078,6 +1091,8 @@ function liar(){
    c.cry++;a.accused++;d.n++;if(honest)a.accHonest++;else{a.accLied++;c.cryRight++;d.right++}}
   const plan=planReveal(S.real,annH,sortIdx(S.real));
   S.last={announcer:S.cur,challenger:S.target,ann,real:[...S.real],honest,loser,done:false,order:plan.steps.map(x=>x.i),plan:plan.steps,p0:plan.p0};
+  S.last.say=pickSay(S.last);
+  try{document.fonts.load('800 24px "Sora"')}catch(e){}
   S.target=null;S.phase="reveal";revealN=0;render();runReveal();
 }
 /* --- suspense : probabilité que l'annonceur soit honnête selon les dés déjà révélés --- */
@@ -1141,6 +1156,256 @@ function verdictHTML(L){
     </div>
     ${has("nc")?`<div class="legend"><span><i></i>Dés grisés : ils ne comptent pas</span></div>`:""}`;
 }
+/* ---------- Commentaires après la révélation ----------
+   Une seule phrase par révélation. Les situations sont lues dans l'ordre : la première qui est vraie donne la phrase.
+   Chaque ligne : [clé, condition, phrases]. La condition renvoie faux, vrai, ou le nombre qui remplace {n}.
+   {annonceur} a fait l'annonce, {accusateur} a dit menteur, {perdant} perd une vie, {gagnant} est l'autre joueur du duel.
+   Règles d'écriture : pas d'accord au masculin ou au féminin, et ne jamais dire si une annonce acceptée était un bluff. */
+const half=()=>Math.random()<.5;
+const SAY=[
+  ["sortie",c=>c.out&&c.honest&&!c.forced,[
+    "{perdant} avait une vie et un doute. Il ne reste que le doute.",
+    "Personne ne t’obligeait, {perdant}.",
+    "{perdant} s’élimine sans l’aide de personne. Chapeau."]],
+  ["zero",c=>c.out&&!c.wins&&c.losses===S.startLives&&c.losses,[
+    "Zéro sur {n}. {perdant} a tout essayé, sauf gagner.",
+    "{perdant} n’a pas gagné un seul duel. Au moins, c’est régulier.",
+    "{n} duels, {n} défaites. {perdant} était là pour l’ambiance."]],
+  ["fin",c=>c.out,[
+    "{perdant} quitte la table, mais les dés restent.",
+    "C’était la vie de trop pour {perdant}.",
+    "Rideau pour {perdant}.",
+    "Pauvre {perdant}. Petite tape sur l’épaule.",
+    "On applaudit {perdant}, qui a beaucoup fait pour les autres.",
+    "Merci à {perdant} pour sa participation. Voilà, c’est tout.",
+    "{perdant} a maintenant le temps d’aller chercher à boire.",
+    "Allez, un peu de soutien pour {perdant}. Ça ne doit pas être facile tous les jours."]],
+  ["gouffre",()=>S.players.every(p=>p.lives===1),[
+    "Une vie chacun. Fini de rire.",
+    "Une balle chacun. Le premier qui tremble a perdu.",
+    "Tout le monde est à une vie. Qui veut partir en premier ?"]],
+  ["derniere",c=>P(c.lose).lives===1,[
+    "Plus qu’une vie pour {perdant}. Respire, ça va bien se passer.",
+    "{perdant} joue maintenant sans filet.",
+    "Une seule vie pour {perdant}. C’est le moment de commencer à bien jouer.",
+    "Il reste une vie à {perdant}. Tout le monde a bien vu la cible ?",
+    "Ça sent la fin pour {perdant}. Qui veut récupérer sa chaise ?",
+    "{perdant} peut commencer à préparer son discours de défaite."]],
+  ["fauxpoker",c=>!c.honest&&c.ann.rank===R.POKER,[
+    "Cinq dés identiques, rien que ça.",
+    "{annonceur} voit la vie en cinq exemplaires.",
+    "L’audace y était. Pas les dés.",
+    "Un poker, bien sûr. Et la marmotte, elle emballe les dés.",
+    "Le poker de {annonceur} est porté disparu.",
+    "{annonceur} a annoncé un poker avec tout le calme de quelqu’un qui n’en a pas."]],
+  ["poker6",c=>c.honest&&c.forced,[
+    "{accusateur} n’avait pas le choix. Ça coûte une vie quand même.",
+    "Aucune erreur de {accusateur}. Aucune pitié non plus.",
+    "Un poker de 6. {accusateur} était juste au mauvais endroit, au mauvais moment.",
+    "Menteur obligatoire, vie perdue. Pour les réclamations, voir avec les dés.",
+    "{annonceur} avait vraiment un poker de 6. {accusateur} n’avait vraiment pas de chance."]],
+  ["vraipoker",c=>c.honest&&c.ann.rank===R.POKER,[
+    "Un vrai poker. Ça arrive, la preuve.",
+    "{accusateur} s’en souviendra longtemps.",
+    "Trop beau pour être vrai, et pourtant.",
+    "{accusateur} a payé une vie pour admirer un poker. La visite est terminée.",
+    "Dire menteur à un vrai poker. {accusateur} a le sens du timing.",
+    "{annonceur} disait vrai. Même les dés n’en reviennent pas."]],
+  ["intouchable",c=>P(c.lose).lives===S.startLives-1&&S.players.every((p,i)=>i===c.lose||p.lives<S.startLives),[
+    "Bienvenue parmi les mortels, {perdant}.",
+    "La couronne de {perdant} vient de tomber. Ça a fait du bruit.",
+    "Même {perdant} perd des vies. Tout le monde se sent mieux.",
+    "{perdant} découvre ce que ça fait. Nous, on connaît déjà.",
+    "Première vie perdue pour {perdant}. Essayez de ne pas sourire trop fort."]],
+  ["survie",c=>P(c.win).lives===1&&half(),[
+    "{gagnant} refuse de mourir. Quel manque de savoir-vivre.",
+    "{gagnant} s’accroche. C’en est presque gênant.",
+    "Une seule vie, et {gagnant} trouve encore le moyen d’embêter le monde.",
+    "On avait déjà écrit l’éloge de {gagnant}. On le garde au chaud.",
+    "{gagnant} avait un pied dehors, et c’est {perdant} qui prend la porte dans la figure."]],
+  ["inutile",c=>!c.honest&&c.prev&&cmp(c.real,c.prev)>0,[
+    "La vérité suffisait, {annonceur}. Il fallait juste la dire.",
+    "{annonceur} ment même sans en avoir besoin. C’est une passion.",
+    "{annonceur} avait la bonne réponse et a préféré inventer.",
+    "{annonceur} avait les clés et a cassé la fenêtre.",
+    "Pour une fois que {annonceur} pouvait être honnête…"]],
+  ["petit",c=>!c.honest&&c.ann.rank===R.PAIRE&&c.real.rank===R.RIEN,[
+    "Même une paire, c’était trop demander.",
+    "{annonceur} a perdu une vie pour une paire. Imaginaire, en plus.",
+    "Quitte à mentir, {annonceur}, vois plus grand."]],
+  ["rien",c=>!c.honest&&c.ann.rank>R.RIEN&&c.real.rank===R.RIEN,[
+    "{annonceur} n’avait rien. Mais alors, rien du tout.",
+    "Même pas une paire. Il fallait oser.",
+    "Les poches vides et le culot plein.",
+    "Cinq dés, zéro talent.",
+    "{annonceur} a tout inventé. On attend le roman."]],
+  ["gros",c=>!c.honest&&c.ann.rank-c.real.rank>=3,[
+    "Il manquait presque tout.",
+    "{annonceur} a eu les yeux plus grands que sa main.",
+    "Un bluff visible depuis la pièce d’à côté.",
+    "Il va falloir une sacrée correction aux lunettes de {annonceur}.",
+    "{annonceur} confond annoncer et rêver.",
+    "À ce niveau, ce n’est plus du bluff, c’est de la science-fiction."]],
+  ["depeu",c=>!c.honest&&c.ann.rank===c.real.rank,[
+    "À un cheveu près.",
+    "Presque vrai, donc faux.",
+    "{annonceur} y était presque. Presque.",
+    "{annonceur} a menti petit, mais perdu en entier.",
+    "Tout ça pour ça, {annonceur}."]],
+  ["mieux",c=>c.honest&&c.real.rank>c.ann.rank,[
+    "{annonceur} avait même mieux.",
+    "Modestie récompensée.",
+    "{annonceur} en gardait sous le pied.",
+    "{accusateur} a tort, et largement. C’est du beau travail.",
+    "{annonceur} avait encore mieux. Et en plus, ça se permet de sourire."]],
+  ["bluffs",c=>!c.honest&&c.run(h=>h.a===c.a,h=>!h.honest),[
+    "{annonceur} a un visage trop honnête pour ça.",
+    "On commence à te connaître, {annonceur}.",
+    "Il faudra changer de méthode, {annonceur}.",
+    "{n} bluffs, {n} échecs. {annonceur} tient la cadence.",
+    "Conseil gratuit pour {annonceur} : essaie la vérité.",
+    "{annonceur} bluffe comme on marche sur un Lego : toute la maison est au courant."]],
+  ["accfaux",c=>c.honest&&!c.forced&&c.run(h=>h.c===c.c&&!h.forced,h=>h.honest),[
+    "{accusateur} voit des menteurs partout.",
+    "La confiance, {accusateur}, ça se travaille.",
+    "Le flair de {accusateur} est en panne.",
+    "{n} accusations, {n} erreurs. Même une horloge cassée a raison deux fois par jour, {accusateur}.",
+    "{accusateur} accuse d’abord et réfléchit… non, c’est tout.",
+    "{accusateur} doit maintenant {n} excuses."]],
+  ["accjuste",c=>!c.honest&&!c.forced&&c.run(h=>h.c===c.c&&!h.forced,h=>!h.honest),[
+    "Rien n’échappe à {accusateur}.",
+    "Évitez de mentir devant {accusateur}.",
+    "{accusateur} lit dans les regards.",
+    "{n} sur {n}. {accusateur} devrait facturer.",
+    "On ne ment pas à {accusateur}. On avoue.",
+    "{accusateur} a forcément travaillé aux impôts."]],
+  ["vengeance",c=>c.before&&c.before.w===c.lose&&c.before.l===c.win,[
+    "La vengeance de {gagnant} n’a même pas eu le temps de refroidir.",
+    "{perdant} l’avait un peu cherché.",
+    "{gagnant} n’oublie rien. {perdant} non plus, maintenant.",
+    "Retour à l’envoyeur, {perdant}.",
+    "{perdant} doit rembourser. {gagnant} avait gardé le ticket."]],
+  ["incompris",c=>c.honest&&!c.forced&&c.run(h=>h.a===c.a&&!h.forced,h=>h.honest),[
+    "{n} accusations, {n} fois la vérité. {annonceur} va demander un avocat.",
+    "{annonceur} dit la vérité, mais avec une tête de menteur.",
+    "À force, {annonceur} va se mettre à mentir pour de bon."]],
+  ["encore",c=>c.run(()=>true,h=>h.l===c.lose),[
+    "Encore {perdant}. On finit par s’attacher.",
+    "Les dés en veulent à {perdant}.",
+    "{perdant} a souscrit un abonnement à la défaite.",
+    "{perdant}, on te tamponne ta carte de fidélité du club des perdants ?",
+    "{n} défaites d’affilée pour {perdant}. À dix, la suivante est offerte.",
+    "C’est encore {perdant} qui régale."]],
+  ["sensunique",c=>c.duels.length>=3&&c.duels.every(h=>h.w===c.win)&&c.duels.length,[
+    "{gagnant} contre {perdant} : {n} à 0. Quelqu’un arrête le match ?",
+    "{perdant}, change de trottoir quand tu croises {gagnant}.",
+    "{n} fois de suite. {perdant} va finir par porter plainte pour harcèlement."]],
+  ["rivaux",c=>c.meets%3===0&&c.meets,[
+    "Ces deux-là, c’est une longue histoire.",
+    "{accusateur} et {annonceur}, acte {n}.",
+    "En cas de séparation, qui garde les dés : {accusateur} ou {annonceur} ?",
+    "Ça fait {n} fois que ça se passe entre vous. Vous voulez qu’on vous laisse tous les deux ?",
+    "{n} duels. À ce stade, c’est une relation.",
+    "{accusateur} contre {annonceur}, épisode {n}. Le scénario tourne en rond."]],
+  ["longue",c=>c.accepted>=5&&c.accepted,[
+    "Il fallait bien que ça s’arrête.",
+    "Tout le monde y a cru. Enfin, presque.",
+    "Cette annonce a fait le tour du pays. Elle a même envoyé une carte postale.",
+    "{n} annonces plus tard, {accusateur} sort de sa sieste.",
+    "{n} annonces sans broncher. Il fallait que quelqu’un craque.",
+    "Enfin. On commençait à s’ennuyer.",
+    "Les blagues les plus courtes sont les meilleures. Les manches aussi."]],
+  ["eclair",c=>!c.accepted&&!c.prev&&!c.forced&&half(),[
+    "Bonjour à toi aussi, {accusateur}.",
+    "À peine une annonce, et {accusateur} appelle déjà la police.",
+    "{accusateur} n’a même pas fait semblant d’y croire.",
+    "Les dés sont encore tièdes et {accusateur} veut déjà un coupable.",
+    "{accusateur} avait dû préparer son « menteur » avant de s’asseoir."]],
+  ["revanche",c=>c.first&&(S.lastOut||[]).includes(c.lose),[
+    "Nouvelle partie, même {perdant}.",
+    "{perdant} reprend exactement où on s’était arrêté.",
+    "La revanche de {perdant} commence mal.",
+    "On a remis les vies à zéro. Pas le niveau de {perdant}.",
+    "{perdant} voulait une revanche. Les dés aussi."]],
+  ["premiere",c=>c.first,[
+    "Le ton est donné.",
+    "Premier sang.",
+    "Voilà, on se connaît mieux.",
+    "Il fallait que quelqu’un commence. Merci, {perdant}.",
+    "{perdant} se dévoue pour l’échauffement."]],
+  /* cas courants : une fois sur deux seulement, pour ne pas lasser */
+  ["honnete",c=>c.honest&&half(),[
+    "La vérité, toute simple.",
+    "{annonceur} n’avait rien à cacher.",
+    "{accusateur} aurait dû y croire.",
+    "{annonceur} disait vrai. Oui, nous aussi, ça nous surprend.",
+    "{annonceur} attend des excuses, {accusateur}.",
+    "Il y a aussi des gens honnêtes, {accusateur}. Pas beaucoup, mais il y en a."]],
+  ["bluff",c=>!c.honest&&half(),[
+    "{accusateur} a flairé le mensonge. Il faut dire qu’il sentait fort. Le mensonge, pas {annonceur}. Enfin, quoique.",
+    "{annonceur} a tenté sa chance.",
+    "Ça valait le coup d’essayer.",
+    "C’était bien tenté. Enfin, c’était tenté.",
+    "{annonceur} ment avec le cœur, pas avec talent.",
+    "Joli numéro, {annonceur}. Mauvais public."]],
+];
+/* note le duel qui vient de se jouer, puis choisit la phrase ; à appeler une seule fois par révélation */
+function pickSay(L){
+  const ann=analyse(L.ann),w=L.loser===L.announcer?L.challenger:L.announcer;
+  const hist=S.stats.hist||(S.stats.hist=[]),before=hist[hist.length-1];
+  const forced=ann.rank===R.POKER&&ann.vals[0]===DE_MAX;   // poker de 6 : le joueur désigné devait dire menteur
+  hist.push({a:L.announcer,c:L.challenger,w,l:L.loser,honest:L.honest,forced});
+  /* rencontres entre ces deux joueurs, additionnées tant qu'on rejoue avec les mêmes */
+  const pair=[w,L.loser].sort((a,b)=>a-b).join("-");S.meets=S.meets||{};S.meets[pair]=(S.meets[pair]||0)+1;
+  const c={a:L.announcer,c:L.challenger,win:w,lose:L.loser,honest:L.honest,forced,ann,real:analyse(L.real),
+    prev:S.prev&&S.prev.length?analyse(S.prev):null,out:P(L.loser).lives<=0,before,meets:S.meets[pair],accepted:S.accepted||0,
+    first:S.stats.p.reduce((n,x)=>n+x.cry,0)===1,
+    wins:hist.filter(h=>h.w===L.loser).length,losses:hist.filter(h=>h.l===L.loser).length,
+    duels:hist.filter(h=>(h.w===w&&h.l===L.loser)||(h.l===w&&h.w===L.loser)),
+    /* longueur de la série en cours parmi les duels concernés, à partir de 2 */
+    run:(of,ok)=>{const x=hist.filter(of).reverse(),i=x.findIndex(h=>!ok(h)),n=i<0?x.length:i;return n>1&&n}};
+  for(const [k,when,list] of SAY){
+    const n=when(c);if(!n)continue;
+    /* une phrase ne revient qu'une fois toutes les autres de sa situation passées */
+    let used=(said[k]||[]).filter(i=>i<list.length);
+    if(used.length>=list.length)used=used.slice(-1);
+    const free=list.map((_,i)=>i).filter(i=>!used.includes(i)),i=free[Math.floor(Math.random()*free.length)];
+    said[k]=[...used,i];
+    return list[i].replaceAll("{n}",n);
+  }
+  return null;
+}
+/* « de Paul » mais « d'Alice », « que Paul » mais « qu'Alice » */
+const vowel=s=>/^([aeiou]|y[^aeiou])/i.test(s.normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/œ/gi,"oe").replace(/æ/gi,"ae"));
+function sayHTML(L){
+  const who={annonceur:L.announcer,accusateur:L.challenger,perdant:L.loser,gagnant:L.loser===L.announcer?L.challenger:L.announcer};
+  const name=r=>P(who[r]).name.trim().replace(/\s+/g,"\u00a0");
+  const t=L.say.replace(/\b(d|qu)e \{(\w+)\}/g,(m,a,r)=>vowel(name(r))?`${a}’{${r}}`:m).replace(/ ([?!:;»])/g,"\u00a0$1").replace(/« /g,"«\u00a0");
+  const part=(x,i)=>`<span class="p${i==null?"":" n"}" data-t="${esc(x)}"${i==null?"":` style="--pc:${pc(i)}"`}>${esc(x)}</span>`;
+  const words=t.split(" ").map(w=>`<span class="w"><span class="k">${w.split(/(\{\w+\})/).filter(Boolean).map(x=>{
+    const r=/^\{(\w+)\}$/.exec(x);return r?part(name(r[1]),who[r[1]]):part(x)}).join("")}</span></span>`).join(" ");
+  return `<p class="say" id="say" role="img" aria-label="${esc(t.replace(/\{(\w+)\}/g,(m,r)=>name(r)))}">${words}</p>`;
+}
+/* les mots arrivent l'un après l'autre, avec un silence après la ponctuation pour laisser venir la chute */
+const SAY_START=500,SAY_WORD=60,SAY_SIZE=24,SAY_MIN=17;
+let sayAnim=false; /* vrai une seule fois, quand le résultat s'affiche */
+function showSay(){
+  const el=document.getElementById("say"),play=sayAnim;sayAnim=false;if(!el)return;
+  /* la taille baisse un peu si la phrase ne tient pas à l'écran */
+  const big=()=>el.scrollWidth>el.clientWidth||document.documentElement.scrollHeight>innerHeight+1;
+  const fit=()=>{let z=SAY_SIZE;el.style.setProperty("--sz",z+"px");while(z>SAY_MIN&&big())el.style.setProperty("--sz",--z+"px")};
+  fit();
+  /* police pas encore chargée (première révélation) : on recalcule dès qu'elle arrive */
+  try{if(!document.fonts.check('800 24px "Sora"'))document.fonts.load('800 24px "Sora"').then(()=>el.isConnected&&fit(),()=>{})}catch(e){}
+  if(play&&el.animate&&!matchMedia("(prefers-reduced-motion:reduce)").matches){
+    let t=SAY_START;
+    for(const w of el.children){
+      w.animate([{opacity:0,transform:"translateY(10px) scale(.9)"},{opacity:1,transform:"translateY(-3px) scale(1.06)",offset:.55},{opacity:1,transform:"none"}],
+        {duration:320,delay:t,fill:"backwards",easing:"ease-out"});
+      const x=w.textContent;t+=SAY_WORD*(/[.?!…]$/.test(x)?2.9:/[,:]$/.test(x)?1.8:1);
+    }
+  }
+}
 let revealN=0;
 const wait=ms=>new Promise(r=>setTimeout(r,ms));
 /* attente mise en pause si le téléphone est soulevé ; reprend une demi-seconde après qu'il a été reposé */
@@ -1166,7 +1431,7 @@ async function runReveal(){
   }
   await hold(900);
   if(S.last!==me)return;
-  L.done=true;render();
+  L.done=true;sayAnim=true;render();
   try{navigator.vibrate&&navigator.vibrate(L.honest?[40,40,40]:[120,60,200])}catch(e){}
 }
 function place(i,v,cls="rolling"){const box=document.getElementById("rdice");if(!box)return;const t=document.createElement("div");t.innerHTML=die(v,cls);box.children[i].replaceWith(t.firstElementChild)}
