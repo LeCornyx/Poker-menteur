@@ -394,7 +394,7 @@ div.shk i{width:38px;height:70px;border-radius:9px;transform:rotate(-12deg)}
 "use strict";
 /* ---------- Règles (portées depuis global.gd, comparaison corrigée) ---------- */
 /* numéro affiché en bas de l'accueil : à augmenter à chaque mise à jour en ligne */
-const VERSION="1.9";
+const VERSION="1.9.1";
 const NB_DES=5, DE_MAX=6;
 const R={RIEN:0,PAIRE:1,DOUBLE_PAIRE:2,BRELAN:3,PETITE_SUITE:4,GRANDE_SUITE:5,FULL:6,CARRE:7,POKER:8};
 const PIPS=[[5],[3,7],[3,5,7],[1,3,7,9],[1,3,5,7,9],[1,3,4,6,7,9]];
@@ -454,6 +454,7 @@ function analysisHTML(main){
 }
 function bestOrder(main){const n=Array(DE_MAX+1).fill(0);main.forEach(v=>n[v]++);return [...main].sort((a,b)=>(n[b]-n[a])||(b-a))}
 const rnd=()=>1+Math.floor(Math.random()*DE_MAX);
+const shuffle=a=>a.map(x=>[Math.random(),x]).sort((a,b)=>a[0]-b[0]).map(x=>x[1]);
 /* rangement : combinaison la plus forte à gauche, puis dés seuls du plus haut au plus bas ; suite en ordre croissant */
 function sortHand(arr){const v=arr.filter(Boolean),h=analyse(v);
   return (h.rank===R.PETITE_SUITE||h.rank===R.GRANDE_SUITE)?[...v].sort((a,b)=>a-b):bestOrder(v)}
@@ -469,11 +470,13 @@ function fresh(){return {phase:"title",players:[],startLives:5,cur:0,target:null
 try{
   const sv=JSON.parse(localStorage.getItem(KEY)||"null");
   if(sv){ if(sv.nbPlayers)nbPlayers=sv.nbPlayers; if(sv.startLives)startLives=sv.startLives; if(sv.said)said=sv.said; if(sv.flatOn===false)flatOn=false; if(sv.shakeOn===false)shakeOn=false;
-    if(sv.game&&sv.game.phase&&sv.game.phase!=="title") S._resume=sv.game;
+    /* une partie a toujours des joueurs ; avant la 1.9.1, l'écran Règles ou Nouvelle partie pouvait être enregistré à sa place */
+    let sg=sv.game;while(sg&&!sg.players?.length)sg=sg._resume;
+    if(sg){delete sg._resume;S._resume=sg}
     /* parties enregistrées en v1.3 : l'écran « pose » n'existe plus */
     const g=S._resume;if(g){if(g.phase==="pose")g.phase="table";if(g.resumeTo==="pose")g.resumeTo="table"} }
 }catch(e){}
-function save(){try{localStorage.setItem(KEY,JSON.stringify({nbPlayers,startLives,said,flatOn,shakeOn,game:S.phase==="title"?(S._resume||null):S}))}catch(e){}}
+function save(){try{localStorage.setItem(KEY,JSON.stringify({nbPlayers,startLives,said,flatOn,shakeOn,game:S.players.length?S:S._resume||null}))}catch(e){}}
 
 const P=i=>S.players[i];
 /* à deux, un seul joueur peut répondre : il est désigné d'office */
@@ -523,7 +526,7 @@ function finalHTML(){
 }
 /* les points de la partie arrivent de la droite, entrent dans le total, puis le classement se met à jour */
 async function playScore(){
-  const list=document.getElementById("scores");scoreAnim=false;
+  const list=document.getElementById("scores"),score=S.score;scoreAnim=false;
   if(!list)return;
   const rows=[...list.children],ease="cubic-bezier(.3,.7,.2,1)";
   if(!list.animate||matchMedia("(prefers-reduced-motion:reduce)").matches){settle();return}
@@ -538,10 +541,10 @@ async function playScore(){
     const i=+r.dataset.i,b=r.querySelector(".pts b"),c=chips[k],a=c.getBoundingClientRect(),z=b.getBoundingClientRect(),n=P(i).lives;
     const dx=z.left+z.width/2-a.left-a.width/2,dy=z.top+z.height/2-a.top-a.height/2;
     c.animate([{transform:"none",opacity:1},{transform:`translate(${dx*.85}px,${dy*.85}px) scale(.95)`,opacity:1,offset:.8},{transform:`translate(${dx}px,${dy}px) scale(.4)`,opacity:0}],{duration:520,easing:"cubic-bezier(.5,0,.6,1)",fill:"forwards"});
-    await wait(470);
+    await wait(470);if(!list.isConnected)return;
     if(n)b.animate([{transform:"none",color:"var(--pc)"},{transform:"scale(1.35)",color:"var(--pc)",textShadow:"0 0 22px var(--pc)",offset:.35},{transform:"none"}],{duration:520,easing:"ease-out"});
     const m=markOf(r);if(m){m.style.opacity="";m.animate([{transform:"scale(0)"},{transform:"scale(1.4)",offset:.6},{transform:"none"}],{duration:420,easing:"ease-out"})}
-    for(let v=1;v<=n;v++){b.textContent=S.score.p[i].pts-n+v;await wait(55)}
+    for(let v=1;v<=n;v++){b.textContent=score.p[i].pts-n+v;await wait(55)}
     c.remove();
   }));
   await wait(350);if(!list.isConnected)return;
@@ -621,7 +624,7 @@ const VIEWS={
     const who=F.naming?`<span class="pn" style="--pc:${pc(i)}">joueur ${i+1}</span>`:nm(i);
     return `<div class="spacer"></div>
       <div class="stack" style="gap:14px"><div class="label center">${F.tie?"Égalité · ":"Début de partie · "}${F.pos+1}/${F.queue.length}</div>
-        <p class="lead muted">Donne le téléphone au</p><div class="big">${who}</div></div>
+        <p class="lead muted">Donne le téléphone ${F.naming?"au":"à"}</p><div class="big">${who}</div></div>
       <div class="spacer"></div>
       <button class="btn block" data-a="fok">C'est moi</button>`;
   },
@@ -932,7 +935,7 @@ app.addEventListener("pointerup",endSd);app.addEventListener("pointercancel",end
 /* glisser-déposer pour réorganiser ses vrais dés */
 let dd=null;
 app.addEventListener("pointerdown",e=>{
-  const d=e.target.closest('[data-a="mark"]');if(!d||S.phase!=="turn"||overlay)return;
+  const d=e.target.closest('[data-a="mark"]');if(!d||S.phase!=="turn"||overlay||(dd?.on&&dd.d.isConnected))return;
   const els=[...d.parentElement.children],from=els.indexOf(d),r=els.map(x=>x.getBoundingClientRect());
   dd={d,els,from,to:from,x:e.clientX,y:e.clientY,w:els.length>1?r[1].left-r[0].left:0,on:false,id:e.pointerId};
 });
@@ -956,6 +959,7 @@ app.addEventListener("pointerup",endDrag);app.addEventListener("pointercancel",e
 
 /* ---------- Actions ---------- */
 function nextEmpty(from){for(let k=1;k<=NB_DES;k++){const j=(from+k)%NB_DES;if(!S.ann[j])return j}return -1}
+function startRound(cur,msg){Object.assign(S,{cur,roundStart:true,accepted:0,rolled:false,prev:[],real:[],from:null,handoff:{msg},phase:"handoff"})}
 function startTurn(){
   drawerOpen=false;
   S.locked=Array(NB_DES).fill(false);S.marked=Array(NB_DES).fill(false);
@@ -1001,12 +1005,13 @@ const A={
       reveal:"Résultat de la dernière manche.",fres:"Résultats du premier dé."}[ph];
     if(msg!=null){S.resumeTo=ph;S.resumeWho=who??null;S.resumeMsg=msg;S.phase="resume"}},
   rules(){const r=S._resume;S=fresh();S._resume=r;S.phase="rules"},
-  home(){const live=S.players.length&&!["config","rules","over","title"].includes(S.phase)?S:S._resume;S=fresh();if(live)S._resume=live},
+  home(){const live=S.players.length&&S.phase!=="over"?S:S._resume;S=fresh();if(live)S._resume=live},
   nb(e){nbPlayers=Math.min(12,Math.max(2,nbPlayers+ +e.dataset.d))},
   lives(e){startLives=+e.dataset.v},
   flat(e){flatOn=e.dataset.v==="1"},
   shakeset(e){shakeOn=e.dataset.v==="1"},
-  start(){S.startLives=startLives;const cols=[...COL].sort(()=>Math.random()-.5);S.players=Array.from({length:nbPlayers},(_,i)=>({name:"Joueur "+(i+1),lives:startLives,color:cols[i]}));
+  /* la nouvelle partie remplace celle qui était en pause */
+  start(){delete S._resume;S.startLives=startLives;const cols=shuffle(COL);S.players=Array.from({length:nbPlayers},(_,i)=>({name:"Joueur "+(i+1),lives:startLives,color:cols[i]}));
     resetStats();newFirst(S.players.map((_,i)=>i),true,false)},
   fok(){S.phase="fplay";if(S.first.naming)setTimeout(()=>{const el=document.getElementById("pname");if(el&&!el.value)el.focus()},50)},
   froll(){firstRoll();return "done"},
@@ -1014,7 +1019,7 @@ const A={
     else if(F.naming&&(S.dup=findDup()))S.phase="dup";else S.phase="fres"},
   dupok(){const D=S.dup,st=dupState();if(!st.ok)return;P(D.queue[D.pos]).name=st.name;D.pos++;D.draft="";if(D.pos>=D.queue.length){S.dup=null;S.phase="fres"}},
   ftie(){const F=S.first,best=Math.max(...F.queue.map(i=>F.rolls[i]));newFirst(F.queue.filter(i=>F.rolls[i]===best),false,true)},
-  fgo(e){S.cur=+e.dataset.i;S.roundStart=true;S.accepted=0;S.rolled=false;S.prev=[];S.from=null;S.handoff={msg:"C'est toi qui commences."};S.phase="handoff"},
+  fgo(e){startRound(+e.dataset.i,"C'est toi qui commences.")},
   iam(){S.taken=false;startTurn()},
   roll(){rollAll();return "done"},
   mark(e){const i=+e.dataset.i;if(!S.roundStart&&!S.locked[i])S.marked[i]=!S.marked[i]},
@@ -1044,8 +1049,7 @@ const A={
   back(){S.taken=false;S.phase="turn"},
   target(e){S.target=+e.dataset.i},
   next(){if(S.players.some(p=>p.lives<=0)){addScore();scoreAnim=true;S.phase="over";return}
-    S.cur=S.last.loser;S.roundStart=true;S.accepted=0;S.rolled=false;S.prev=[];S.real=[];S.from=null;
-    S.handoff={msg:"Nouvelle manche, c'est toi qui lances."};S.phase="handoff"},
+    startRound(S.last.loser,"Nouvelle manche, c'est toi qui lances.")},
   replay(){S.lastOut=S.players.map((_,i)=>i).filter(i=>P(i).lives<=0);S.players.forEach(p=>p.lives=S.startLives);S.shook={};resetStats();newFirst(S.players.map((_,i)=>i),false,false)},
 };
 /* ---------- Statistiques ---------- */
@@ -1421,7 +1425,7 @@ async function runReveal(){
   const L=S.last,me=L;
   await hold(550);                                    // très courte attente avant le premier dé
   for(let k=0;k<L.plan.length;k++){
-    if(S.last!==me||S.phase!=="reveal")return;
+    if(S.last!==me||L.done||S.phase!=="reveal")return;
     const st=L.plan[k],tension=Math.min(st.before,1-st.before);   // 0 = joué d'avance, 0.5 = tout se joue
     const card=document.getElementById("rcard");
     if(st.sealed){card&&card.classList.add("tense");await hold(1500+Math.random()*700);await spin(k,st.i,true);}
@@ -1430,11 +1434,11 @@ async function runReveal(){
     revealN=k+1;card&&card.classList.remove("tense");setTimeout(paintGlow,140);
   }
   await hold(900);
-  if(S.last!==me)return;
+  if(S.last!==me||L.done)return;
   L.done=true;sayAnim=true;render();
   try{navigator.vibrate&&navigator.vibrate(L.honest?[40,40,40]:[120,60,200])}catch(e){}
 }
-function place(i,v,cls="rolling"){const box=document.getElementById("rdice");if(!box)return;const t=document.createElement("div");t.innerHTML=die(v,cls);box.children[i].replaceWith(t.firstElementChild)}
+function place(i,v,cls="rolling"){const box=document.getElementById("rdice");if(!box||S.last.done)return;const t=document.createElement("div");t.innerHTML=die(v,cls);box.children[i].replaceWith(t.firstElementChild)}
 /* le dé défile de plus en plus lentement ; sur le dé décisif, il s'arrête d'abord sur un chiffre qui renverserait tout */
 async function spin(slot,i,decisive){
   const L=S.last,real=L.real[i];let delay=55;
@@ -1491,7 +1495,7 @@ function endErase(e,cancel){
   if(row){row.classList.remove("erasing");row.querySelector(".earrows")?.remove()}
   if(cancel){els.forEach(el=>el.classList.remove("erase"));return}
   g.set.forEach(k=>els[k]&&els[k].classList.add("vanish"));
-  setTimeout(()=>{g.set.forEach(k=>S.ann[k]=0);S.sel=Math.min(...g.set);render()},190);
+  setTimeout(()=>{if(S.phase!=="turn")return;g.set.forEach(k=>S.ann[k]=0);S.sel=Math.min(...g.set);render()},190);
 }
 app.addEventListener("pointerup",e=>endErase(e,false));
 app.addEventListener("pointercancel",e=>endErase(e,true));
@@ -1532,7 +1536,7 @@ function bindSwipe(el){
   el.addEventListener("pointermove",e=>{if(drag)setSwipe(el,val(e.clientX)-drag.off)});
   el._cancel=()=>{if(!drag)return;drag=null;el.classList.remove("drag");setSwipe(el,50)};
   const end=()=>{if(!drag)return;drag=null;el.classList.remove("drag");decide(el)};
-  el.addEventListener("pointerup",end);el.addEventListener("pointercancel",end);
+  el.addEventListener("pointerup",end);el.addEventListener("pointercancel",el._cancel); /* geste interrompu par le téléphone : ne décide rien */
   el.addEventListener("keydown",e=>{if(e.key==="ArrowLeft")setSwipe(el,el._v-10);else if(e.key==="ArrowRight")setSwipe(el,el._v+10);else if(e.key==="Enter")decide(el);else return;e.preventDefault()});
 }
 

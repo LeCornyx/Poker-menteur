@@ -3,7 +3,8 @@ const CACHE = "poker-menteur-v3";
 const FILES = ["./", "index.html", "manifest.webmanifest", "manrope-latin.woff2", "sora-latin.woff2", "icon-180.png", "icon-192.png", "icon-512.png"];
 self.addEventListener("install", e => { e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES))); self.skipWaiting(); });
 self.addEventListener("activate", e => {
-  e.waitUntil(caches.keys().then(k => Promise.all(k.filter(n => n !== CACHE).map(n => caches.delete(n)))));
+  // seulement les anciens caches de ce jeu : les autres jeux publiés sur la même adresse partagent cette liste
+  e.waitUntil(caches.keys().then(k => Promise.all(k.filter(n => n.startsWith("poker-menteur-") && n !== CACHE).map(n => caches.delete(n)))));
   self.clients.claim();
 });
 self.addEventListener("fetch", e => {
