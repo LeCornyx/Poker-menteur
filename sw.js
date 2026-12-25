@@ -11,8 +11,8 @@ self.addEventListener("fetch", e => {
   if (e.request.method !== "GET") return;
   // réseau d'abord (pour recevoir les mises à jour), cache si hors ligne
   e.respondWith(fetch(e.request).then(r => {
-    // une réponse en erreur ne remplace jamais la copie gardée (« opaque » : fichiers d'un autre site)
-    if (r.status === 200 || r.type === "opaque") {
+    // une réponse en erreur ne remplace jamais la copie gardée
+    if (r.status === 200) {
       const copy = r.clone(); caches.open(CACHE).then(c => c.put(e.request, copy));
     }
     return r;
