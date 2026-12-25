@@ -731,7 +731,7 @@ const VIEWS={
     return `<div class="label center">${nm(L.challenger)} dit menteur à ${nm(L.announcer)}</div>
       ${annCard("L'annonce",L.ann)}
       <div class="spacer"></div>
-      <section class="card revealcard ${done?(L.honest?"good":"bad"):""}" id="rcard">
+      <section class="card revealcard ${done?(L.honest?"good":"bad"):tense?"tense":""}" id="rcard">
         <div class="label center">Les vrais dés</div>
         <div class="dice" id="rdice">${L.order.map((i,k)=>k<shown?die(L.real[i],glowCls(L,k,shown)):die(0,"down")).join("")}</div>
         ${done?verdictHTML(L):""}
@@ -1406,28 +1406,29 @@ function showSay(){
     }
   }
 }
-let revealN=0;
+let revealN=0,tense=false; /* tense : cadre orange du dé décisif, gardé si l'écran est redessiné (menu) */
 const wait=ms=>new Promise(r=>setTimeout(r,ms));
-/* attente mise en pause si le téléphone est soulevé ; reprend une demi-seconde après qu'il a été reposé */
+/* attente mise en pause si le téléphone est soulevé ou le menu ouvert ; reprend une demi-seconde après */
+const paused=()=>popOn||overlay;
 async function hold(ms){
   for(let left=ms;left>0;){
     const t=performance.now();await wait(Math.min(left,50));
-    if(popOn){
-      do{while(popOn)await wait(50);await wait(500)}while(popOn);
+    if(paused()){
+      do{while(paused())await wait(50);await wait(500)}while(paused());
     }else left-=performance.now()-t;
   }
 }
+const setTense=on=>{tense=on;document.getElementById("rcard")?.classList.toggle("tense",on)};
 async function runReveal(){
-  const L=S.last;
+  const L=S.last;tense=false;
   await hold(550);                                    // très courte attente avant le premier dé
   for(let k=0;k<L.plan.length;k++){
     if(S.last!==L||L.done||S.phase!=="reveal")return;
     const st=L.plan[k],tension=Math.min(st.before,1-st.before);   // 0 = joué d'avance, 0.5 = tout se joue
-    const card=document.getElementById("rcard");
-    if(st.sealed){card&&card.classList.add("tense");await hold(1500+Math.random()*700);await spin(k,st.i,true);}
+    if(st.sealed){setTense(true);await hold(1500+Math.random()*700);await spin(k,st.i,true);}
     else if(tension>.2&&Math.random()<.35){await hold(500+tension*900);await spin(k,st.i,false);}   // feinte
     else{await hold(450+tension*1400);place(k,L.real[st.i]);}
-    revealN=k+1;card&&card.classList.remove("tense");setTimeout(paintGlow,140);
+    revealN=k+1;setTense(false);setTimeout(paintGlow,140);
   }
   await hold(900);
   if(S.last!==L||L.done)return;
@@ -1614,7 +1615,7 @@ function checkPose(){
     armHint();
   }
   popEl.classList.toggle("on",!!popOn);
-  app.classList.toggle("masked",popOn==="up");app.classList.toggle("paused",popOn==="down");
+  app.classList.toggle("masked",popOn==="up");app.classList.toggle("paused",popOn==="down"||!!overlay);
   for(const el of app.children)if(el!==popEl&&!el.classList.contains("sheet-bg"))el.inert=!!popOn;
   const p=popEl.querySelector(".lead"),t=popOn==="down"?poseText():popOn?P(S.cur).name+", à toi de jouer":"";
   if(popOn&&p.textContent!==t)p.textContent=t;
