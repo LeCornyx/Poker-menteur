@@ -426,6 +426,12 @@ div.shk i{width:38px;height:70px;border-radius:9px;transform:rotate(-12deg)}
 .felt::after{content:"";position:absolute;inset:0;border-radius:inherit;box-shadow:inset 0 14px 20px #000a,inset 9px 0 14px #0006,inset -5px 0 12px #0004,inset 0 -2px 6px #7fd0ff2e}
 .has .felt{box-shadow:0 0 0 2px #ff9d42cc,0 0 0 4px #06171e,0 0 18px #ff9d4259}
 .hot .felt,.busy .felt{box-shadow:0 0 0 2.5px var(--orange),0 0 0 4px #06171e,0 0 30px #ff9d4299}
+.zone0{position:relative;flex:none;height:clamp(138px,25vh,210px);margin:8px -6px 0;border-radius:38px;display:grid;place-items:center;opacity:calc(1 - var(--t,0)*2.2);
+  background:linear-gradient(170deg,#1b323b,#0e2028 24%,#09171d 72%,#11262e);box-shadow:0 12px 24px #0008,inset 0 1.5px 0 #ffffff1f}
+.zone0 .felt{background:#071318;box-shadow:0 0 0 1.5px #ffffff17,0 0 0 3.5px #040c10}
+.z0{position:relative;display:flex;flex-direction:column;align-items:center;text-align:center;gap:2px;font-size:15px;font-weight:700;line-height:1.35;color:#b4cbd4}
+.z0 b{font-size:20px;font-weight:800;color:var(--fg)}.z0 svg{width:26px;height:26px;margin-bottom:3px;color:var(--orange)}
+.zone0.no{animation:sh .4s}
 .zhit{position:absolute;left:-55px;top:-55px;width:110px;height:110px;border-radius:50%;opacity:0;pointer-events:none;background:radial-gradient(closest-side,#ffc07acc,#ff9d4240 45%,#ff9d4200)}
 .zlab{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;font-weight:800;font-size:18px;color:#d2eefa;text-shadow:0 1px 3px #0008;transition:opacity .2s;pointer-events:none}
 .zlab svg{width:30px;height:30px}
@@ -443,7 +449,6 @@ div.shk i{width:38px;height:70px;border-radius:9px;transform:rotate(-12deg)}
 .from>span{font-size:13px;font-weight:700;color:var(--muted);flex:none}
 .from button{flex:1;min-width:0;height:44px;border-radius:12px;border:1.5px solid var(--line);font-weight:800;font-size:15px;background:#ffffff08;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding:0 6px}
 .from button[aria-pressed="true"]{border-color:var(--pc);color:var(--pc);background:color-mix(in srgb,var(--pc) 14%,transparent);box-shadow:0 0 16px color-mix(in srgb,var(--pc) 28%,transparent)}
-.from.twin{--pc:var(--blue)}
 .say5{min-height:60px;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.15}
 .say5 b{font-size:20px;font-weight:800}.say5 small{font-size:13px;font-weight:700}
 .say5[disabled]{opacity:1;background:#12323d;color:#8fb0bc;box-shadow:inset 0 0 0 1.5px #ffffff1c}.say5[disabled] small{color:var(--orange)}
@@ -469,9 +474,9 @@ div.shk i{width:38px;height:70px;border-radius:9px;transform:rotate(-12deg)}
 .cutv::before{content:"";position:fixed;inset:0;z-index:-1;background:radial-gradient(circle at 50% 45%,color-mix(in srgb,var(--pc) 30%,#06161b),#050f13 75%)}
 .cutv .flat i{border-color:var(--pc);background:color-mix(in srgb,var(--pc) 10%,transparent);box-shadow:0 0 26px color-mix(in srgb,var(--pc) 50%,transparent);animation-duration:1.3s;animation-iteration-count:1;animation-fill-mode:both}
 .cutv .giant{animation:grow .9s cubic-bezier(.2,.9,.3,1) both}@keyframes grow{from{transform:translateY(50px) scale(.5);opacity:0}45%,to{transform:none;opacity:1}}
-.annwrap{flex:none;display:flex;flex-direction:column;gap:8px}
-.before{font-size:14px;font-weight:700;color:var(--muted);text-align:center}
-.before .pn{text-shadow:none;opacity:.85}
+.annstack{flex:none;position:relative}.annstack .under{margin:0 16px -14px;padding:9px 14px 23px;border-radius:20px;border:1.5px solid var(--line);background:#0a2028;display:flex;align-items:center;gap:12px;box-shadow:0 8px 20px #0006}
+.annstack .under .ann5{--a:27px;gap:4px;flex:none}.under .t{font-size:14px;font-weight:700;line-height:1.3;color:var(--muted);text-align:left}.under .t b{display:block;color:var(--fg);font-size:15px}.annstack .annbig{position:relative;background:#0c2831}
+.under .t{flex:1;min-width:0;text-wrap:balance}
 .two{flex:1;min-height:0;display:flex;flex-direction:column;gap:12px}
 .enter .two .hold{animation:rise .35s cubic-bezier(.2,.9,.3,1) both}.enter .two .hold+.hold{animation-delay:.05s}@keyframes rise{from{opacity:0;transform:translateY(40px)}}
 .hold{--p:0;position:relative;flex:1;min-height:0;max-height:190px;padding:0;border-radius:26px;overflow:hidden;touch-action:none;color:#fff;border:3px solid var(--k);
@@ -490,7 +495,8 @@ div.shk i{width:38px;height:70px;border-radius:9px;transform:rotate(-12deg)}
 .rann{display:flex;flex-direction:column;align-items:center;gap:3px}.rann .nomc{align-items:center}.rann .nomc b{font-size:19px}
 .rannd{height:42px;align-items:flex-end}.acell{width:var(--die);flex:none;display:grid;place-items:end center;transform:translateX(calc(var(--d,0)*(var(--die) + 8px)));transition:transform .4s cubic-bezier(.3,1.1,.4,1)}
 .acell .die{--s:min(40px,calc(var(--die)*.74))}.acell .die.seul{--s:calc(min(40px,var(--die)*.74)*.76)}
-.verdict .why small{display:block;color:var(--fg);opacity:.7;font-size:14px}
+.verdict .nomc{align-items:center}.verdict .nomc b{font-size:19px;color:var(--fg)}
+#app.fm .revealcard{margin-top:-4px}
 .lost1{flex-direction:row;align-items:center;justify-content:center;flex-wrap:wrap;gap:4px 16px!important;font-size:21px;font-weight:800;padding-block:13px}
 .lost1 .lives{font-size:22px;gap:5px}
 .lost1.anim .lost{animation:lost 1.1s .6s both}
@@ -538,7 +544,7 @@ div.shk i{width:38px;height:70px;border-radius:9px;transform:rotate(-12deg)}
   #app.fit{gap:9px;padding-block:12px}.fit .h2{font-size:22px}
   .annbig{padding:9px;gap:6px}.annbig .ann5{--a:40px}.annbig .nomc b{font-size:21px}.annbig .nomc small{font-size:14px}
   .play{gap:4px}.zone{height:138px}.play .rr{height:46px;min-height:46px}.rollb{min-height:44px}
-  .play .analysis{min-height:24px}.verdict .why small{display:inline}
+  .play .analysis{min-height:24px}
   .play .analysis .nomc,.dbody .analysis .nomc{flex-direction:row;align-items:baseline;justify-content:center;gap:8px}.dbody .analysis{min-height:24px}
   #app:not(.fit) .h1{font-size:34px}#app:not(.fit) #tblock{gap:12px!important}.stepper .n{font-size:40px}.round{width:48px;height:48px}#app:not(.fit):not(.fm){gap:11px;padding-block:14px}#app:not(.fit) .card.cfgin{padding:10px 14px;gap:8px}
   .csheet .combo{padding:2px 0}.csheet .cfoot .btn,.sheet.top>.btn,.sheet.top>.row .btn{min-height:44px}.sheet.top{gap:9px;max-height:96%}
@@ -731,10 +737,13 @@ function markOf(r){const p=P(+r.dataset.i),m=r.querySelectorAll(".mark");return 
 const annCard=(title,v,cls="")=>`<div class="card compact ${cls}"><div class="label">${title}</div>
         <div class="row" style="gap:12px">${annDice(v)}<div class="grow">${nomHTML(v)}</div></div></div>`;
 /* la même, en grand, au centre : écran du choix et écran de réponse */
-const annBig=()=>`<div class="card focus annbig"><div class="label center">${nm(S.cur)} annonce</div>${annDice(S.ann)}${nomHTML(S.ann)}</div>`;
+/* l'annonce, posée sur celle d'avant (plus petite) pour comparer */
+const annBig=()=>`<div class="annstack">${S.roundStart?"":`<div class="under">${annDice(S.prev)}<div class="t">${nm(S.from)} disait<b>${nameOf(analyse(S.prev))}</b></div></div>`}<div class="card focus annbig"><div class="label center">${nm(S.cur)} annonce</div>${annDice(S.ann)}${nomHTML(S.ann)}</div></div>`;
 /* nom d'un joueur sur toute la largeur */
 const giant=i=>`<div class="giant" style="--pc:${pc(i)};--n:${Math.max(2.6,[...P(i).name].length*.61).toFixed(2)}">${esc(P(i).name)}</div>`;
 const bar=`<div class="abar"><button class="btn ghost sm" data-a="back">Modifier l'annonce</button><button class="btn ghost sm" data-a="menu">Menu</button></div>`;
+/* premier lancer d'une manche : on voit le plateau, éteint et verrouillé, avec la raison */
+const firstTray=()=>`<div class="zone0" id="zone0"><div class="felt"></div><div class="z0">${LOCK}<b>Premier lancer</b><span>Tu viens de lancer tes dés,<br>tu ne peux pas les relancer.</span></div></div>`;
 const topbar=i=>`<div class="topbar"><div class="who grow">${nm(i)}</div>${livesHTML(P(i))}<button class="btn ghost sm" data-a="menu">Menu</button></div>`;
 /* lancer : secousse obligatoire si le téléphone la détecte (réglable), sinon bouton */
 const rollCtl=(what,btn,ready=true)=>shakeMode?`<p class="shakemsg" id="shakemsg">${shakeText(what,ready)}</p><div class="shk" aria-hidden="true"><i></i></div>`
@@ -884,7 +893,7 @@ const VIEWS={
         <div class="dice slots">${blank().map(()=>die(0)).join("")}${S.real.map((v,i)=>`<i class="sh"></i><div class="dw" tabindex="0" role="button">${die(v,rollingIdx.has(i)?"tumble":"")}<div class="cube" aria-hidden="true"><div class="bd"></div>${die(v)}${die(v)}</div><span class="bdg" aria-hidden="true">${LOCK}</span></div>`).join("")}</div>
         <div class="analysis ${rollingIdx.size?"late":""}">${nomHTML(S.real)}</div>
       </section>
-      ${S.roundStart||S.locked.every(Boolean)?"":`<div class="zone" aria-label="Plateau de relance"><div class="felt"></div><i class="zhit"></i><div class="zlab">${REDO}<span>Relancer ?</span></div></div><div class="rr"></div>`}
+      ${S.roundStart?firstTray():S.locked.every(Boolean)?"":`<div class="zone" aria-label="Plateau de relance"><div class="felt"></div><i class="zhit"></i><div class="zlab">${REDO}<span>Relancer ?</span></div></div><div class="rr"></div>`}
       </div>
       <div class="spacer"></div>
       <div class="dspace"></div>
@@ -902,8 +911,7 @@ const VIEWS={
   table(){
     const t=S.target,mx=maxed(),btn=(k,w,s,off)=>`<button class="hold ${k}" ${off?"disabled":`data-h="${k}"`}><span class="w">${w}</span><span class="s">${s}</span>${off?"":`<span class="f" aria-hidden="true"><span class="w">${w}</span><span class="s">${s}</span></span>`}</button>`;
     return `${bar}
-      <div class="annwrap">${S.roundStart?"":`<p class="before">Avant : ${nm(S.from)}, ${nameOf(analyse(S.prev)).replace(/^./,c=>c.toLowerCase())}</p>`}
-      ${annBig()}</div>
+      ${annBig()}
       <div class="asks">${giant(t)}<p class="ask">${mx?"Rien ne bat ça !":"tu y crois ?"}</p></div>
       ${replyMode==="btn"?`<div class="two">${btn("red","Menteur !","On vérifie les dés")}${btn("green","J'accepte",mx?"Impossible de faire mieux":"Je prends les dés",mx)}</div>`
       :`<div class="spacer"></div><div class="swipe" id="swipe" role="slider" tabindex="0" aria-valuemin="0" aria-valuemax="100" aria-valuenow="50"
@@ -924,7 +932,6 @@ const VIEWS={
   reveal(){
     const L=S.last,done=L.done,shown=done?NB_DES:revealN;
     return `<div class="label center">${nm(L.challenger)} dit menteur à ${nm(L.announcer)}</div>
-      <div class="spacer"></div>
       <section class="card revealcard ${done?(L.honest?"good":"bad"):tense?"tense":""}" id="rcard">
         <div class="rann"><div class="label center">${nm(L.announcer)} annonce</div>${nomHTML(L.ann)}</div>
         <div class="dice rannd" id="rannd">${annColsHTML(L,shown)}</div>
@@ -1010,13 +1017,10 @@ function annState(){
   const c=cmp(analyse(S.ann),analyse(S.prev));
   return c>0?{ok:true}:{ok:false,same:!c,why:(c?"Trop faible, fais mieux que ":"Fais mieux que ")+esc(P(S.from).name)};
 }
-/* les cases qui portent le même dé que celle qu'on touche */
-const twins=i=>S.ann[i]?S.ann.map((v,k)=>v===S.ann[i]?k:-1).filter(k=>k>=0):[i];
 function drawerHTML(){
   const st=annState(),h=analyse(S.ann),full=S.ann.every(Boolean);
   /* les 6 dés n'apparaissent qu'une fois une case choisie ; l'animation ne joue qu'à leur apparition */
   const picking=S.sel.length>0,appear=picking&&!pickWasOn;pickWasOn=picking;
-  const tw=picking&&S.ann[S.sel[0]]?twins(S.sel[0]).length:0;
   const from=(k,n,c)=>`<button data-a="from" data-k="${k}" aria-pressed="${S.start===k}" style="--pc:${c}">${n}</button>`;
   return `<div class="drawer" id="drawer">
     <div class="dhead" data-a="dtoggle"><span class="grab" aria-hidden="true"></span>
@@ -1027,8 +1031,7 @@ function drawerHTML(){
       :`<p class="pickph ${st.same?"hot":""}">${full?"Touche un dé pour le changer":"Touche une case vide"}</p>`}</div>
     <div class="dice annslots">${S.ann.map((v,i)=>`<button class="aslot" data-a="slot" data-i="${i}" aria-label="${v?"dé "+v+", changer":"case vide"}">${die(v,"tap "+(S.sel.includes(i)?"sel ":"")+(v&&full&&lone(h,v)?"seul":""))}</button>`).join("")}</div>
     <div class="analysis ${full&&!st.ok&&!st.same?"no":""}">${full?nomHTML(S.ann):h.size?`<span class="nomc"><b>${label(h)||"…"}</b></span>`:""}</div>
-    ${tw>1?`<div class="from twin"><span>Changer</span><button data-a="grp" data-k="all" aria-pressed="${S.sel.length>1}">Les ${tw}</button><button data-a="grp" data-k="one" aria-pressed="${S.sel.length===1}">Un seul</button></div>`
-      :`<div class="from"><span>Partir de</span>${S.roundStart?"":from("from",esc(P(S.from).name),pc(S.from))}${from("real","Mes dés",pc(S.cur))}${from("zero","Zéro","var(--blue)")}</div>`}
+    <div class="from"><span>Partir de</span>${S.roundStart?"":from("from",esc(P(S.from).name),pc(S.from))}${from("real","Mes dés",pc(S.cur))}${from("zero","Zéro","var(--blue)")}</div>
     <button class="btn block say5" data-a="confirm" ${st.ok?"":"disabled"}><b>Annoncer</b>${st.ok?"":`<small>${st.why}</small>`}</button>
     </div></div>`;
 }
@@ -1193,7 +1196,8 @@ function recall(){if(!HD||HD.busy||!HD.zl.length)return;HD.D.forEach(d=>d.zone=f
 /* petit saut du dé qui change de place */
 const hop=(d,h=26,ms=340)=>{if(calm()||!d.el.animate)return;d.w.classList.add("fly");d.el.animate([{transform:"none"},{transform:`translateY(${-h}px) scale(1.12)`,offset:.4},{transform:"none"}],{duration:ms,easing:"ease-in-out"}).onfinish=()=>d.w.classList.remove("fly")};
 function tapDie(d){
-  if(!HD||HD.busy||drawerOpen||S.roundStart)return;
+  if(!HD||HD.busy||drawerOpen)return;
+  if(S.roundStart){const z=document.getElementById("zone0");if(z){z.classList.remove("no");void z.offsetWidth;z.classList.add("no");buzz(15)}return}
   if(d.locked){if(!calm())d.el.animate([0,-5,5,-4,3,0].map(x=>({transform:`translateX(${x}px)`})),{duration:300});return}
   buzz(15);hop(d);setZone(d,!d.zone);
 }
@@ -1412,9 +1416,8 @@ const A={
   iam(){S.taken=false;startTurn()},
   roll(){rollAll();return "done"},
   reroll(){reroll();return "done"},
-  /* toucher un dé prend aussi ses jumeaux : brelan de 4 vers brelan de 5 en deux touchers */
-  slot(e){const i=+e.dataset.i;S.sel=S.sel.includes(i)?[]:twins(i);S.tap=i},
-  grp(e){S.sel=e.dataset.k==="all"?twins(S.sel[0]):[S.sel.includes(S.tap)?S.tap:S.sel[0]]},
+  /* un seul dé à la fois (choix de Loris) */
+  slot(e){const i=+e.dataset.i;S.sel=S.sel.includes(i)?[]:[i]},
   pick(e){if(!S.sel.length)return;const v=+e.dataset.v,add=!S.ann[S.sel[0]],i=S.sel[0];
     S.sel.forEach(k=>S.ann[k]=v);const n=add?nextEmpty(i):-1;S.sel=n>=0?[n]:[];
     if(S.ann.every(Boolean)){resort();return "done"}},
@@ -1675,8 +1678,9 @@ function verdictHTML(L){
   /* même combinaison mais perdu sur un dé seul : on dit lequel */
   const k=!L.honest&&same?rh.kick.findIndex((v,i)=>v!==ah.kick[i]):-1;
   return `<div class="verdict">
+      ${nomHTML(L.real)}
       <div class="result ${L.honest?"good":"bad"}">${nm(L.announcer)} ${L.honest?"disait vrai":"a bluffé"}</div>
-      <p class="why">${k>=0?`Dé seul : <b>${rh.kick[k]}</b> au lieu de <b>${ah.kick[k]}</b>`:`<b>${nameOf(rh)}</b> <small>${SIMPLE[rh.rank]}</small>`}</p>
+      ${k>=0?`<p class="why">Dé seul : <b>${rh.kick[k]}</b> au lieu de <b>${ah.kick[k]}</b></p>`:""}
     </div>`;
 }
 /* points de vie du perdant ; celui qui vient de partir s'éteint */
