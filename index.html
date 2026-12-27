@@ -384,6 +384,20 @@ div.shk i{width:38px;height:70px;border-radius:9px;transform:rotate(-12deg)}
 @keyframes tap{0%,100%{transform:translate(14px,20px) rotate(-10deg)}42%,58%{transform:translate(0,0) rotate(-10deg) scale(.9)}}
 @keyframes rip{0%,46%{opacity:0;transform:scale(.3)}52%{opacity:.95;transform:scale(.45)}100%{opacity:0;transform:scale(1.3)}}
 @media (prefers-reduced-motion:reduce){#hand svg{animation:none;transform:rotate(-10deg)}#hand .rp{animation:none;opacity:.6;transform:scale(.7)}}
+/* main qui guide : gestes, texte allumé, écran assombri autour */
+#hand.glide{transition:opacity .15s,transform .45s cubic-bezier(.4,0,.2,1)}
+#hand.free svg{animation:none;transform:rotate(-10deg)}#hand.free .rp{animation:none;opacity:0}#hand.press svg{transform:rotate(-10deg) scale(.92)}
+#hand .rg{position:absolute;left:23px;top:3px;width:62px;height:62px;margin:-31px 0 0 -31px;transform-origin:50% 50%;transform:rotate(-90deg);animation:none;overflow:visible;opacity:0;filter:drop-shadow(0 0 6px var(--blue))}
+#hand .rg circle{fill:none;stroke:#ffffff40;stroke-width:6}#hand .rg circle+circle{stroke:#fff;stroke-dasharray:100;stroke-dashoffset:100}
+#hand.hd svg.rg{opacity:1;transform:rotate(-90deg)}
+#ghost{position:fixed;left:0;top:0;z-index:17;pointer-events:none;opacity:0;border-radius:22%;border:2.5px solid #fff;background:#46b0ff40;box-shadow:0 0 22px #46b0ff}
+#trail{position:fixed;left:0;top:0;z-index:17;width:14px;margin-left:-7px;border-radius:7px;pointer-events:none;opacity:0;background:linear-gradient(#46b0ff,#46b0ff00)}
+#spot{position:fixed;inset:0;width:100%;height:100%;z-index:16;pointer-events:none;opacity:0;transition:opacity .35s}#spot.on{opacity:1}
+.zlab.low{justify-content:flex-end;padding-bottom:24px}.zlab.low svg{display:none}
+.hl{color:#fff!important;animation:hl 1.4s ease-in-out infinite!important;text-shadow:0 0 10px #46b0ff,0 0 26px #46b0ff!important}
+@keyframes hl{50%{transform:scale(1.04)}}
+.hlbox{animation:hlbox 1.4s ease-in-out infinite!important}@keyframes hlbox{0%,100%{box-shadow:0 0 0 2px #46b0ff,0 0 16px #46b0ff80}50%{box-shadow:0 0 0 3px #9ed5ff,0 0 38px #46b0ff}}
+@media (prefers-reduced-motion:reduce){.hl,.hlbox{animation:none!important}.hlbox{box-shadow:0 0 0 3px #46b0ff,0 0 26px #46b0ff}#hand,#hand.glide,#spot{transition:none}}
 /* ===== annonce à 5 dés ===== */
 .nomc{display:flex;flex-direction:column;line-height:1.2;color:var(--blue)}
 .nomc b{font-size:16px;font-weight:800;text-wrap:balance}.nomc small{font-size:13px;font-weight:700;color:var(--muted);text-shadow:none}
@@ -428,9 +442,12 @@ div.shk i{width:38px;height:70px;border-radius:9px;transform:rotate(-12deg)}
 .hot .felt,.busy .felt{box-shadow:0 0 0 2.5px var(--orange),0 0 0 4px #06171e,0 0 30px #ff9d4299}
 .zone0{position:relative;flex:none;height:clamp(138px,25vh,210px);margin:8px -6px 0;border-radius:38px;display:grid;place-items:center;opacity:calc(1 - var(--t,0)*2.2);
   background:linear-gradient(170deg,#1b323b,#0e2028 24%,#09171d 72%,#11262e);box-shadow:0 12px 24px #0008,inset 0 1.5px 0 #ffffff1f}
-.zone0 .felt{background:#071318;box-shadow:0 0 0 1.5px #ffffff17,0 0 0 3.5px #040c10}
 .z0{position:relative;display:flex;flex-direction:column;align-items:center;text-align:center;gap:2px;font-size:15px;font-weight:700;line-height:1.35;color:#b4cbd4}
-.z0 b{font-size:20px;font-weight:800;color:var(--fg)}.z0 svg{width:26px;height:26px;margin-bottom:3px;color:var(--orange)}
+.z0 b{font-size:20px;font-weight:800;color:var(--fg)}.z0 svg{width:26px;height:26px;margin-bottom:1px;color:var(--pc);filter:drop-shadow(0 0 7px color-mix(in srgb,var(--pc) 70%,transparent))}
+/* couvercle */
+.lid{position:absolute;inset:7px;border-radius:31px;display:grid;place-items:center;background:repeating-linear-gradient(90deg,#ffffff06 0 2px,#0000 2px 9px),linear-gradient(175deg,#2c4c58,#1b343e 45%,#12262e);box-shadow:0 5px 14px #000b,inset 0 1.5px 0 #ffffff3d,inset 0 -2px 4px #0008}
+.lid .z0{color:#c6dae2}.enter .lid{animation:lid .5s .1s cubic-bezier(.3,1.3,.5,1) both}@keyframes lid{from{transform:translateY(-34px) rotate(-3deg);opacity:0}}
+@media (prefers-reduced-motion:reduce){.enter .lid,.zone0.no{animation:none}}
 .zone0.no{animation:sh .4s}
 .zhit{position:absolute;left:-55px;top:-55px;width:110px;height:110px;border-radius:50%;opacity:0;pointer-events:none;background:radial-gradient(closest-side,#ffc07acc,#ff9d4240 45%,#ff9d4200)}
 .zlab{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;font-weight:800;font-size:18px;color:#d2eefa;text-shadow:0 1px 3px #0008;transition:opacity .2s;pointer-events:none}
@@ -474,9 +491,9 @@ div.shk i{width:38px;height:70px;border-radius:9px;transform:rotate(-12deg)}
 .cutv::before{content:"";position:fixed;inset:0;z-index:-1;background:radial-gradient(circle at 50% 45%,color-mix(in srgb,var(--pc) 30%,#06161b),#050f13 75%)}
 .cutv .flat i{border-color:var(--pc);background:color-mix(in srgb,var(--pc) 10%,transparent);box-shadow:0 0 26px color-mix(in srgb,var(--pc) 50%,transparent);animation-duration:1.3s;animation-iteration-count:1;animation-fill-mode:both}
 .cutv .giant{animation:grow .9s cubic-bezier(.2,.9,.3,1) both}@keyframes grow{from{transform:translateY(50px) scale(.5);opacity:0}45%,to{transform:none;opacity:1}}
-.annstack{flex:none;position:relative}.annstack .under{margin:0 16px -14px;padding:9px 14px 23px;border-radius:20px;border:1.5px solid var(--line);background:#0a2028;display:flex;align-items:center;gap:12px;box-shadow:0 8px 20px #0006}
-.annstack .under .ann5{--a:27px;gap:4px;flex:none}.under .t{font-size:14px;font-weight:700;line-height:1.3;color:var(--muted);text-align:left}.under .t b{display:block;color:var(--fg);font-size:15px}.annstack .annbig{position:relative;background:#0c2831}
-.under .t{flex:1;min-width:0;text-wrap:balance}
+.annstack{flex:none;position:relative}.annstack .under{margin:0 14px -14px;padding:9px 10px 21px;border-radius:20px;border:1.5px solid var(--line);background:#0a2028;display:flex;flex-direction:column;align-items:center;gap:4px;box-shadow:0 8px 20px #0006}
+.annstack .under .ann5{--a:27px;gap:5px}.under .t{font-size:14.5px;font-weight:700;line-height:1.3;color:var(--muted);text-align:center;text-wrap:balance}.under .t b{color:var(--fg)}
+.annstack .annbig{position:relative;background:#0c2831}
 .two{flex:1;min-height:0;display:flex;flex-direction:column;gap:12px}
 .enter .two .hold{animation:rise .35s cubic-bezier(.2,.9,.3,1) both}.enter .two .hold+.hold{animation-delay:.05s}@keyframes rise{from{opacity:0;transform:translateY(40px)}}
 .hold{--p:0;position:relative;flex:1;min-height:0;max-height:190px;padding:0;border-radius:26px;overflow:hidden;touch-action:none;color:#fff;border:3px solid var(--k);
@@ -542,6 +559,7 @@ div.shk i{width:38px;height:70px;border-radius:9px;transform:rotate(-12deg)}
 .stop.calm{color:var(--fg)}
 @media (max-height:700px){
   #app.fit{gap:9px;padding-block:12px}.fit .h2{font-size:22px}
+  .annstack .under{padding-top:6px;gap:2px}.annstack .under .ann5{--a:24px}
   .annbig{padding:9px;gap:6px}.annbig .ann5{--a:40px}.annbig .nomc b{font-size:21px}.annbig .nomc small{font-size:14px}
   .play{gap:4px}.zone{height:138px}.play .rr{height:46px;min-height:46px}.rollb{min-height:44px}
   .play .analysis{min-height:24px}
@@ -639,20 +657,20 @@ function sortIdx(arr){const order=sortHand(arr),used=new Set();
 
 /* ---------- État ---------- */
 const KEY="poker-menteur-v2";
-let lastOv=null, titleDice=blank().map(rnd), nbPlayers=3, startLives=5, said={}, flatOn=true, shakeOn=true, replyMode="btn", overlay=null, rollingIdx=new Set();
+let lastOv=null, titleDice=blank().map(rnd), nbPlayers=3, startLives=5, said={}, flatOn=true, shakeOn=true, replyMode="btn", guideOn=true, guided={}, overlay=null, rollingIdx=new Set();
 let S=fresh();
 function fresh(){return {phase:"title",players:[],startLives:5,cur:0,target:null,from:null,roundStart:true,rolled:false,
   prev:[],real:[],locked:[],marked:[],ann:blank(),sel:[],first:null,last:null,handoff:null,five:true}}
 try{
   const sv=JSON.parse(localStorage.getItem(KEY)||"null");
-  if(sv){ if(sv.nbPlayers)nbPlayers=sv.nbPlayers; if(sv.startLives)startLives=sv.startLives; if(sv.said)said=sv.said; if(sv.flatOn===false)flatOn=false; if(sv.shakeOn===false)shakeOn=false; if(sv.replyMode==="slide")replyMode="slide";
+  if(sv){ if(sv.nbPlayers)nbPlayers=sv.nbPlayers; if(sv.startLives)startLives=sv.startLives; if(sv.said)said=sv.said; if(sv.flatOn===false)flatOn=false; if(sv.shakeOn===false)shakeOn=false; if(sv.replyMode==="slide")replyMode="slide"; if(sv.guideOn===false)guideOn=false; if(sv.guided)guided=sv.guided;
     /* une partie a toujours des joueurs ; avant la 1.9.1, l'écran Règles ou Nouvelle partie pouvait être enregistré à sa place */
     let sg=sv.game;while(sg&&!sg.players?.length)sg=sg._resume;
     if(sg){delete sg._resume;S._resume=sg}
     /* parties enregistrées en v1.3 : l'écran « pose » n'existe plus */
     const g=S._resume;if(g){if(g.phase==="pose")g.phase="table";if(g.resumeTo==="pose")g.resumeTo="table"} }
 }catch(e){}
-function save(){try{localStorage.setItem(KEY,JSON.stringify({nbPlayers,startLives,said,flatOn,shakeOn,replyMode,game:S.players.length?S:S._resume||null}))}catch(e){}}
+function save(){try{localStorage.setItem(KEY,JSON.stringify({nbPlayers,startLives,said,flatOn,shakeOn,replyMode,guideOn,guided,game:S.players.length?S:S._resume||null}))}catch(e){}}
 
 const P=i=>S.players[i];
 /* l'appareil demande moins d'animations */
@@ -738,12 +756,12 @@ const annCard=(title,v,cls="")=>`<div class="card compact ${cls}"><div class="la
         <div class="row" style="gap:12px">${annDice(v)}<div class="grow">${nomHTML(v)}</div></div></div>`;
 /* la même, en grand, au centre : écran du choix et écran de réponse */
 /* l'annonce, posée sur celle d'avant (plus petite) pour comparer */
-const annBig=()=>`<div class="annstack">${S.roundStart?"":`<div class="under">${annDice(S.prev)}<div class="t">${nm(S.from)} disait<b>${nameOf(analyse(S.prev))}</b></div></div>`}<div class="card focus annbig"><div class="label center">${nm(S.cur)} annonce</div>${annDice(S.ann)}${nomHTML(S.ann)}</div></div>`;
+const annBig=()=>`<div class="annstack">${S.roundStart?"":`<div class="under">${annDice(S.prev)}<div class="t">${nm(S.from)} disait <b>${nameOf(analyse(S.prev)).replace(/^./,c=>c.toLowerCase())}</b></div></div>`}<div class="card focus annbig"><div class="label center">${nm(S.cur)} annonce</div>${annDice(S.ann)}${nomHTML(S.ann)}</div></div>`;
 /* nom d'un joueur sur toute la largeur */
 const giant=i=>`<div class="giant" style="--pc:${pc(i)};--n:${Math.max(2.6,[...P(i).name].length*.61).toFixed(2)}">${esc(P(i).name)}</div>`;
 const bar=`<div class="abar"><button class="btn ghost sm" data-a="back">Modifier l'annonce</button><button class="btn ghost sm" data-a="menu">Menu</button></div>`;
 /* premier lancer d'une manche : on voit le plateau, éteint et verrouillé, avec la raison */
-const firstTray=()=>`<div class="zone0" id="zone0"><div class="felt"></div><div class="z0">${LOCK}<b>Premier lancer</b><span>Tu viens de lancer tes dés,<br>tu ne peux pas les relancer.</span></div></div>`;
+const firstTray=()=>`<div class="zone0" id="zone0" style="--pc:${pc(S.cur)}"><div class="lid"><div class="z0">${LOCK}<b>Premier lancer</b><span>Tu viens de lancer tes dés,<br>tu ne peux pas les relancer.</span></div></div></div>`;
 const topbar=i=>`<div class="topbar"><div class="who grow">${nm(i)}</div>${livesHTML(P(i))}<button class="btn ghost sm" data-a="menu">Menu</button></div>`;
 /* lancer : secousse obligatoire si le téléphone la détecte (réglable), sinon bouton */
 const rollCtl=(what,btn,ready=true)=>shakeMode?`<p class="shakemsg" id="shakemsg">${shakeText(what,ready)}</p><div class="shk" aria-hidden="true"><i></i></div>`
@@ -893,7 +911,7 @@ const VIEWS={
         <div class="dice slots">${blank().map(()=>die(0)).join("")}${S.real.map((v,i)=>`<i class="sh"></i><div class="dw" tabindex="0" role="button">${die(v,rollingIdx.has(i)?"tumble":"")}<div class="cube" aria-hidden="true"><div class="bd"></div>${die(v)}${die(v)}</div><span class="bdg" aria-hidden="true">${LOCK}</span></div>`).join("")}</div>
         <div class="analysis ${rollingIdx.size?"late":""}">${nomHTML(S.real)}</div>
       </section>
-      ${S.roundStart?firstTray():S.locked.every(Boolean)?"":`<div class="zone" aria-label="Plateau de relance"><div class="felt"></div><i class="zhit"></i><div class="zlab">${REDO}<span>Relancer ?</span></div></div><div class="rr"></div>`}
+      ${S.roundStart?firstTray():S.locked.every(Boolean)?"":`<div class="zone" aria-label="Plateau de relance"><div class="felt"></div><i class="zhit"></i><div class="zlab ${guideLv(S.cur)?"low":""}">${REDO}<span>${guideLv(S.cur)?"Glisse ici les dés à relancer":"Relancer ?"}</span></div></div><div class="rr"></div>`}
       </div>
       <div class="spacer"></div>
       <div class="dspace"></div>
@@ -973,7 +991,7 @@ const FLOATMENU=["fhand","fplay","dup","fres","handoff","guard","reveal"], FIT=[
 /* chaque réglage n'est proposé que si le téléphone a le capteur nécessaire */
 const setRow=(a,on,label)=>`<div class="setrow"><span>${label}</span><div class="seg" role="group" aria-label="${label}">${[[1,"Oui"],[0,"Non"]].map(([v,l])=>`<button data-a="${a}" data-v="${v}" aria-pressed="${!!v===on}">${l}</button>`).join("")}</div></div>`;
 const replyRow=()=>`<div class="setrow"><span>Pour répondre</span><div class="seg wide" role="group" aria-label="Pour répondre">${[["btn","Boutons"],["slide","Slider"]].map(([v,l])=>`<button data-a="reply" data-v="${v}" aria-pressed="${v===replyMode}">${l}</button>`).join("")}</div></div>`;
-const settingRows=()=>replyRow()+(gyroOK?setRow("flat",flatOn,"Vérifier la position du téléphone"):"")+(canShake()?setRow("shakeset",shakeOn,"Secouer pour lancer les dés"):"");
+const settingRows=()=>replyRow()+setRow("guide",guideOn,"Main qui guide les débutants")+(gyroOK?setRow("flat",flatOn,"Vérifier la position du téléphone"):"")+(canShake()?setRow("shakeset",shakeOn,"Secouer pour lancer les dés"):"");
 let menuConfirm=false;
 const topSheet=(title,html)=>`<div class="sheet-bg top" data-a="closeov"><div class="sheet top" data-stop="1"><div class="label center">${title}</div>${html}</div></div>`;
 const menuOverlay=()=>topSheet("Partie en cours",menuConfirm==="again"?`<p class="stop calm">Cette partie ne comptera pas dans le score.</p>
@@ -1028,7 +1046,7 @@ function drawerHTML(){
       <button class="combos-btn" data-a="combos">Combinaisons</button></div>
     <div class="dbody">
     <div class="pickzone">${picking?`<div class="pickrow ${appear?"pop":""}">${[1,2,3,4,5,6].map((v,k)=>`<button data-a="pick" data-v="${v}" aria-label="Choisir ${v}" style="animation-delay:${60+k*35}ms">${die(v,"p tap")}</button>`).join("")}</div>`
-      :`<p class="pickph ${st.same?"hot":""}">${full?"Touche un dé pour le changer":"Touche une case vide"}</p>`}</div>
+      :`<p class="pickph ${st.same?"hot":""}">${!full?"Touche une case vide":guideLv(S.cur)&&st.ok?S.touched?"C'est bon, tu peux annoncer":"Dis vrai, ou change un dé pour mentir":"Touche un dé pour le changer"}</p>`}</div>
     <div class="dice annslots">${S.ann.map((v,i)=>`<button class="aslot" data-a="slot" data-i="${i}" aria-label="${v?"dé "+v+", changer":"case vide"}">${die(v,"tap "+(S.sel.includes(i)?"sel ":"")+(v&&full&&lone(h,v)?"seul":""))}</button>`).join("")}</div>
     <div class="analysis ${full&&!st.ok&&!st.same?"no":""}">${full?nomHTML(S.ann):h.size?`<span class="nomc"><b>${label(h)||"…"}</b></span>`:""}</div>
     <div class="from"><span>Partir de</span>${S.roundStart?"":from("from",esc(P(S.from).name),pc(S.from))}${from("real","Mes dés",pc(S.cur))}${from("zero","Zéro","var(--blue)")}</div>
@@ -1337,13 +1355,13 @@ onEnd(endSd);
 
 /* ---------- Actions ---------- */
 function nextEmpty(from){for(let k=1;k<=NB_DES;k++){const j=(from+k)%NB_DES;if(!S.ann[j])return j}return -1}
-function startRound(cur,msg){Object.assign(S,{cur,roundStart:true,accepted:0,rolled:false,prev:[],real:[],from:null,handoff:{msg},phase:"handoff"})}
+function startRound(cur,msg){Object.assign(S,{cur,roundStart:true,accepted:0,rolled:false,prev:[],real:[],from:null,acted:[],handoff:{msg},phase:"handoff"})}
 function startTurn(){
   drawerOpen=false;
   S.locked=Array(NB_DES).fill(false);S.marked=Array(NB_DES).fill(false);S.spot=null;
   /* annonce déjà remplie : celle qu'on a reçue, ou ses vrais dés au premier lancer */
   S.ann=S.roundStart?(S.rolled?sortHand(S.real):blank()):[...S.prev];S.start=S.roundStart?"real":"from";
-  S.sel=[]; pickWasOn=false; S.phase="turn";
+  S.sel=[]; S.touched=false; pickWasOn=false; S.phase="turn";
 }
 /* partie enregistrée avant la 1.9.2 : une annonce pouvait avoir moins de 5 dés, on repart donc sur une nouvelle manche */
 function toFive(){
@@ -1418,7 +1436,7 @@ const A={
   reroll(){reroll();return "done"},
   /* un seul dé à la fois (choix de Loris) */
   slot(e){const i=+e.dataset.i;S.sel=S.sel.includes(i)?[]:[i]},
-  pick(e){if(!S.sel.length)return;const v=+e.dataset.v,add=!S.ann[S.sel[0]],i=S.sel[0];
+  pick(e){if(!S.sel.length)return;S.touched=true;const v=+e.dataset.v,add=!S.ann[S.sel[0]],i=S.sel[0];
     S.sel.forEach(k=>S.ann[k]=v);const n=add?nextEmpty(i):-1;S.sel=n>=0?[n]:[];
     if(S.ann.every(Boolean)){resort();return "done"}},
   from(e){const k=e.dataset.k;S.start=k;
@@ -1456,16 +1474,18 @@ const A={
   closeov(){overlay=null},
   dtoggle(){if(!HD?.busy)snap(!drawerOpen);return "done"},
   confirm(){if(!annState().ok)return;overlay=null;drawerOpen=false;S.sel=[];S.ann=sortHand(S.ann);posed=false;
-    S.target=duel()?1-S.cur:null;S.phase=duel()?"cut":"who"},
+    if(duel())took(S.cur);S.target=duel()?1-S.cur:null;S.phase=duel()?"cut":"who"},
   back(){if(S.phase==="table"){S.phase="guard";return}
     A.mine()},
   mine(){S.taken=false;S.target=null;S.phase="turn";drawerOpen=true},
   unback(){S.phase="table"},
   rechoose(){S.target=null;S.phase="who"},
-  target(e){const st=S;S.target=+e.dataset.i;e.classList.add("go");e.parentNode.classList.add("picked");buzz();
+  target(e){const st=S;took(S.cur);S.target=+e.dataset.i;e.classList.add("go");e.parentNode.classList.add("picked");buzz();
     setTimeout(()=>{if(S===st&&S.phase==="who"&&S.target!=null){S.phase="cut";render()}},240);return "done"},
   reply(e){replyMode=e.dataset.v},
-  next(){if(S.players.some(p=>p.lives<=0)){addScore();scoreAnim=true;S.phase="over";return}
+  /* remettre sur Oui recommence l'accompagnement pour tout le monde */
+  guide(e){const on=e.dataset.v==="1";if(on&&!guideOn)guided={};guideOn=on},
+  next(){guideRound();if(S.players.some(p=>p.lives<=0)){addScore();scoreAnim=true;S.phase="over";return}
     startRound(S.last.loser,"Nouvelle manche, c'est toi qui lances.")},
   replay(){S.lastOut=S.players.map((_,i)=>i).filter(i=>P(i).lives<=0);again()},
 };
@@ -1589,11 +1609,13 @@ function statsHTML(){
 const statsOverlay=()=>topSheet("Statistiques",statsHTML()+`<button class="btn ghost block" data-a="closeov">Fermer</button>`);
 
 function accept(){
+  took(S.target);
   const t=stat(S.target);stat(S.cur).ann++;t.acc++;if(cmp(analyse(S.real),analyse(S.ann))<0)t.accLies++;
   S.from=S.cur;S.prev=S.ann.filter(Boolean);S.real=sortHand(S.real);S.cur=S.target;S.target=null;S.roundStart=false;S.rolled=true;S.accepted=(S.accepted||0)+1;
   S.handoff={take:true,msg:`Tu as accepté l'annonce de ${nm(S.from)}.`};S.phase="handoff";render();buzz();
 }
 function liar(){
+  took(S.target);
   const ann=S.ann.filter(Boolean),annH=analyse(ann),honest=cmp(analyse(S.real),annH)>=0,loser=honest?S.target:S.cur;
   S.players[loser].lives=Math.max(0,S.players[loser].lives-1);
   const c=stat(S.target),a=stat(S.cur);a.ann++;c.cry++;a.accused++;if(honest)a.accHonest++;else{a.accLied++;c.cryRight++}
@@ -2184,15 +2206,14 @@ function titleTick(first){
     titleTick();
   },first?350:550+Math.random()*Math.random()*3000);
 }
-/* ---------- main d'aide pour l'annonce ----------
-   Tiroir ouvert et joueur inactif : la main montre une case vide, puis (une fois la case choisie) un des 6 dés.
-   Délai : HINT_MS, le même partout. Disparaît au moindre toucher.
-   Même principe et même délai pour l'animation « Secoue le téléphone » quand un lancer est attendu ;
-   au premier dé, il part de la validation du nom (fermeture du clavier). */
+/* ---------- « Secoue le téléphone » ----------
+   L'animation arrive quand un lancer est attendu ; au premier dé, l'attente part de la validation du nom (fermeture du clavier). */
 const HINT_MS=2000;
 /* « Secoue » : plus rapide au premier dé et au premier lancer de chaque joueur dans la partie */
 const SHK_FIRST_MS=1000, shkDelay=()=>S.phase==="fplay"||!(S.shook&&S.shook[S.cur])?SHK_FIRST_MS:HINT_MS;
-document.body.insertAdjacentHTML("beforeend",`<div id="hand" aria-hidden="true"><span class="rp"></span>
+document.body.insertAdjacentHTML("beforeend",`<svg id="spot" aria-hidden="true"><defs><filter id="bl" x="-10%" y="-10%" width="120%" height="120%"><feGaussianBlur stdDeviation="7"/></filter><mask id="mk" maskUnits="userSpaceOnUse" x="0" y="0" width="3000" height="3000"><rect width="3000" height="3000" fill="#fff"/><g id="holes" filter="url(#bl)"></g></mask></defs><rect width="100%" height="100%" id="dim" fill="#02080b" mask="url(#mk)"/></svg>
+<div id="trail"></div><div id="ghost"></div><div id="hand" aria-hidden="true"><span class="rp"></span>
+  <svg class="rg" viewBox="0 0 62 62"><circle cx="31" cy="31" r="27" pathLength="100"/><circle cx="31" cy="31" r="27" pathLength="100"/></svg>
   <svg viewBox="0 0 72 84"><g fill="#fff" opacity=".9">
     <rect x="22" y="2" width="14" height="46" rx="7"/>
     <rect x="35" y="30" width="12" height="24" rx="6"/><rect x="45" y="33" width="11" height="22" rx="5.5"/><rect x="54" y="37" width="9.5" height="19" rx="4.75"/>
@@ -2201,15 +2222,13 @@ document.body.insertAdjacentHTML("beforeend",`<div id="hand" aria-hidden="true">
     <path d="M12 60 Q16 52 24 46 L30 46 L30 80 L27 80 Q14 74 12 60 Z"/>
     <rect x="27" y="66" width="32" height="16" rx="6"/></g></svg></div>`);
 const handEl=document.getElementById("hand");
-let hintTimer=null;
-function hideHint(){clearTimeout(hintTimer);hintTimer=null;handEl.classList.remove("on")}
 /* animation « Secoue » : une fois affichée, elle reste jusqu'au lancer, même si on touche l'écran */
 let shkTimer=null,shkOn=false;
 function showShk(on){clearTimeout(shkTimer);shkTimer=null;shkOn=on;app.querySelectorAll(".shk").forEach(e=>e.classList.toggle("on",on))}
 /* le nom vient d'être modifié ou validé : l'attente repart de là */
 function restartShk(){if(!shkOn)showShk(false);armHint()}
 function armHint(){
-  hideHint();
+  guideArm();
   const free=!overlay&&!popOn;
   /* tiroir ouvert avec des dés à relancer : on rappelle de secouer, tant qu'aucune case n'est choisie */
   if(free&&shakeMode&&rollWait()&&!(drawerOpen&&S.sel.length)){
@@ -2217,26 +2236,104 @@ function armHint(){
     return;
   }
   showShk(false);
-  if(!free||S.phase!=="turn"||!drawerOpen)return;
-  hintTimer=setTimeout(showHint,HINT_MS);
 }
-function showHint(){
-  if(S.phase!=="turn"||!drawerOpen||overlay)return;
-  let t=null;
-  if(S.sel.length){
-    /* un dé au-dessus de celui qu'on change, ou au hasard : jamais la valeur d'un de ses vrais dés, un voisin pourrait la voir */
-    const v=S.ann[S.sel[0]],w=v?v%DE_MAX+1:rnd();
-    t=app.querySelector(`.pickrow [data-a="pick"][data-v="${w}"] .die`);
-  }else if(!annState().ok){
-    const k=S.ann.findIndex(v=>!v);
-    t=app.querySelector(`#drawer [data-a="slot"][data-i="${Math.max(0,k)}"]`);
-  }
-  if(!t)return;
-  const r=t.getBoundingClientRect();
-  handEl.style.transform=`translate(${r.left+r.width/2-23}px,${r.top+r.height*.55-3}px)`;
-  handEl.classList.add("on");
+/* ---------- main qui guide ----------
+   Première manche d'un joueur : main, texte allumé et écran un peu assombri, à chaque étape.
+   Les deux suivantes : le texte s'allume, la main n'arrive qu'après 3 s d'hésitation. Ensuite, plus rien.
+   Compté par prénom et retenu dans le téléphone (guided). La main ne montre jamais la valeur d'un vrai dé
+   et ne pousse ni vers Menteur ni vers J'accepte. */
+const GUIDE_ROUNDS=3,GUIDE_WAIT=3000;
+const guideLv=i=>{const n=guideOn&&P(i)?guided[nameKey(P(i).name)]||0:GUIDE_ROUNDS;return n>=GUIDE_ROUNDS?0:n?2:1};
+const took=i=>{(S.acted||(S.acted=[])).includes(i)||S.acted.push(i)};
+/* fin de manche : elle compte pour ceux qui y ont joué */
+function guideRound(){if(guideOn)(S.acted||[]).forEach(i=>{if(!P(i))return;const k=nameKey(P(i).name);guided[k]=Math.min(GUIDE_ROUNDS,(guided[k]||0)+1)});S.acted=[]}
+const ghost=document.getElementById("ghost"),trail=document.getElementById("trail"),spot=document.getElementById("spot"),holes=document.getElementById("holes");
+const q1=q=>app.querySelector(q),qa=q=>[...app.querySelectorAll(q)],rc=e=>e.getBoundingClientRect(),at=(x,y)=>`translate(${x-23}px,${y-3}px)`;
+let gT=[],gA=[];
+const later=(f,ms)=>gT.push(setTimeout(f,ms)),play=(el,kf,o)=>{const a=el.animate(kf,{fill:"both",...o});gA.push(a);return a};
+const unlight=()=>qa(".hl,.hlbox").forEach(e=>e.classList.remove("hl","hlbox"));
+function handOff(){gA.forEach(a=>a.cancel());gA=[];handEl.className="";ghost.style.opacity=trail.style.opacity=0}
+function guideOff(){gT.forEach(clearTimeout);gT=[];handOff();spot.classList.remove("on");unlight()}
+/* des dés roulent ou volent encore : on attend */
+const diceBusy=()=>!!document.querySelector(".flyd")||qa(".tumble").some(e=>e.getAnimations?.().some(a=>a.playState==="running"));
+/* l'étape où en est le joueur */
+function guideStep(){
+  if(overlay||popOn||handDrag||HD?.busy||diceBusy())return "";
+  if(S.phase==="who")return S.target==null?"target":"";
+  if(S.phase==="table")return "answer";
+  if(S.phase==="reveal")return S.last.done?"next":"";
+  if(S.phase!=="turn")return "";
+  if(S.roundStart&&!S.rolled)return "roll";
+  if(!drawerOpen)return S.marked.some(Boolean)?"reroll":!S.roundStart&&!S.locked.some(Boolean)?"relance":"drawer";
+  return S.sel.length?"pick":!annState().ok||!S.touched?"change":"confirm";
 }
-document.addEventListener("pointerdown",hideHint,true);
+function guideArm(){
+  guideOff();const lv=guideLv(S.phase==="table"?S.target:S.phase==="reveal"?S.last.loser:S.cur);if(!lv||!S.players.length)return;
+  const k=guideStep();if(!k){if(diceBusy())later(guideArm,250);return}
+  const L=GUIDE[k](),go=(dim,hand)=>()=>{if(guideStep()===k)guideRun(L,0,dim,hand)},t0=k==="next"?1600:0;
+  if(lv===1)later(go(.32,true),650+t0);
+  else{later(go(0,false),250+t0);later(()=>{gT.forEach(clearTimeout);gT=[];go(.45,true)()},GUIDE_WAIT+t0)}
+}
+/* une étape : t = textes à allumer, b = cadres à allumer, o = ce qui reste éclairé, go = le geste, qui rend sa durée */
+function guideRun(L,i,dim,hand){
+  const s=L[i%L.length];unlight();
+  (s.t||[]).forEach(q=>qa(q).forEach(e=>e.classList.add("hl")));(s.b||[]).forEach(q=>qa(q).forEach(e=>e.classList.add("hlbox")));
+  if(dim){document.getElementById("dim").setAttribute("opacity",dim);
+    holes.innerHTML=s.o.map(q=>{const r=typeof q==="string"?q1(q)&&rc(q1(q)):q();return r?`<rect x="${r.left-10}" y="${r.top-10}" width="${r.width+20}" height="${r.height+20}" rx="22"/>`:""}).join("");spot.classList.add("on")}
+  if(!s.go||!hand)return;
+  const ms=s.go();later(()=>guideRun(L,i+1,dim,hand),ms);
+}
+const G={
+  tap(el,fx=.5,fy=.82,ms=1400){const r=rc(el),on=handEl.classList.contains("on");gA.forEach(a=>a.cancel());gA=[];ghost.style.opacity=trail.style.opacity=0;handEl.className=on?"on glide":"";void handEl.offsetWidth;handEl.style.transform=at(r.left+r.width*fx,r.top+r.height*fy);handEl.classList.add("on");return ms},
+  /* passe devant tous les choix, sans s'arrêter sur aucun */
+  sweep(els,fy=.9,ms=3200){handOff();const a=rc(els[0]),b=rc(els[els.length-1]),y=a.top+a.height*fy,x0=a.left+a.width/2,x1=b.left+b.width/2;handEl.className="on free";
+    if(calm()){handEl.style.transform=at((x0+x1)/2,y+8);return ms}play(handEl,[{transform:at(x0,y)},{transform:at(x1,y),offset:.5},{transform:at(x0,y)}],{duration:ms,easing:"ease-in-out"});return ms},
+  up(){handOff();const r=rc(q1(".dhead")),x=r.left+25,y0=r.top+12,y1=y0-Math.min(190,innerHeight*.24);handEl.className="on free";
+    trail.style.height=y0-y1+"px";trail.style.transform=`translate(${x}px,${y1}px)`;
+    if(calm()){handEl.style.transform=at(x,y0);trail.style.opacity=.8;return 3200}
+    const D1=2100;play(handEl,[{transform:at(x,y0+14),opacity:0},{transform:at(x,y0),opacity:1,offset:.16},{transform:at(x,y0),opacity:1,offset:.26,easing:"cubic-bezier(.4,0,.2,1)"},{transform:at(x,y1),opacity:1,offset:.7},{transform:at(x,y1),opacity:0,offset:.86},{transform:at(x,y1),opacity:0}],{duration:D1});
+    play(trail,[{opacity:0,clipPath:"inset(100% 0 0 0)"},{opacity:.9,clipPath:"inset(100% 0 0 0)",offset:.26,easing:"cubic-bezier(.4,0,.2,1)"},{opacity:.9,clipPath:"inset(0 0 0 0)",offset:.7},{opacity:0,clipPath:"inset(0 0 0 0)",offset:.88},{opacity:0,clipPath:"inset(0 0 0 0)"}],{duration:D1});
+    play(DR.d,[{translate:"0 0"},{translate:"0 0",offset:.26,easing:"cubic-bezier(.4,0,.2,1)"},{translate:"0 -30px",offset:.6},{translate:"0 0",offset:.9},{translate:"0 0"}],{duration:D1});return D1+100},
+  /* une silhouette vide part d'un dé (jamais le même) vers la zone */
+  drag(k){handOff();const fr=HD.D.filter(d=>!d.locked),d=fr[k%fr.length],a=rc(d.w),z=rc(q1(".zone")),s=a.width,x1=z.left+z.width*(a.left+s/2<innerWidth/2?.3:.7)-s/2,y1=z.top+z.height*.37-s/2;handEl.className="on free";ghost.style.width=ghost.style.height=s+"px";
+    const gp=(x,y)=>`translate(${x}px,${y}px)`,hp=(x,y)=>at(x+s*.5,y+s*.86);
+    if(calm()){ghost.style.transform=gp(x1,y1);ghost.style.opacity=.9;handEl.style.transform=hp(x1,y1);return 3200}
+    const D1=2300,o=[0,.16,.28,.7,.86,1],xs=[[a.left,a.top+12],[a.left,a.top],[a.left,a.top],[x1,y1],[x1,y1],[x1,y1]],e="cubic-bezier(.4,0,.2,1)";
+    play(handEl,xs.map((p,i)=>({transform:hp(...p),opacity:[0,1,1,1,0,0][i],offset:o[i],easing:i===2?e:"linear"})),{duration:D1});
+    play(ghost,xs.map((p,i)=>({transform:gp(...(i?p:xs[1])),opacity:[0,0,1,1,0,0][i],offset:o[i],easing:i===2?e:"linear"})),{duration:D1});return D1+150},
+  /* slider : la main va d'un côté puis de l'autre, en commençant au hasard */
+  slide(el){handOff();const r=rc(el),x=r.left+r.width/2,y=r.top+r.height*.6,d=r.width*.3*(Math.random()<.5?-1:1);handEl.className="on free press";
+    if(calm()){handEl.style.transform=at(x,y);return 3000}play(handEl,[0,d,0,-d,0].map(v=>({transform:at(x+v,y)})),{duration:3600,easing:"ease-in-out"});return 3700},
+  hold(el){handOff();const r=rc(el),x=r.right-38,y=r.top+r.height*.42;handEl.className="on free press hd";handEl.style.transform=at(x,y);const c=handEl.querySelector("circle+circle");
+    if(calm()){play(c,[{strokeDashoffset:25},{strokeDashoffset:25}],{duration:1});return 3000}
+    play(handEl,[{opacity:0,transform:at(x+10,y+16)},{opacity:1,transform:at(x,y),offset:.18},{opacity:1,transform:at(x,y),offset:.86},{opacity:0,transform:at(x+10,y+16)}],{duration:2000});
+    play(c,[{strokeDashoffset:100},{strokeDashoffset:100,offset:.2},{strokeDashoffset:0,offset:.76},{strokeDashoffset:0}],{duration:2000});return 2050}
+};
+/* ensemble de plusieurs éléments ; petit tour au hasard des cases ou des joueurs, aucun conseil */
+const U=(...q)=>()=>{const b=q.map(q1).filter(Boolean).map(rc);if(!b.length)return null;const l=Math.min(...b.map(r=>r.left)),t=Math.min(...b.map(r=>r.top));return {left:l,top:t,width:Math.max(...b.map(r=>r.right))-l,height:Math.max(...b.map(r=>r.bottom))-t}};
+const tour=(q,mk,n)=>shuffle(qa(q).map((_,i)=>i)).slice(0,n||9).map(i=>mk(()=>qa(q)[i]));
+const upStep=()=>({t:[".dtitle"],o:["#drawer .dhead"],go:G.up}),SAY5='[data-a="confirm"]';
+/* tout le menu d'annonce reste éclairé, « Partir de » compris */
+const MENU=U(".pickzone",".annslots",".dbody .analysis",".from",SAY5);
+const GUIDE={
+  roll:()=>[{t:[".shakemsg"],b:['.real [data-a="roll"]'],o:[".real"]}],
+  reroll:()=>[{t:[".rr .shkrow span"],b:[".rollb"],o:[U(".zone",".rr")]}],
+  relance(){const k=Math.floor(Math.random()*5),s=i=>({t:[".zlab"],o:[U(".real",".zone")],go:()=>G.drag(k+i*2)});return [s(0),s(1),upStep()]},
+  drawer:()=>[upStep()],
+  change(){const t=[".pickph"],miss=S.ann.some(v=>!v),o=[S.roundStart?".real":".prevann",MENU],s=tour(miss?".annslots .die.empty":".annslots .die",f=>({t,o,go:()=>G.tap(f())}),2);
+    return annState().ok?[...s,{t,b:[SAY5],o,go:()=>G.tap(q1(SAY5),.82,.25,2800)}]:s},
+  pick:()=>[{b:[".pickrow"],o:[MENU],go:()=>G.sweep(qa(".pickrow .die"))}],
+  confirm:()=>[{t:[".pickph"],b:[SAY5],o:[MENU],go:()=>G.tap(q1(SAY5),.82,.25,2800)}],
+  target:()=>tour(".pl",f=>({t:[".h2"],o:[U(".h2",".plist")],go:()=>G.tap(f(),.6,.5)})),
+  answer(){
+    const t=[".asks .ask"],top=U(".annstack",".asks");
+    if(maxed())return [{t,o:[top,replyMode==="btn"?".two":".swipe"]}];
+    if(replyMode!=="btn")return [{t,o:[top,".swipe"],go:()=>G.slide(q1(".swipe"))}];
+    return shuffle([".hold.red",".hold.green"]).map(q=>({t,o:[top,q],go:()=>G.hold(q1(q))}));
+  },
+  next:()=>[{t:[".lost1>span:first-child"],o:[".lost1",".revealcard"],go(){handOff();return 1500}},{t:[".lost1>span:first-child"],o:[".lost1",'[data-a="next"]'],go:()=>G.tap(q1('[data-a="next"]'),.86,.3,99999)}]
+};
+document.addEventListener("pointerdown",guideOff,true);
 document.addEventListener("pointerup",()=>setTimeout(armHint,0),true);
 /* le clavier qui se ferme change la taille de l'écran : on relance l'attente au lieu de l'abandonner */
 window.addEventListener("resize",armHint);
