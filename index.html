@@ -164,7 +164,7 @@ div.shk i{width:38px;height:70px;border-radius:9px;transform:rotate(-12deg)}
 .shk.on i{animation:shk 1.7s ease-in-out infinite}
 @keyframes shk{0%,55%,100%{transform:none}6%,18%,30%,42%{transform:translateX(-9px) rotate(-14deg)}12%,24%,36%,48%{transform:translateX(9px) rotate(14deg)}}
 @media (prefers-reduced-motion:reduce){.shk.on i{animation:none}}
-.pickph.shkrow{display:flex;align-items:center;justify-content:center;gap:16px;color:var(--fg);font-size:16px;font-weight:800}
+.shkrow{display:flex;align-items:center;justify-content:center;gap:16px;color:var(--fg);font-size:16px;font-weight:800}
 .shkrow span{max-width:210px;line-height:1.3;text-align:left}
 .shkrow .shk{height:60px;width:44px}
 .shkrow .shk i{width:28px;height:50px;border-width:2.5px;border-radius:7px}
@@ -399,22 +399,37 @@ div.shk i{width:38px;height:70px;border-radius:9px;transform:rotate(-12deg)}
 .play .real{gap:6px;z-index:2}.play .analysis{min-height:40px;line-height:1.2}
 .slots{position:relative;height:calc(var(--sz) + 22px);--sz:min(62px,calc((min(100vw,520px) - 64px) / 5))}
 .slots>.die.empty{opacity:0;transition:opacity .25s}.slots>.die.empty.vac{opacity:1}
-.dw{position:absolute;left:0;top:0;touch-action:none;cursor:grab;border-radius:22%;will-change:transform}
+.dw{position:absolute;left:0;top:0;width:var(--sz);height:var(--sz);touch-action:none;cursor:grab;border-radius:22%;will-change:transform}
 .dw:focus-visible{outline:3px solid var(--blue);outline-offset:3px}
 .dw.in{z-index:3}.dw.drag{z-index:5;cursor:grabbing}.dw.drag .die{box-shadow:0 16px 28px #000b,0 0 28px #46b0ff80}
-.dw.in .die{border-color:var(--orange);box-shadow:0 3px 0 #b86a20,0 0 0 2px var(--orange),0 0 24px #ff9d4280}
+/* un dé posé reste toujours blanc et lisible */
+.dw.fly{z-index:5}
+.dw.in>.die{border-color:var(--orange);box-shadow:0 3px 0 #b86a20,0 0 0 2px var(--orange),0 10px 16px #0009,0 0 22px #ff9d4273}
+/* dé qui roule : deux faces d'un cube, vues de dessus, et son ombre */
+.cube{position:absolute;inset:0;visibility:hidden;pointer-events:none}
+.dw.roll>.die{visibility:hidden}.dw.roll>.cube{visibility:visible}
+.cube>*{position:absolute;inset:0;will-change:transform}
+.cube .bd{border-radius:22%;background:var(--edge);box-shadow:0 3px 0 #7f949f}
+.cube .die{transition:none;box-shadow:none}
+.sh{position:absolute;left:0;top:0;width:var(--sz);height:var(--sz);border-radius:40%;opacity:0;pointer-events:none;will-change:transform,opacity;
+  background:radial-gradient(closest-side,#000d 30%,#0008 62%,#0000)}
 .bdg{position:absolute;left:calc(50% - 10px);top:-11px;width:20px;height:20px;border-radius:50%;display:grid;place-items:center;background:#0a2028;border:1.5px solid #83a0ab;color:#d5e4ea;transform:scale(0);transition:transform .3s cubic-bezier(.3,1.6,.5,1)}
 .bdg svg{width:10px;height:10px;display:block}.dw.lock .bdg{transform:none}
 #app.masked .bdg{visibility:hidden}
-.zone{position:relative;flex:none;height:clamp(118px,21vh,180px);border-radius:50%;border:2px dashed #46b0ff80;opacity:calc(1 - var(--t,0)*2.2);
-  background:radial-gradient(ellipse at 50% 60%,#46b0ff1f,#04101566);box-shadow:inset 0 6px 26px #0009;transition:border-color .2s,box-shadow .2s,background .2s}
-.zone.has,.zone.busy{border-color:#ff9d42a6;box-shadow:0 0 22px #ff9d4226,inset 0 6px 26px #0009}
-.zone.hot{border-style:solid;border-color:var(--orange);background:radial-gradient(ellipse at 50% 60%,#ff9d423d,#04101566);box-shadow:0 0 34px #ff9d4259,inset 0 0 30px #ff9d4226}
-.zone.gone{visibility:hidden}
-.zlab{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;font-weight:800;font-size:18px;color:#a9d8fb;transition:opacity .2s;pointer-events:none}
-.zlab svg{width:30px;height:30px;color:var(--blue);filter:drop-shadow(0 0 6px #46b0ff99)}
+/* plateau de feutre : on y pose les dés, puis on secoue */
+.zone{position:relative;flex:none;height:clamp(138px,27vh,236px);margin-inline:-6px;border-radius:38px;opacity:calc(1 - var(--t,0)*2.2);
+  background:linear-gradient(170deg,#3a6a7b,#173c49 22%,#0d2832 70%,#1a4452);box-shadow:0 18px 34px #000b,0 3px 0 #061a22,inset 0 1.5px 0 #b9e6ff80,inset 0 -2px 3px #0009}
+.felt{position:absolute;inset:13px;border-radius:26px;overflow:hidden;background:radial-gradient(ellipse 75% 85% at 50% 30%,#23828a 0%,#125560 48%,#0a3540 100%);
+  box-shadow:0 0 0 1.5px #ff9d4273,0 0 0 3.5px #06171e;transition:box-shadow .2s}
+.felt::before{content:"";position:absolute;inset:0;opacity:.13;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
+.felt::after{content:"";position:absolute;inset:0;border-radius:inherit;box-shadow:inset 0 14px 20px #000a,inset 9px 0 14px #0006,inset -5px 0 12px #0004,inset 0 -2px 6px #7fd0ff2e}
+.has .felt{box-shadow:0 0 0 2px #ff9d42cc,0 0 0 4px #06171e,0 0 18px #ff9d4259}
+.hot .felt,.busy .felt{box-shadow:0 0 0 2.5px var(--orange),0 0 0 4px #06171e,0 0 30px #ff9d4299}
+.zhit{position:absolute;left:-55px;top:-55px;width:110px;height:110px;border-radius:50%;opacity:0;pointer-events:none;background:radial-gradient(closest-side,#ffc07acc,#ff9d4240 45%,#ff9d4200)}
+.zlab{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;font-weight:800;font-size:18px;color:#d2eefa;text-shadow:0 1px 3px #0008;transition:opacity .2s;pointer-events:none}
+.zlab svg{width:30px;height:30px}
 .zone.has .zlab,.zone.busy .zlab{opacity:0}
-.play .rr{height:50px;min-height:50px;opacity:calc(1 - var(--t,0)*2.2)}
+.play .rr{height:54px;min-height:54px;margin-top:2px;opacity:calc(1 - var(--t,0)*2.2)}
 .rollb{min-height:48px;min-width:200px;background:var(--orange);color:#221100;box-shadow:0 0 26px #ff9d4266,inset 0 1px 0 #ffffff59;animation:pop .3s cubic-bezier(.3,1.6,.5,1)}
 /* ===== tiroir ===== */
 .aslot{padding:0;width:var(--die);height:var(--die);display:grid;place-items:center;border-radius:22%}
@@ -483,7 +498,7 @@ div.shk i{width:38px;height:70px;border-radius:9px;transform:rotate(-12deg)}
 @media (max-height:700px){
   #app.fit{gap:9px;padding-block:12px}.fit .h2{font-size:22px}
   .annbig{padding:9px;gap:6px}.annbig .ann5{--a:40px}.annbig .nomc b{font-size:21px}.annbig .nomc small{font-size:14px}
-  .play{gap:4px}.zone{height:112px}.play .rr{height:46px;min-height:46px}.rollb{min-height:44px}
+  .play{gap:4px}.zone{height:138px}.play .rr{height:46px;min-height:46px}.rollb{min-height:44px}
   .play .analysis{min-height:24px}.verdict .why small{display:inline}
   .play .analysis .nomc,.dbody .analysis .nomc{flex-direction:row;align-items:baseline;justify-content:center;gap:8px}.dbody .analysis{min-height:24px}
   #app:not(.fit) .h1{font-size:34px}#app:not(.fit) #tblock{gap:12px!important}.stepper .n{font-size:40px}.round{width:48px;height:48px}#app:not(.fit):not(.fm){gap:11px;padding-block:14px}#app:not(.fit) .card.cfgin{padding:10px 14px;gap:8px}
@@ -825,10 +840,10 @@ const VIEWS={
       <div class="spacer"></div>
       <div class="play">
       <section class="real" aria-label="Tes dés" style="--pc:${pc(S.cur)}">
-        <div class="dice slots">${blank().map(()=>die(0)).join("")}${S.real.map((v,i)=>`<div class="dw" tabindex="0" role="button">${die(v,rollingIdx.has(i)?"tumble":"")}<span class="bdg" aria-hidden="true">${LOCK}</span></div>`).join("")}</div>
+        <div class="dice slots">${blank().map(()=>die(0)).join("")}${S.real.map((v,i)=>`<i class="sh"></i><div class="dw" tabindex="0" role="button">${die(v,rollingIdx.has(i)?"tumble":"")}<div class="cube" aria-hidden="true"><div class="bd"></div>${die(v)}${die(v)}</div><span class="bdg" aria-hidden="true">${LOCK}</span></div>`).join("")}</div>
         <div class="analysis ${rollingIdx.size?"late":""}">${nomHTML(S.real)}</div>
       </section>
-      ${S.roundStart?"":`<div class="zone" aria-label="Zone de relance"><div class="zlab">${REDO}<span>Relancer ?</span></div></div><div class="rr"></div>`}
+      ${S.roundStart||S.locked.every(Boolean)?"":`<div class="zone" aria-label="Plateau de relance"><div class="felt"></div><i class="zhit"></i><div class="zlab">${REDO}<span>Relancer ?</span></div></div><div class="rr"></div>`}
       </div>
       <div class="spacer"></div>
       <div class="dspace"></div>
@@ -915,8 +930,10 @@ const topSheet=(title,html)=>`<div class="sheet-bg top" data-a="closeov"><div cl
 const menuOverlay=()=>topSheet("Partie en cours",`${S.players.length&&S.phase!=="fhand"&&S.phase!=="fplay"?scoresHTML():""}
   <button class="btn block" data-a="closeov">Reprendre</button>
   <div class="row">${S.stats?`<button class="btn ghost grow" data-a="stats">Statistiques</button>`:""}<button class="btn ghost grow" data-a="settings">Réglages</button></div>
+
   <button class="btn ghost block" data-a="quit">Sauvegarder et quitter</button>
-  ${menuConfirm?`<button class="btn block danger" data-a="abandon">Oui, abandonner la partie</button>`:`<button class="btn ghost block" data-a="askabandon">Abandonner la partie</button>`}`);
+  ${menuConfirm?`<button class="btn block danger" data-a="abandon">Oui, abandonner la partie</button>`:`<button class="btn ghost block" data-a="askabandon">Abandonner la partie</button>`}
+`);
 const settingsOverlay=()=>topSheet("Réglages",`<div class="stack">${settingRows()}</div>
   <p class="hint">${replyMode==="btn"?"Garde le doigt sur ton choix.":"Glisse vers ton choix."} ${gyroOK?"Position : à plat pour l'annonce et la révélation, en main pour voir ses dés. ":""}${canShake()?"Secousse : sur Non, un bouton lance les dés.":""}</p>
   <button class="btn block" data-a="closeov">Reprendre</button>
@@ -963,7 +980,6 @@ function drawerHTML(){
       <button class="combos-btn" data-a="combos">Combinaisons</button></div>
     <div class="dbody">
     <div class="pickzone">${picking?`<div class="pickrow ${appear?"pop":""}">${[1,2,3,4,5,6].map((v,k)=>`<button data-a="pick" data-v="${v}" aria-label="Choisir ${v}" style="animation-delay:${60+k*35}ms">${die(v,"p tap")}</button>`).join("")}</div>`
-      :shakeMode&&S.marked.some(Boolean)?`<div class="pickph shkrow"><div class="shk" aria-hidden="true"><i></i></div><span>${shakeText(rerollWhat(),true)}</span></div>`
       :`<p class="pickph ${st.same?"hot":""}">${full?"Touche un dé pour le changer":"Touche une case vide"}</p>`}</div>
     <div class="dice annslots">${S.ann.map((v,i)=>`<button class="aslot" data-a="slot" data-i="${i}" aria-label="${v?"dé "+v+", changer":"case vide"}">${die(v,"tap "+(S.sel.includes(i)?"sel ":"")+(v&&full&&lone(h,v)?"seul":""))}</button>`).join("")}</div>
     <div class="analysis ${full&&!st.ok&&!st.same?"no":""}">${full?nomHTML(S.ann):h.size?`<span class="nomc"><b>${label(h)||"…"}</b></span>`:""}</div>
@@ -1040,35 +1056,55 @@ function startTumbles(){
   app.style.setProperty("--late",(still?0:max)+"ms");
 }
 /* ---------- la main et la zone de relance ----------
-   Les vrais dés sont posés librement au-dessus de 5 cases. Toucher un dé ou le glisser dans l'ovale le prépare pour la relance,
+   Les vrais dés sont posés librement au-dessus de 5 cases. Toucher un dé ou le glisser sur le plateau le prépare pour la relance,
    le toucher à nouveau le rend à la main, le glisser sur le côté range la main.
-   HD : dés à l'écran (dans l'ordre de S.real), zl : dés dans l'ovale. S.real, S.locked et S.marked restent la référence. */
+   HD : dés à l'écran (dans l'ordre de S.real), zl : dés sur le plateau (d.zx, d.zy : distance au centre).
+   S.real, S.locked, S.marked et S.spot (place sur le plateau) restent la référence. */
 const REDO='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.6-5.9"/><path d="M20.5 2.5v5h-5"/></svg>';
 const LOCK='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round"><rect x="4.5" y="11" width="15" height="10" rx="2.5" fill="currentColor" stroke="none"/><path d="M8 11V7.5a4 4 0 0 1 8 0V11"/></svg>';
 let HD=null,handGen=0,HM=null;
 const slotBox=()=>app.querySelector(".slots"),zoneEl=()=>app.querySelector(".zone");
 function buildHand(late){
   handGen++;HD=null;handDrag=null;const box=slotBox();if(!box)return;
-  const D=[...box.querySelectorAll(".dw")].map((w,i)=>{const d={v:S.real[i],w,el:w.firstElementChild,locked:!S.roundStart&&S.locked[i],zone:!!S.marked[i],rot:[-7,5,-4,8,-6][i]};w._d=d;return d});
+  const D=[...box.querySelectorAll(".dw")].map((w,i)=>{
+    const c=w.children[1].children,p=S.spot?.[i],d={v:S.real[i],w,el:w.firstElementChild,sh:w.previousElementSibling,bd:c[0],fa:c[1],fb:c[2],
+      locked:!S.roundStart&&S.locked[i],zone:!!S.marked[i],zx:p?p[0]:0,zy:p?p[1]:0,rot:p?p[2]:0};w._d=d;return d});
   HD={D,zl:D.filter(d=>d.zone),busy:false};
   measureHand();layoutHand(0);if(late)box.querySelector(".cline")?.classList.add("late");
 }
 /* tout est compté depuis la rangée de dés, tiroir fermé */
 function measureHand(){
-  const box=slotBox();if(!box)return;const s=[...box.querySelectorAll(":scope>.die")],b=box.getBoundingClientRect(),z=zoneEl()?.getBoundingClientRect(),lift=DR?DR.t*DR.lift:0;
-  HM={s:s[0].offsetWidth,x:s.map(e=>e.offsetLeft),...(z?{zx:z.left-b.left,zy:z.top-b.top+lift,zw:z.width,zh:z.height}:{})};
+  const box=slotBox();if(!box)return;const s=[...box.querySelectorAll(":scope>.die")],b=box.getBoundingClientRect(),z=zoneEl()?.getBoundingClientRect(),lift=DR?DR.t*DR.lift:0,S=s[0].offsetWidth;
+  HM={s:S,x:s.map(e=>e.offsetLeft)};if(!z)return;
+  /* sc : taille des dés posés, r : rayon d'un dé, A et B : distance maximale au centre */
+  const sc=Math.max(.7,Math.min(.88,(z.height-28)/(S*3))),r=.62*S*sc+1;
+  Object.assign(HM,{zx:z.left-b.left,zy:z.top-b.top+lift,zw:z.width,zh:z.height,sc,r,A:Math.max(1,z.width/2-14-r),B:Math.max(1,z.height/2-14-r)});
+  HM.ox=HM.zx+HM.zw/2-S/2;HM.oy=HM.zy+HM.zh/2-S/2;
 }
+const rand=(a,b)=>a+Math.random()*(b-a),clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+/* garde le dé sur le plateau ; renvoie la direction du bord touché */
+function wall(d){
+  let nx=0,ny=0;if(Math.abs(d.zx)>HM.A){nx=Math.sign(d.zx);d.zx=nx*HM.A}if(Math.abs(d.zy)>HM.B){ny=Math.sign(d.zy);d.zy=ny*HM.B}
+  if(!nx&&!ny)return null;const l=Math.hypot(nx,ny);return [nx/l,ny/l];
+}
+/* écarte les dés qui se touchent ; hit() reçoit chaque choc */
+function apart(L,hit){
+  let worst=0;
+  for(let i=0;i<L.length;i++)for(let j=i+1;j<L.length;j++){
+    const a=L[i],b=L[j];let x=b.zx-a.zx,y=b.zy-a.zy,l=Math.hypot(x,y);const o=2*HM.r-l;if(o<=0)continue;
+    if(l<.5){const t=Math.random()*6.3;x=Math.cos(t);y=Math.sin(t);l=1}
+    x/=l;y/=l;worst=Math.max(worst,o);a.zx-=x*o/2;a.zy-=y*o/2;b.zx+=x*o/2;b.zy+=y*o/2;hit?.(a,b,x,y)}
+  return worst;
+}
+function relax(L){for(let k=0;k<600;k++){const w=apart(L);let out=false;L.forEach(d=>{if(wall(d))out=true});if(w<.3&&!out)return}}
 function put(d,x,y,sc,rot,ms,ease="cubic-bezier(.3,.9,.3,1.12)"){
   d.x=x;d.y=y;d.w.style.transition=ms&&!calm()?`transform ${ms}ms ${ease}`:"none";d.w.style.transform=`translate(${x}px,${y}px) rotate(${rot}deg) scale(${sc})`;
 }
-function zonePos(d){
-  const n=HD.zl.length,i=HD.zl.indexOf(d),rows=[[],[1],[2],[3],[2,2],[3,2]][n],sc=rows.length>1?Math.min(.86,(HM.zh-22)/2/HM.s):.86,st=HM.s*sc+(sc<.86?7:10),p=[];
-  rows.forEach((c,r)=>{for(let k=0;k<c;k++)p.push([(k-(c-1)/2)*st,(r-(rows.length-1)/2)*st])});
-  return {x:HM.zx+HM.zw/2-HM.s/2+p[i][0],y:HM.zy+HM.zh/2-HM.s/2+p[i][1],s:sc,r:d.rot};
-}
 function layoutHand(ms=320){
   if(!HD||!HM)return;
-  HD.D.forEach((d,k)=>{if(d.zone){const p=zonePos(d);put(d,p.x,p.y,p.s,p.r,ms)}else put(d,HM.x[k],0,1,0,ms)});
+  if(HM.ox!=null)relax(HD.zl);
+  HD.D.forEach((d,k)=>{if(d.zone)put(d,HM.ox+d.zx,HM.oy+d.zy,HM.sc,d.rot,ms);else{d.rot=0;put(d,HM.x[k],0,1,0,ms)}});
+  saveSpots();
   refreshHand();
 }
 /* ce qui dépend des dés gardés : nom, traits, ovale, bouton */
@@ -1080,9 +1116,10 @@ function refreshHand(){
     d.w.setAttribute("aria-label",`dé ${d.v}${d.locked?", déjà relancé":d.zone?", prêt à relancer":""}`)});
   handLines();
   if(!z)return;
-  z.classList.toggle("has",zl.length>0);z.classList.toggle("busy",busy);z.classList.toggle("gone",!busy&&D.every(d=>d.locked));
+  z.classList.toggle("has",zl.length>0);z.classList.toggle("busy",busy);
   const rr=app.querySelector(".rr"),n=busy?0:zl.length;
-  if(rr.dataset.n!==String(n)){rr.dataset.n=n;rr.innerHTML=n?rollCtl(rerollWhat(),`<button class="btn rollb" data-a="reroll">Relancer ${n>1?n+" dés":"ce dé"}</button>`):"";armHint()}
+  if(rr.dataset.n!==String(n)){rr.dataset.n=n;rr.innerHTML=!n?"":shakeMode?`<div class="shkrow"><div class="shk" aria-hidden="true"><i></i></div><span>Secoue pour relancer ${n>1?n+" dés":"ce dé"}</span></div>`
+    :`<button class="btn rollb" data-a="reroll">Relancer ${n>1?n+" dés":"ce dé"}</button>`;armHint()}
 }
 /* lignes qui relient les dés d'une même combinaison, dans la couleur du joueur :
    la combinaison la plus forte (ou la seule) en trait épais, la seconde (full, double paire) en trait fin */
@@ -1097,13 +1134,23 @@ function handLines(){
 }
 /* l'écran a changé : on recopie dans la partie */
 function syncHand(){const D=HD.D;S.real=D.map(d=>d.v);S.locked=D.map(d=>d.locked);S.marked=D.map(d=>d.zone);save()}
-function setZone(d,on,ms=340){if(d.zone===on||(on&&d.locked))return;d.zone=on;HD.zl=on?[...HD.zl,d]:HD.zl.filter(x=>x!==d);syncHand();layoutHand(ms)}
-/* on part annoncer : les dés qui attendaient dans l'ovale rentrent, intacts */
+const saveSpots=()=>{S.spot=HD.D.map(d=>d.zone?[d.zx,d.zy,d.rot]:0)};
+/* posé de travers, à peu près sous sa place dans la main (ou là où on l'a lâché) ; les voisins se poussent */
+const tilt=()=>rand(9,24)*(Math.random()<.5?-1:1);
+function setZone(d,on,ms=400,at){
+  if(on&&d.locked)on=false;
+  if(on){if(at)[d.zx,d.zy]=at;else{d.zx=clamp((HD.D.indexOf(d)-2)*HM.A*.42+rand(-10,10),-HM.A,HM.A);d.zy=rand(-.35,.55)*HM.B}if(!d.zone)d.rot=tilt()}
+  if(d.zone!==on){d.zone=on;HD.zl=on?[...HD.zl,d]:HD.zl.filter(x=>x!==d)}
+  syncHand();layoutHand(ms);
+}
+/* on part annoncer : les dés posés sur le plateau rentrent, intacts */
 function recall(){if(!HD||HD.busy||!HD.zl.length)return;HD.D.forEach(d=>d.zone=false);HD.zl=[];syncHand();layoutHand(300)}
+/* petit saut du dé qui change de place */
+const hop=(d,h=26,ms=340)=>{if(calm()||!d.el.animate)return;d.w.classList.add("fly");d.el.animate([{transform:"none"},{transform:`translateY(${-h}px) scale(1.12)`,offset:.4},{transform:"none"}],{duration:ms,easing:"ease-in-out"}).onfinish=()=>d.w.classList.remove("fly")};
 function tapDie(d){
   if(!HD||HD.busy||drawerOpen||S.roundStart)return;
   if(d.locked){if(!calm())d.el.animate([0,-5,5,-4,3,0].map(x=>({transform:`translateX(${x}px)`})),{duration:300});return}
-  buzz(15);setZone(d,!d.zone);
+  buzz(15);hop(d);setZone(d,!d.zone);
 }
 let handDrag=null;
 app.addEventListener("pointerdown",e=>{
@@ -1117,9 +1164,9 @@ app.addEventListener("pointermove",e=>{
   const n=performance.now();if(n>g.lt){g.vy=.6*g.vy+.4*(e.clientY-g.ly)/(n-g.lt);g.ly=e.clientY;g.lt=n}
   const can=z&&!d.locked;
   let y=Math.max(-HM.s*.9,can?Math.min(HM.zy+HM.zh-HM.s*.7,g.y+dy):Math.min(18,(g.y+dy)*.18));
-  put(d,g.x+dx,y,1.1,0,0);
-  /* limite à mi-chemin entre la main et l'ovale : inutile de viser juste */
-  g.over=!!can&&y>Math.max(HM.s*.6,(HM.zy-HM.s)*.75);z?.classList.toggle("hot",g.over);
+  put(d,g.x+dx,y,1.08,d.rot*.4,0);
+  /* limite à mi-chemin entre la main et le plateau : inutile de viser juste */
+  g.over=!!can&&y>Math.max(HM.s*.6,(HM.zy-HM.s)*.75);z?.classList.toggle("hot",g.over&&!g.was);
   if(!g.over&&Math.abs(y)<HM.s){
     const st=HM.x[1]-HM.x[0],to=Math.max(0,Math.min(NB_DES-1,Math.round((d.x-HM.x[0])/st))),fr=D.indexOf(d);
     if(to!==fr){D.splice(fr,1);D.splice(to,0,d);D.forEach((o,k)=>{if(o!==d&&!o.zone)put(o,HM.x[k],0,1,0,180)})}
@@ -1132,33 +1179,67 @@ onEnd(e=>{
   d.w.classList.remove("drag");zoneEl()?.classList.remove("hot");
   const flick=zoneEl()&&!d.locked&&performance.now()-g.lt<80&&Math.abs(g.vy)>.5?Math.sign(g.vy):0;
   const z=e.type!=="pointerup"?g.was:flick?flick>0:!!g.over;
-  if(z!==d.zone){d.zone=z;HD.zl=z?[...HD.zl,d]:HD.zl.filter(x=>x!==d)}
-  syncHand();layoutHand(260);
+  setZone(d,z,260,z&&HM.ox!=null?[d.x-HM.ox,d.y-HM.oy]:null);
 });
 app.addEventListener("keydown",e=>{const w=e.target.closest?.(".dw");if(w&&(e.key==="Enter"||e.key===" ")){e.preventDefault();tapDie(w._d)}});
-/* les dés de l'ovale roulent un peu dans tous les sens, puis rentrent un par un avec leur cadenas.
+/* ---- la relance ----
+   Chaque dé est un disque qui rebondit (bords et autres dés), saute un peu et roule comme un cube.
+   Sa valeur est tirée au départ ; le dernier quart de tour amène cette face. */
+const other=(...no)=>{let v;do v=rnd();while(no.includes(v));return v};
+function face(d){ /* dessine le quart de tour en cours */
+  const t=d.p*Math.PI/2,c=Math.cos(t),s=Math.sin(t),Z=HM.s,X=d.ax,g=d.dir,T=(o,k)=>X?`translateX(${(o*Z*g).toFixed(1)}px) scaleX(${(k<.07?0:k).toFixed(3)})`:`translateY(${(o*Z*g).toFixed(1)}px) scaleY(${(k<.07?0:k).toFixed(3)})`;
+  d.bd.style.transform=T(0,c+s);d.fa.style.transform=T(s/2,c);d.fb.style.transform=T(-c/2,s);
+  d.fa.style.opacity=1-.4*s;d.fb.style.opacity=1-.4*c;
+}
+function turn(d,a){ /* nouveau quart de tour, dans le sens de la marche */
+  while(d.rot>45)d.rot-=90;while(d.rot<-45)d.rot+=90;
+  const q=d.rot*Math.PI/180,lx=d.vx*Math.cos(q)+d.vy*Math.sin(q),ly=-d.vx*Math.sin(q)+d.vy*Math.cos(q);
+  d.ax=Math.abs(lx)>Math.abs(ly);d.dir=(d.ax?lx:ly)<0?-1:1;
+  d.last=d.n>=3&&Math.hypot(d.vx,d.vy)<230;d.a=a;d.b=d.last?d.nv:other(a,7-a,d.nv,7-d.nv);setPips(d.fa,d.a);setPips(d.fb,d.b);
+}
+function physics(L,g){return new Promise(ok=>{
+  const imp=4;let k=0,t=0,last=performance.now(),acc=0,ang=Math.random()*6.3,hitAt=0;
+  const kick=()=>{k++;ang+=Math.PI+rand(-.7,.7);L.forEach(d=>{const q=ang+rand(-.6,.6),m=rand(620,960);
+    d.vx=Math.cos(q)*m;d.vy=Math.sin(q)*m;d.vz=rand(110,230);d.w_=rand(160,420)*(Math.random()<.5?-1:1)})};
+  L.forEach(d=>{Object.assign(d,{z:0,p:0,n:0,flat:false,last:false});d.w.classList.add("roll")});kick();L.forEach(d=>turn(d,d.v));
+  const bang=(x,y,f)=>{const T=performance.now();if(f<260||T-hitAt<70)return;hitAt=T;buzz(f>700?12:6);const h=zoneEl()?.querySelector(".zhit");if(!h?.animate)return;h.style.transform=`translate(${x+HM.zw/2}px,${y+HM.zh/2}px)`;h.animate([{opacity:Math.min(.85,f/1100)},{opacity:0}],{duration:260,easing:"ease-out"})};
+  const step=h=>{t+=h;if(k<imp&&t>k*.13)kick();
+    for(const d of L){const q=Math.hypot(d.vx,d.vy);
+      if(q){const n=Math.max(0,q*Math.exp(-(d.flat?9:1.9)*h)-(d.flat?160:110)*h);d.vx*=n/q;d.vy*=n/q}
+      d.zx+=d.vx*h;d.zy+=d.vy*h;d.rot+=d.w_*h;d.w_*=Math.exp(-(d.flat?9:1.7)*h);
+      if(d.z>0||d.vz>0){d.vz-=1500*h;d.z+=d.vz*h;if(d.z<=0){d.z=0;d.vz=d.vz<-90?-d.vz*.45:0}}
+      if(!d.flat){d.p+=h*clamp(q/(HM.s*HM.sc),d.last?3:4,d.last?6:11);if(d.p>=1){d.n++;if(d.last){d.p=1;d.flat=true;setPips(d.el,d.nv);d.w.classList.remove("roll")}else{d.p-=1;turn(d,d.b)}}}
+      else{const x=clamp(d.rot,-24,24);d.rot+=(x-d.rot)*Math.min(1,10*h)}
+      const n=wall(d);if(n){const f=d.vx*n[0]+d.vy*n[1];if(f>0){d.vx-=1.74*f*n[0];d.vy-=1.74*f*n[1];d.w_=clamp(d.w_*-.6+(d.vx*n[1]-d.vy*n[0])*.35,-600,600);if(f>200&&!d.flat)d.vz=Math.max(d.vz,f*.2);bang(d.zx+n[0]*HM.r,d.zy+n[1]*HM.r,f)}}
+    }
+    apart(L,(a,b,x,y)=>{const f=(a.vx-b.vx)*x+(a.vy-b.vy)*y;if(f<=0)return;const i=.88*f;a.vx-=i*x;a.vy-=i*y;b.vx+=i*x;b.vy+=i*y;a.w_-=f*.25;b.w_+=f*.25;if(f>300)buzz(5)});
+    L.forEach(wall)};
+  const draw=()=>L.forEach(d=>{if(!d.flat)face(d);const lift=d.z;put(d,HM.ox+d.zx,HM.oy+d.zy-lift*.45,HM.sc*(1+lift*.005),d.rot,0);
+    d.sh.style.transform=tf(HM.ox+d.zx+3+lift*.3,HM.oy+d.zy+8+lift*.55,d.rot,HM.sc*(1.22+lift*.008));d.sh.style.opacity=clamp(.85-lift*.008,.35,.85)});
+  requestAnimationFrame(function f(T){if(g!==handGen)return ok();acc+=Math.min(.05,Math.max(0,(T-last)/1000));last=T;while(acc>=1/120){step(1/120);acc-=1/120}draw();
+    if(L.every(d=>d.flat&&!d.z&&Math.hypot(d.vx,d.vy)<6&&Math.abs(d.rot)<25)||t>5)ok();else requestAnimationFrame(f)});
+})}
+/* les dés roulent sur le plateau, puis rentrent un par un avec leur cadenas.
    La partie est déjà à jour : si l'écran est redessiné entre-temps (menu), l'animation s'arrête, rien n'est perdu. */
 async function throwDice(L,nv){
-  const g=handGen,H=HD,D=H.D,still=calm();H.busy=true;refreshHand();
-  const cx=HM.zx+HM.zw/2-HM.s/2,cy=HM.zy+HM.zh/2-HM.s/2,ax=HM.zw*.24,ay=HM.zh*.17,f=(x,y,r,s)=>`translate(${x}px,${y}px) rotate(${r}deg) scale(${s})`,a=Math.random()*6.3;
-  await Promise.all(L.map(async(d,i)=>{
-    if(still||!d.w.animate){setPips(d.el,nv[i]);return}
-    const p=zonePos(d),turn=(i%2?-360:360),j=k=>[cx+Math.cos(a+i*1.26+k*2.3)*ax,cy+Math.sin(a+i*1.26+k*2.3)*ay];
-    d.w.animate([{transform:f(p.x,p.y,p.r,p.s)},{transform:f(...j(0),turn*.35,p.s*1.08),offset:.25},{transform:f(...j(1),turn*.7,p.s),offset:.55},{transform:f(p.x,p.y,turn+p.r,p.s)}],{duration:900,easing:"ease-out"});
-    const t0=performance.now();let dl=38;
-    while(performance.now()-t0<780){setPips(d.el,rnd());dl*=1.2;await wait(dl);if(g!==handGen)return}
-    setPips(d.el,nv[i]);await wait(120);
-  }));
+  const g=handGen,H=HD,D=H.D,still=calm()||!L[0].w.animate;H.busy=true;L.forEach((d,i)=>d.nv=nv[i]);refreshHand();
+  if(still)L.forEach(d=>{setPips(d.el,d.nv);d.zx=rand(-1,1)*HM.A;d.zy=rand(-1,1)*HM.B;d.rot=tilt()});else await physics(L,g);
   if(g!==handGen)return;
-  L.forEach((d,i)=>d.v=nv[i]);await wait(480);
-  for(const d of L.sort((a,b)=>D.indexOf(a)-D.indexOf(b))){
+  relax(L);L.forEach(d=>{d.v=d.nv;d.w.classList.remove("roll");d.sh.style.transition="opacity .2s";d.sh.style.opacity=0;put(d,HM.ox+d.zx,HM.oy+d.zy,HM.sc,d.rot,120)});
+  await wait(560);
+  for(const d of [...L].sort((a,b)=>D.indexOf(a)-D.indexOf(b))){
     if(g!==handGen)return;
-    d.zone=false;d.locked=true;H.zl=H.zl.filter(x=>x!==d);put(d,HM.x[D.indexOf(d)],0,1,0,400,"cubic-bezier(.35,.1,.3,1)");setTimeout(()=>d.w.classList.add("lock"),still?0:400);
-    await wait(still?0:120);
+    d.zone=false;d.locked=true;d.rot=0;H.zl=H.zl.filter(x=>x!==d);put(d,HM.x[D.indexOf(d)],0,1,0,430,"cubic-bezier(.35,.1,.3,1)");hop(d,20,430);
+    setTimeout(()=>d.w.classList.add("lock"),still?0:430);await wait(still?0:110);
   }
-  await wait(still?0:420);if(g!==handGen)return;
-  H.busy=false;render();
-  if(D.every(d=>d.locked)&&!still)app.querySelector(".dhead .chev")?.animate([{transform:"none"},{transform:"translateY(-9px) scale(1.25)"},{transform:"none"}],{duration:600,iterations:2});
+  await wait(still?0:460);if(g!==handGen)return;
+  H.busy=false;const y=app.querySelector(".real").getBoundingClientRect().top;render();
+  /* plus rien à relancer : le plateau s'efface et la main se recentre */
+  if(S.locked.every(Boolean)&&!still){
+    const el=app.querySelector(".real"),dy=y-el.getBoundingClientRect().top;
+    el.animate([{translate:`0 ${dy}px`},{translate:"0 0"}],{duration:420,easing:"cubic-bezier(.3,.8,.3,1)"});
+    app.querySelector(".dhead .chev")?.animate([{transform:"none"},{transform:"translateY(-9px) scale(1.25)"},{transform:"none"}],{duration:600,iterations:2,delay:350});
+  }
 }
 
 /* ---------- dés de l'annonce : ils volent depuis l'annonce reçue ou depuis la main, puis se rangent ---------- */
@@ -1210,7 +1291,7 @@ function nextEmpty(from){for(let k=1;k<=NB_DES;k++){const j=(from+k)%NB_DES;if(!
 function startRound(cur,msg){Object.assign(S,{cur,roundStart:true,accepted:0,rolled:false,prev:[],real:[],from:null,handoff:{msg},phase:"handoff"})}
 function startTurn(){
   drawerOpen=false;
-  S.locked=Array(NB_DES).fill(false);S.marked=Array(NB_DES).fill(false);
+  S.locked=Array(NB_DES).fill(false);S.marked=Array(NB_DES).fill(false);S.spot=null;
   /* annonce déjà remplie : celle qu'on a reçue, ou ses vrais dés au premier lancer */
   S.ann=S.roundStart?(S.rolled?sortHand(S.real):blank()):[...S.prev];S.start=S.roundStart?"real":"from";
   S.sel=[]; pickWasOn=false; S.phase="turn";
