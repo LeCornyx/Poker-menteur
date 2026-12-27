@@ -383,6 +383,116 @@ div.shk i{width:38px;height:70px;border-radius:9px;transform:rotate(-12deg)}
 @keyframes tap{0%,100%{transform:translate(14px,20px) rotate(-10deg)}42%,58%{transform:translate(0,0) rotate(-10deg) scale(.9)}}
 @keyframes rip{0%,46%{opacity:0;transform:scale(.3)}52%{opacity:.95;transform:scale(.45)}100%{opacity:0;transform:scale(1.3)}}
 @media (prefers-reduced-motion:reduce){#hand svg{animation:none;transform:rotate(-10deg)}#hand .rp{animation:none;opacity:.6;transform:scale(.7)}}
+/* ===== annonce à 5 dés ===== */
+.nomc{display:flex;flex-direction:column;line-height:1.2;color:var(--blue)}
+.nomc b{font-size:16px;font-weight:800;text-wrap:balance}.nomc small{font-size:13px;font-weight:700;color:var(--muted);text-shadow:none}
+.ann5{--a:30px;align-items:flex-end;gap:5px;justify-content:flex-start;flex:none}
+.ann5 .die{--s:var(--a)}.ann5 .die.seul{--s:calc(var(--a)*.72)}
+.analysis .nomc{align-items:center}.analysis .nomc b{font-size:19px}
+.real .nomc{color:var(--pc)}.real .nomc b{text-shadow:0 0 14px color-mix(in srgb,var(--pc) 60%,transparent)}
+.annbig{flex:none;padding:12px;gap:9px;align-items:center;text-align:center}
+.annbig .ann5{--a:min(50px,calc((min(100vw,520px) - 92px) / 5));gap:8px;justify-content:center}
+.annbig .nomc b{font-size:25px;letter-spacing:-.02em}.annbig .nomc small{font-size:15px}
+.dice .nomc,.rann .nomc{text-align:center}
+/* ===== main et zone de relance ===== */
+.play{flex:none;display:flex;flex-direction:column;gap:8px;position:relative}
+.play .real{gap:6px;z-index:2}.play .analysis{min-height:40px;line-height:1.2}
+.slots{position:relative;height:calc(var(--sz) + 22px);--sz:min(62px,calc((min(100vw,520px) - 64px) / 5))}
+.slots>.die.empty{opacity:0;transition:opacity .25s}.slots>.die.empty.vac{opacity:1}
+.dw{position:absolute;left:0;top:0;touch-action:none;cursor:grab;border-radius:22%;will-change:transform}
+.dw:focus-visible{outline:3px solid var(--blue);outline-offset:3px}
+.dw.in{z-index:3}.dw.drag{z-index:5;cursor:grabbing}.dw.drag .die{box-shadow:0 16px 28px #000b,0 0 28px #46b0ff80}
+.dw.in .die{border-color:var(--orange);box-shadow:0 3px 0 #b86a20,0 0 0 2px var(--orange),0 0 24px #ff9d4280}
+.bdg{position:absolute;left:calc(50% - 10px);top:-11px;width:20px;height:20px;border-radius:50%;display:grid;place-items:center;background:#0a2028;border:1.5px solid #83a0ab;color:#d5e4ea;transform:scale(0);transition:transform .3s cubic-bezier(.3,1.6,.5,1)}
+.bdg svg{width:10px;height:10px;display:block}.dw.lock .bdg{transform:none}
+#app.masked .bdg{visibility:hidden}
+.zone{position:relative;flex:none;height:clamp(118px,21vh,180px);border-radius:50%;border:2px dashed #46b0ff80;opacity:calc(1 - var(--t,0)*2.2);
+  background:radial-gradient(ellipse at 50% 60%,#46b0ff1f,#04101566);box-shadow:inset 0 6px 26px #0009;transition:border-color .2s,box-shadow .2s,background .2s}
+.zone.has,.zone.busy{border-color:#ff9d42a6;box-shadow:0 0 22px #ff9d4226,inset 0 6px 26px #0009}
+.zone.hot{border-style:solid;border-color:var(--orange);background:radial-gradient(ellipse at 50% 60%,#ff9d423d,#04101566);box-shadow:0 0 34px #ff9d4259,inset 0 0 30px #ff9d4226}
+.zone.gone{visibility:hidden}
+.zlab{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;font-weight:800;font-size:18px;color:#a9d8fb;transition:opacity .2s;pointer-events:none}
+.zlab svg{width:30px;height:30px;color:var(--blue);filter:drop-shadow(0 0 6px #46b0ff99)}
+.zone.has .zlab,.zone.busy .zlab{opacity:0}
+.play .rr{height:50px;min-height:50px;opacity:calc(1 - var(--t,0)*2.2)}
+.rollb{min-height:48px;min-width:200px;background:var(--orange);color:#221100;box-shadow:0 0 26px #ff9d4266,inset 0 1px 0 #ffffff59;animation:pop .3s cubic-bezier(.3,1.6,.5,1)}
+/* ===== tiroir ===== */
+.aslot{padding:0;width:var(--die);height:var(--die);display:grid;place-items:center;border-radius:22%}
+.aslot .die.seul{--s:calc(var(--die)*.76)}
+#drawer .annslots{min-height:var(--die)}
+.dbody .analysis{min-height:40px;line-height:1.2;display:grid;place-items:center}
+.dbody .analysis.no .nomc{color:var(--bad)}
+.pickph.hot{color:var(--fg);font-size:17px}
+.from{display:flex;align-items:center;gap:8px}
+.from>span{font-size:13px;font-weight:700;color:var(--muted);flex:none}
+.from button{flex:1;min-width:0;height:44px;border-radius:12px;border:1.5px solid var(--line);font-weight:800;font-size:15px;background:#ffffff08;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding:0 6px}
+.from button[aria-pressed="true"]{border-color:var(--pc);color:var(--pc);background:color-mix(in srgb,var(--pc) 14%,transparent);box-shadow:0 0 16px color-mix(in srgb,var(--pc) 28%,transparent)}
+.from.twin{--pc:var(--blue)}
+.say5{min-height:60px;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.15}
+.say5 b{font-size:20px;font-weight:800}.say5 small{font-size:13px;font-weight:700}
+.say5[disabled]{opacity:1;background:#12323d;color:#8fb0bc;box-shadow:inset 0 0 0 1.5px #ffffff1c}.say5[disabled] small{color:var(--orange)}
+.flyd{position:fixed;left:0;top:0;z-index:17;transform-origin:0 0;pointer-events:none;will-change:transform}
+/* ===== à qui, coupure, réponse ===== */
+.abar{display:flex;justify-content:space-between;align-items:center;flex:none}
+.giant{font-weight:800;letter-spacing:-.045em;line-height:1.04;text-align:center;white-space:nowrap;color:var(--pc);
+  font-size:min(92px,calc((min(100vw,520px) - 40px) / var(--n)));text-shadow:0 0 34px color-mix(in srgb,var(--pc) 60%,transparent)}
+.ask{font-size:26px;font-weight:800;text-align:center;letter-spacing:-.02em;text-wrap:balance}
+.asks{flex:none}
+.plist{flex:1;min-height:0;display:flex;flex-direction:column;gap:10px}
+.pl{flex:0 1 84px;min-height:44px;display:flex;align-items:center;gap:12px;text-align:left;padding:4px 16px;border-radius:18px;
+  background:linear-gradient(90deg,color-mix(in srgb,var(--pc) 20%,transparent),#ffffff08 70%);
+  border:1.5px solid color-mix(in srgb,var(--pc) 45%,transparent);box-shadow:inset 0 1px 0 #ffffff12,0 8px 20px #0005;transition:transform .1s,opacity .25s}
+.pl:active,.pl.go{border-color:var(--pc);box-shadow:0 0 28px color-mix(in srgb,var(--pc) 55%,transparent);transform:scale(.985)}
+.plist.picked .pl:not(.go){opacity:.2}.plist.picked{pointer-events:none}
+.pl .pn{flex:1;min-width:0;font-size:25px;font-weight:800;letter-spacing:-.02em;line-height:1.15;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pl .lives{font-size:20px;gap:4px;flex:none}
+.plist.many{display:grid;grid-template-columns:1fr 1fr;grid-auto-rows:minmax(44px,76px);gap:8px;align-content:start}
+.many .pl{flex-direction:column;align-items:flex-start;justify-content:center;gap:0;padding:2px 14px;min-height:0;min-width:0}
+.many .pl .pn{flex:none;font-size:18px;max-width:100%}.many .pl .lives{font-size:14px;gap:3px;line-height:1.2}
+.cutv{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px}
+.cutv::before{content:"";position:fixed;inset:0;z-index:-1;background:radial-gradient(circle at 50% 45%,color-mix(in srgb,var(--pc) 30%,#06161b),#050f13 75%)}
+.cutv .flat i{border-color:var(--pc);background:color-mix(in srgb,var(--pc) 10%,transparent);box-shadow:0 0 26px color-mix(in srgb,var(--pc) 50%,transparent);animation-duration:1.3s;animation-iteration-count:1;animation-fill-mode:both}
+.cutv .giant{animation:grow .9s cubic-bezier(.2,.9,.3,1) both}@keyframes grow{from{transform:translateY(50px) scale(.5);opacity:0}45%,to{transform:none;opacity:1}}
+.annwrap{flex:none;display:flex;flex-direction:column;gap:8px}
+.before{font-size:14px;font-weight:700;color:var(--muted);text-align:center}
+.before .pn{text-shadow:none;opacity:.85}
+.two{flex:1;min-height:0;display:flex;flex-direction:column;gap:12px}
+.enter .two .hold{animation:rise .35s cubic-bezier(.2,.9,.3,1) both}.enter .two .hold+.hold{animation-delay:.05s}@keyframes rise{from{opacity:0;transform:translateY(40px)}}
+.hold{--p:0;position:relative;flex:1;min-height:0;max-height:190px;padding:0;border-radius:26px;overflow:hidden;touch-action:none;color:#fff;border:3px solid var(--k);
+  background:color-mix(in srgb,var(--k) 34%,#07181e);box-shadow:0 0 28px color-mix(in srgb,var(--k) 30%,transparent);display:grid;place-content:center;justify-items:center;gap:2px;-webkit-touch-callout:none}
+.hold.red{--k:#ff4d6d}.hold.green{--k:#2fe39a}
+.hold .w{font-size:min(52px,calc((min(100vw,520px) - 60px) / 5.8));font-weight:800;letter-spacing:-.04em;line-height:1.05}
+.hold .s{font-size:16px;font-weight:700;opacity:.92}
+.hold .f{position:absolute;inset:0;background:var(--k);color:#041015;clip-path:circle(calc(var(--p)*var(--r,150%)) at var(--x,50%) var(--y,50%));display:grid;place-content:center;justify-items:center;gap:2px}
+.two.busy .hold:not(.on){opacity:.25}
+.hold[disabled]{flex:.6;border-style:dashed;border-color:#ffffff2e;background:#ffffff08;box-shadow:none;color:var(--muted);cursor:default}
+.hold[disabled] .w{font-size:26px}.hold[disabled] .s{font-size:14px}
+.hold.short .s{animation:sh .4s}@keyframes sh{25%{transform:translateX(-7px)}75%{transform:translateX(7px)}}
+.setrow .seg.wide{width:196px}
+.again{background:none;border:0;box-shadow:none;color:var(--muted);align-self:center;font-weight:700}
+/* ===== révélation ===== */
+.rann{display:flex;flex-direction:column;align-items:center;gap:3px}.rann .nomc{align-items:center}.rann .nomc b{font-size:19px}
+.rannd{height:42px;align-items:flex-end}.acell{width:var(--die);flex:none;display:grid;place-items:end center;transform:translateX(calc(var(--d,0)*(var(--die) + 8px)));transition:transform .4s cubic-bezier(.3,1.1,.4,1)}
+.acell .die{--s:min(40px,calc(var(--die)*.74))}.acell .die.seul{--s:calc(min(40px,var(--die)*.74)*.76)}
+.verdict .why small{display:block;color:var(--fg);opacity:.7;font-size:14px}
+.lost1{flex-direction:row;align-items:center;justify-content:center;flex-wrap:wrap;gap:4px 16px!important;font-size:21px;font-weight:800;padding-block:13px}
+.lost1 .lives{font-size:22px;gap:5px}
+.lost1.anim .lost{animation:lost 1.1s .6s both}
+@keyframes lost{0%{color:var(--pc);transform:none}30%{color:#fff;transform:scale(1.5);text-shadow:0 0 24px var(--pc)}65%{color:var(--pc);transform:scale(.8);opacity:.6}100%{transform:none;color:#ffffff1f;text-shadow:none}}
+.lost1 .lost{display:inline-block}
+@media (max-height:700px){
+  #app.fit{gap:9px;padding-block:12px}.fit .h2{font-size:22px}
+  .annbig{padding:9px;gap:6px}.annbig .ann5{--a:40px}.annbig .nomc b{font-size:21px}.annbig .nomc small{font-size:14px}
+  .play{gap:4px}.zone{height:112px}.play .rr{height:46px;min-height:46px}.rollb{min-height:44px}
+  .play .analysis{min-height:24px}.verdict .why small{display:inline}
+  .play .analysis .nomc,.dbody .analysis .nomc{flex-direction:row;align-items:baseline;justify-content:center;gap:8px}.dbody .analysis{min-height:24px}
+  #app:not(.fit) .h1{font-size:34px}#app:not(.fit) #tblock{gap:12px!important}.stepper .n{font-size:40px}.round{width:48px;height:48px}#app:not(.fit):not(.fm){gap:11px;padding-block:14px}#app:not(.fit) .card.cfgin{padding:10px 14px;gap:8px}
+  .csheet .combo{padding:2px 0}.csheet .cfoot .btn,.sheet.top>.btn,.sheet.top>.row .btn{min-height:44px}.sheet.top{gap:9px;max-height:96%}
+  .prevann{padding:8px 12px;gap:4px}.pickzone{height:calc(var(--pick) + 22px)}.pickrow{padding:8px}.dbody{gap:8px;padding-bottom:12px}.say5{min-height:54px}
+  .giant{font-size:min(68px,calc((min(100vw,520px) - 40px) / var(--n)))}.ask{font-size:21px}.pl{min-height:40px}.plist{gap:7px}
+  #app.fm{padding-top:52px;gap:9px;padding-bottom:14px}.revealcard{padding-block:10px;gap:7px}.verdict{gap:1px}.lost1{padding-block:8px}
+}
+@media (prefers-reduced-motion:reduce){.cutv .giant,.enter .two .hold,.hold.short .s,.lost1.anim .lost,.rollb{animation:none}.cutv .flat i{animation:none}.acell,.pl{transition:none}}
 </style>
 </head>
 <body>
@@ -393,7 +503,7 @@ div.shk i{width:38px;height:70px;border-radius:9px;transform:rotate(-12deg)}
 "use strict";
 /* ---------- Règles (portées depuis global.gd, comparaison corrigée) ---------- */
 /* numéro affiché en bas de l'accueil : à augmenter à chaque mise à jour en ligne */
-const VERSION="1.9.1";
+const VERSION="1.9.2";
 const NB_DES=5, DE_MAX=6;
 const R={RIEN:0,PAIRE:1,DOUBLE_PAIRE:2,BRELAN:3,PETITE_SUITE:4,GRANDE_SUITE:5,FULL:6,CARRE:7,POKER:8};
 const PIPS=[[5],[3,7],[3,5,7],[1,3,7,9],[1,3,5,7,9],[1,3,4,6,7,9]];
@@ -420,7 +530,7 @@ function analyse(main){
   else if(pairs.length===1){rank=R.PAIRE;vals=[pairs[0]]}
   return {rank,vals,kick,size:d.length};
 }
-/* Les dés non annoncés valent 0 : seuls les dés annoncés sont comparés. */
+/* Une annonce porte toujours sur 5 dés : la combinaison d'abord, puis les dés seuls du plus haut au plus bas. */
 function cmp(a,b){
   const x=[a.rank,...a.vals,...a.kick],y=[b.rank,...b.vals,...b.kick];
   for(let i=0;i<Math.max(x.length,y.length);i++){const d=(x[i]||0)-(y[i]||0);if(d)return Math.sign(d)}
@@ -449,6 +559,14 @@ function analysisHTML(main){
   const a=label(h);
   return a?'<span class="rank">'+a+'</span>':kickText(h);
 }
+/* ---- annonce toujours à 5 dés : vrai nom, traduction simple dessous, dés seuls plus petits ---- */
+const SIMPLE=["rien de pareil","2 pareils","2 + 2 pareils","3 pareils","5 qui se suivent","5 qui se suivent","3 + 2 pareils","4 pareils","5 pareils"];
+const nameOf=h=>label(h)||"Dés seuls";
+const nomHTML=v=>{const h=analyse(v);return `<span class="nomc"><b>${nameOf(h)}</b><small>${SIMPLE[h.rank]}</small></span>`};
+/* dé seul : ne fait pas partie de la combinaison (sans combinaison, tous les dés se valent) */
+const lone=(h,v)=>h.rank!==R.RIEN&&!isRun(h)&&!h.vals.includes(v);
+const annDice=v=>{const h=analyse(v);return `<div class="dice ann5">${sortHand(v).map(x=>die(x,lone(h,x)?"seul":"")).join("")}</div>`};
+const beats=(a,b)=>cmp(analyse(a),analyse(b))>0;
 function bestOrder(main){const n=Array(DE_MAX+1).fill(0);main.forEach(v=>n[v]++);return [...main].sort((a,b)=>(n[b]-n[a])||(b-a))}
 const rnd=()=>1+Math.floor(Math.random()*DE_MAX);
 const pickOne=a=>a[Math.floor(Math.random()*a.length)];
@@ -461,20 +579,20 @@ function sortIdx(arr){const order=sortHand(arr),used=new Set();
 
 /* ---------- État ---------- */
 const KEY="poker-menteur-v2";
-let lastOv=null, titleDice=blank().map(rnd), nbPlayers=3, startLives=5, said={}, flatOn=true, shakeOn=true, overlay=null, rollingIdx=new Set();
+let lastOv=null, titleDice=blank().map(rnd), nbPlayers=3, startLives=5, said={}, flatOn=true, shakeOn=true, replyMode="btn", overlay=null, rollingIdx=new Set();
 let S=fresh();
 function fresh(){return {phase:"title",players:[],startLives:5,cur:0,target:null,from:null,roundStart:true,rolled:false,
-  prev:[],real:[],locked:[],marked:[],ann:blank(),sel:0,first:null,last:null,handoff:null}}
+  prev:[],real:[],locked:[],marked:[],ann:blank(),sel:[],first:null,last:null,handoff:null,five:true}}
 try{
   const sv=JSON.parse(localStorage.getItem(KEY)||"null");
-  if(sv){ if(sv.nbPlayers)nbPlayers=sv.nbPlayers; if(sv.startLives)startLives=sv.startLives; if(sv.said)said=sv.said; if(sv.flatOn===false)flatOn=false; if(sv.shakeOn===false)shakeOn=false;
+  if(sv){ if(sv.nbPlayers)nbPlayers=sv.nbPlayers; if(sv.startLives)startLives=sv.startLives; if(sv.said)said=sv.said; if(sv.flatOn===false)flatOn=false; if(sv.shakeOn===false)shakeOn=false; if(sv.replyMode==="slide")replyMode="slide";
     /* une partie a toujours des joueurs ; avant la 1.9.1, l'écran Règles ou Nouvelle partie pouvait être enregistré à sa place */
     let sg=sv.game;while(sg&&!sg.players?.length)sg=sg._resume;
     if(sg){delete sg._resume;S._resume=sg}
     /* parties enregistrées en v1.3 : l'écran « pose » n'existe plus */
     const g=S._resume;if(g){if(g.phase==="pose")g.phase="table";if(g.resumeTo==="pose")g.resumeTo="table"} }
 }catch(e){}
-function save(){try{localStorage.setItem(KEY,JSON.stringify({nbPlayers,startLives,said,flatOn,shakeOn,game:S.players.length?S:S._resume||null}))}catch(e){}}
+function save(){try{localStorage.setItem(KEY,JSON.stringify({nbPlayers,startLives,said,flatOn,shakeOn,replyMode,game:S.players.length?S:S._resume||null}))}catch(e){}}
 
 const P=i=>S.players[i];
 /* l'appareil demande moins d'animations */
@@ -557,8 +675,12 @@ async function playScore(){
 function markOf(r){const p=P(+r.dataset.i),m=r.querySelectorAll(".mark");return p.lives<=0?m[m.length-1]:S.crowns.includes(+r.dataset.i)?m[0]:null}
 /* carte qui rappelle une annonce, en petits dés */
 const annCard=(title,v,cls="")=>`<div class="card compact ${cls}"><div class="label">${title}</div>
-        <div class="row" style="gap:12px"><div class="dice" style="justify-content:flex-start">${v.map(x=>die(x,"s")).join("")}</div>
-        <div class="analysis small grow" style="text-align:left">${analysisHTML(v)}</div></div></div>`;
+        <div class="row" style="gap:12px">${annDice(v)}<div class="grow">${nomHTML(v)}</div></div></div>`;
+/* la même, en grand, au centre : écran du choix et écran de réponse */
+const annBig=()=>`<div class="card focus annbig"><div class="label center">${nm(S.cur)} annonce</div>${annDice(S.ann)}${nomHTML(S.ann)}</div>`;
+/* nom d'un joueur sur toute la largeur */
+const giant=i=>`<div class="giant" style="--pc:${pc(i)};--n:${Math.max(2.6,[...P(i).name].length*.61).toFixed(2)}">${esc(P(i).name)}</div>`;
+const bar=`<div class="abar"><button class="btn ghost sm" data-a="back">Modifier l'annonce</button><button class="btn ghost sm" data-a="menu">Menu</button></div>`;
 const topbar=i=>`<div class="topbar"><div class="who grow">${nm(i)}</div>${livesHTML(P(i))}<button class="btn ghost sm" data-a="menu">Menu</button></div>`;
 /* lancer : secousse obligatoire si le téléphone la détecte (réglable), sinon bouton */
 const rollCtl=(what,btn,ready=true)=>shakeMode?`<p class="shakemsg" id="shakemsg">${shakeText(what,ready)}</p><div class="shk" aria-hidden="true"><i></i></div>`
@@ -570,7 +692,7 @@ let prevPhase=null;
 function render(){
   shakeMode=shakeReady();
   const tb=document.getElementById("tblock"),y0=tb?tb.getBoundingClientRect().top:null,from=prevPhase;prevPhase=S.phase;
-  app.className=(S.phase==="turn"?"fit":FLOATMENU.includes(S.phase)?"fm":"")+(from!==S.phase?" enter":"");
+  app.className=(FIT.includes(S.phase)?"fit":FLOATMENU.includes(S.phase)?"fm":"")+(from!==S.phase?" enter":"");
   app.innerHTML=VIEWS[S.phase]()+(FLOATMENU.includes(S.phase)?`<button class="btn ghost sm fmenu" data-a="menu">Menu</button>`:"");
   app.appendChild(popEl);
   if(overlay){app.insertAdjacentHTML("beforeend",overlay());if(overlay===lastOv)app.lastElementChild.classList.add("noanim")}
@@ -583,10 +705,13 @@ function render(){
       tb2.animate([{transform:`translateY(${dy}px)`},{transform:"none"}],{duration:520,easing:"cubic-bezier(.2,.85,.25,1)"});
   }
   const hadRoll=rollingIdx.size>0;
+  document.querySelectorAll(".flyd").forEach(e=>e.remove());
   startTumbles();
   rollingIdx.clear(); save();
   const r=document.getElementById("swipe"); if(r) bindSwipe(r);
-  if(S.phase==="turn"){drawCombos(hadRoll);setupDrawer()}else{DR=null;drawerOpen=false}
+  app.querySelectorAll(".hold[data-h]").forEach(bindHold);
+  if(S.phase==="turn"){setupDrawer();buildHand(hadRoll)}else{DR=null;drawerOpen=false;HD=null;handGen++}
+  if(S.phase==="cut")armCut();
   armHint();
   checkPose();
   if(S.phase==="over"&&scoreAnim)playScore();
@@ -619,7 +744,7 @@ const VIEWS={
         <span class="n">${nbPlayers}</span><button class="round" data-a="nb" data-d="1" aria-label="Plus" ${nbPlayers>=12?"disabled":""}>+</button></div></div>
       <div class="card cfgin" style="animation-delay:.08s"><div class="label">Vies par joueur</div>
         <div class="seg">${[3,4,5,7].map(v=>`<button data-a="lives" data-v="${v}" aria-pressed="${v===startLives}">${v}</button>`).join("")}</div></div>
-      ${hasSettings()?`<div class="card cfgin" style="animation-delay:.12s">${settingRows()}</div>`:""}
+      <div class="card cfgin" style="animation-delay:.12s">${settingRows()}</div>
       <div class="spacer"></div>
       <div class="row cfgin" style="animation-delay:.16s"><button class="btn ghost" data-a="home">Retour</button><button class="btn grow" data-a="start">Valider</button></div>`;
   },
@@ -683,14 +808,13 @@ const VIEWS={
   handoff(){
     const H=S.handoff;
     return `<div class="spacer"></div>
-      <div class="stack" style="gap:14px"><p class="lead muted">Passe le téléphone à</p><div class="big">${nm(S.cur)}</div>
+      <div class="stack" style="gap:14px"><p class="lead muted">${H&&H.take?"Prends le téléphone":"Passe le téléphone à"}</p>${giant(S.cur)}
         ${H&&H.msg?`<p class="hint">${H.msg}</p>`:""}</div>
       <div class="spacer"></div>
       <button class="btn block" data-a="iam">C'est moi</button>`;
   },
   turn(){
     const showRoll=S.roundStart&&!S.rolled;
-    const nMarked=S.marked.filter(Boolean).length, canReroll=!showRoll&&!S.roundStart&&S.locked.some(l=>!l);
     if(showRoll) return `${topbar(S.cur)}
       <div class="spacer"></div>
       <section class="real">${diceRow(blank())}
@@ -699,45 +823,60 @@ const VIEWS={
     return `${topbar(S.cur)}
       ${S.roundStart?"":annCard(`Annonce de ${nm(S.from)}`,S.prev,"prevann")}
       <div class="spacer"></div>
+      <div class="play">
       <section class="real" aria-label="Tes dés" style="--pc:${pc(S.cur)}">
-        <div class="dice">${S.real.map((v,i)=>die(v,[S.roundStart?"":S.locked[i]?"locked":"tap",S.marked[i]?"marked":"",rollingIdx.has(i)?"tumble":""].join(" "),`data-a="mark" data-i="${i}"`)).join("")}</div>
-        <div class="analysis ${rollingIdx.size?"late":""}">${analysisHTML(S.real)}</div>
-        <div class="rr fadeopen ${shakeMode&&canReroll?"sk":""}">${nMarked?rollCtl(rerollWhat(),`<button class="btn sm" data-a="reroll">Relancer ${nMarked} ${nMarked>1?"dés":"dé"}</button>`)
-          :canReroll?`<p class="hint">Touche un dé pour le relancer (une fois par dé)</p>`:S.roundStart?"":`<p class="hint">Tous tes dés ont été relancés</p>`}</div>
+        <div class="dice slots">${blank().map(()=>die(0)).join("")}${S.real.map((v,i)=>`<div class="dw" tabindex="0" role="button">${die(v,rollingIdx.has(i)?"tumble":"")}<span class="bdg" aria-hidden="true">${LOCK}</span></div>`).join("")}</div>
+        <div class="analysis ${rollingIdx.size?"late":""}">${nomHTML(S.real)}</div>
       </section>
+      ${S.roundStart?"":`<div class="zone" aria-label="Zone de relance"><div class="zlab">${REDO}<span>Relancer ?</span></div></div><div class="rr"></div>`}
+      </div>
       <div class="spacer"></div>
       <div class="dspace"></div>
       ${drawerHTML()}`;
   },
+  /* l'annonce est faite : l'annonceur choisit qui répond */
+  who(){
+    const o=S.players.map((_,i)=>i).filter(i=>i!==S.cur),many=o.length>6;
+    return `${bar}${annBig()}<h2 class="h2">À qui tu annonces ça ?</h2>
+      <div class="plist ${many?"many":""}">${o.map(i=>`<button class="pl" data-a="target" data-i="${i}" style="--pc:${pc(i)}">${nm(i)}${livesHTML(P(i))}</button>`).join("")}</div>`;
+  },
+  /* coupure : le nom remplit l'écran, rien à toucher pendant qu'on pose le téléphone */
+  cut(){return `<div class="cutv" style="--pc:${pc(S.target)}"><div class="flat" aria-hidden="true"><i></i></div><p class="ask">Pose le téléphone devant</p>${giant(S.target)}</div>`},
   /* le téléphone est posé sur la table, tout le monde voit l'annonce */
   table(){
-    const t=S.target;
-    return `<div class="label center">${nm(S.cur)} annonce</div>
-      <div class="card focus">${diceRow(S.ann.filter(Boolean))}<div class="analysis" style="font-size:20px">${analysisHTML(S.ann)}</div></div>
-      ${duel()?"":`<p class="lead">Qui répond ?</p>
-      <div class="chips">${S.players.map((p,i)=>i===S.cur?"":`<button class="chip" data-a="target" data-i="${i}" aria-pressed="${t===i}" style="--pc:${pc(i)}">${esc(p.name)}</button>`).join("")}</div>`}
-      <div class="spacer"></div>
-      ${t==null?`<button class="btn ghost block" data-a="back">Modifier l'annonce</button>`:`<div class="stack">
-        ${maxed()?`<p class="lead">${nm(t)}, impossible de faire mieux :<br>tu dois dire menteur</p>`:`<p class="lead">${nm(t)}, tu acceptes ?</p>`}
-        <div class="swipe" id="swipe" role="slider" tabindex="0" aria-valuemin="0" aria-valuemax="100" aria-valuenow="50"
+    const t=S.target,mx=maxed(),btn=(k,w,s,off)=>`<button class="hold ${k}" ${off?"disabled":`data-h="${k}"`}><span class="w">${w}</span><span class="s">${s}</span>${off?"":`<span class="f" aria-hidden="true"><span class="w">${w}</span><span class="s">${s}</span></span>`}</button>`;
+    return `${bar}
+      <div class="annwrap">${S.roundStart?"":`<p class="before">Avant : ${nm(S.from)}, ${nameOf(analyse(S.prev)).replace(/^./,c=>c.toLowerCase())}</p>`}
+      ${annBig()}</div>
+      <div class="asks">${giant(t)}<p class="ask">${mx?"Rien ne bat ça !":"tu y crois ?"}</p></div>
+      ${replyMode==="btn"?`<div class="two">${btn("red","Menteur !","On vérifie les dés")}${btn("green","J'accepte",mx?"Impossible de faire mieux":"Je prends les dés",mx)}</div>`
+      :`<div class="spacer"></div><div class="swipe" id="swipe" role="slider" tabindex="0" aria-valuemin="0" aria-valuemax="100" aria-valuenow="50"
           aria-label="Glisse à gauche pour Menteur, à droite pour J'accepte" style="--v:50;--r:0;--g:0">
           <div class="glow-l"></div><div class="glow-r"></div>
-          <span class="lab l">Menteur</span><span class="lab r" ${maxed()?'style="opacity:.15"':""}>J'accepte</span>
+          <span class="lab l">Menteur</span><span class="lab r" ${mx?'style="opacity:.15"':""}>J'accepte</span>
           <div class="knob"><span class="ic"></span></div>
-        </div></div><div class="spacer"></div>${duel()?`<button class="btn ghost block" data-a="back">Modifier l'annonce</button>`:""}`}`;
+        </div><div class="spacer"></div>`}`;
+  },
+  /* « Modifier l'annonce » : le téléphone est devant quelqu'un d'autre, l'annonceur le reprend avant de revoir ses dés */
+  guard(){
+    return `<div class="spacer"></div>
+      <div class="stack" style="gap:14px"><p class="lead muted">Rends le téléphone à</p>${giant(S.cur)}</div>
+      <div class="spacer"></div>
+      <div class="stack">${duel()?"":`<button class="btn ghost block" data-a="rechoose">Changer de joueur</button>`}
+      <button class="btn ghost block" data-a="unback">Retour</button><button class="btn block" data-a="mine">C'est moi</button></div>`;
   },
   reveal(){
     const L=S.last,done=L.done,shown=done?NB_DES:revealN;
     return `<div class="label center">${nm(L.challenger)} dit menteur à ${nm(L.announcer)}</div>
-      ${annCard("L'annonce",L.ann)}
       <div class="spacer"></div>
       <section class="card revealcard ${done?(L.honest?"good":"bad"):tense?"tense":""}" id="rcard">
-        <div class="label center">Les vrais dés</div>
+        <div class="rann"><div class="label center">${nm(L.announcer)} annonce</div>${nomHTML(L.ann)}</div>
+        <div class="dice rannd" id="rannd">${annColsHTML(L,shown)}</div>
         <div class="dice" id="rdice">${L.order.map((i,k)=>k<shown?die(L.real[i],glowCls(L,k,shown)):die(0,"down")).join("")}</div>
         ${done?verdictHTML(L):""}
       </section>
       ${done&&L.say?`<div class="saybox">${sayHTML(L)}</div>`:`<div class="spacer"></div>`}
-      ${done?`<div class="card compact"><p class="lead">${L.honest?`${nm(L.challenger)} a douté à tort de ${nm(L.announcer)} et perd une vie`:`${nm(L.challenger)} a démasqué ${nm(L.announcer)}, qui perd une vie`} ${livesHTML(P(L.loser))}</p></div>
+      ${done?`<div class="card compact lost1 ${sayAnim?"anim":""}" style="--pc:${pc(L.loser)}"><span>${nm(L.loser)} perd une vie</span>${lostLives(P(L.loser))}</div>
       <button class="btn block" data-a="next">${S.players.some(p=>p.lives<=0)?"Voir le résultat":"Manche suivante"}</button>`:`<div style="height:52px"></div>`}`;
   },
   over(){
@@ -756,57 +895,68 @@ const VIEWS={
     return `<h2 class="h2">Règles</h2>
       <div class="card stack" style="font-size:16px;line-height:1.5;gap:12px">
         <p>Chacun lance un dé, le plus fort commence.</p>
-        <p>Le joueur lance les 5 dés en secret, peut en relancer certains (une fois chacun) puis annonce une combinaison, vraie ou fausse.</p>
+        <p>Le joueur lance les 5 dés en secret, peut en relancer certains (une fois chacun) puis annonce 5 dés, vrais ou faux.</p>
         <p>Il pose le téléphone sur la table et désigne un joueur, qui <b>accepte</b> ou dit <b>menteur</b>.</p>
         <p>S'il accepte, il prend le téléphone, voit les vrais dés, peut en relancer et doit annoncer <b>mieux</b>.</p>
         <p>S'il dit menteur, on révèle les dés. S'ils valent au moins l'annonce, celui qui a douté perd une vie, sinon c'est le menteur. Le perdant lance la manche suivante.</p>
-        <p>Seuls les dés annoncés comptent : « Paire de 4 » ne dit rien des autres dés.</p>
-        <p class="muted">Du plus faible au plus fort : dés seuls, paire, double paire, brelan, petite suite (1-5), grande suite (2-6), full, carré, poker.</p>
+        <p>À combinaison égale, les dés seuls départagent. Ils font partie de l'annonce.</p>
+        <p class="muted">Du plus fort au plus faible : poker, carré, full, grande suite (2-6), petite suite (1-5), brelan, double paire, paire, dés seuls.</p>
       </div>
       <div class="spacer"></div><button class="btn ghost block" data-a="home">Retour</button>`;
   }
 };
-const FLOATMENU=["fhand","fplay","dup","fres","handoff","table","reveal"];
+const FLOATMENU=["fhand","fplay","dup","fres","handoff","guard","reveal"], FIT=["turn","who","table","cut"];
 /* chaque réglage n'est proposé que si le téléphone a le capteur nécessaire */
-const hasSettings=()=>gyroOK||canShake();
 const setRow=(a,on,label)=>`<div class="setrow"><span>${label}</span><div class="seg" role="group" aria-label="${label}">${[[1,"Oui"],[0,"Non"]].map(([v,l])=>`<button data-a="${a}" data-v="${v}" aria-pressed="${!!v===on}">${l}</button>`).join("")}</div></div>`;
-const settingRows=()=>(gyroOK?setRow("flat",flatOn,"Vérifier la position du téléphone"):"")+(canShake()?setRow("shakeset",shakeOn,"Secouer pour lancer les dés"):"");
+const replyRow=()=>`<div class="setrow"><span>Pour répondre</span><div class="seg wide" role="group" aria-label="Pour répondre">${[["btn","Boutons"],["slide","Slider"]].map(([v,l])=>`<button data-a="reply" data-v="${v}" aria-pressed="${v===replyMode}">${l}</button>`).join("")}</div></div>`;
+const settingRows=()=>replyRow()+(gyroOK?setRow("flat",flatOn,"Vérifier la position du téléphone"):"")+(canShake()?setRow("shakeset",shakeOn,"Secouer pour lancer les dés"):"");
 let menuConfirm=false;
 const topSheet=(title,html)=>`<div class="sheet-bg top" data-a="closeov"><div class="sheet top" data-stop="1"><div class="label center">${title}</div>${html}</div></div>`;
 const menuOverlay=()=>topSheet("Partie en cours",`${S.players.length&&S.phase!=="fhand"&&S.phase!=="fplay"?scoresHTML():""}
   <button class="btn block" data-a="closeov">Reprendre</button>
-  ${S.stats?`<button class="btn ghost block" data-a="stats">Statistiques</button>`:""}
-  ${hasSettings()?`<button class="btn ghost block" data-a="settings">Réglages</button>`:""}
+  <div class="row">${S.stats?`<button class="btn ghost grow" data-a="stats">Statistiques</button>`:""}<button class="btn ghost grow" data-a="settings">Réglages</button></div>
   <button class="btn ghost block" data-a="quit">Sauvegarder et quitter</button>
   ${menuConfirm?`<button class="btn block danger" data-a="abandon">Oui, abandonner la partie</button>`:`<button class="btn ghost block" data-a="askabandon">Abandonner la partie</button>`}`);
 const settingsOverlay=()=>topSheet("Réglages",`<div class="stack">${settingRows()}</div>
-  <p class="hint">${gyroOK?"Position : à plat pour l'annonce et la révélation, en main pour voir ses dés. ":""}${canShake()?"Secousse : sur Non, un bouton lance les dés.":""}</p>
+  <p class="hint">${replyMode==="btn"?"Garde le doigt sur ton choix.":"Glisse vers ton choix."} ${gyroOK?"Position : à plat pour l'annonce et la révélation, en main pour voir ses dés. ":""}${canShake()?"Secousse : sur Non, un bouton lance les dés.":""}</p>
   <button class="btn block" data-a="closeov">Reprendre</button>
   <button class="btn ghost block" data-a="menu">Retour</button>`);
-/* rappel des combinaisons, de la plus faible à la plus forte */
+/* rappel des combinaisons, de la plus forte à la plus faible */
 const COMBOS=[
-  ["Dés seuls","Aucune combinaison, le plus haut dé compte",[6,4,3,2,1]],
-  ["Paire","2 dés identiques",[4,4]],
-  ["Double paire","2 paires",[5,5,2,2]],
-  ["Brelan","3 dés identiques",[3,3,3]],
-  ["Petite suite","1 à 5",[1,2,3,4,5]],
-  ["Grande suite","2 à 6",[2,3,4,5,6]],
-  ["Full","Un brelan et une paire",[6,6,6,2,2]],
-  ["Carré","4 dés identiques",[5,5,5,5]],
-  ["Poker","5 dés identiques, imbattable en 6",[6,6,6,6,6]]];
+  ["Poker","5 pareils, imbattable en 6",[6,6,6,6,6]],
+  ["Carré","4 pareils",[5,5,5,5]],
+  ["Full","3 + 2 pareils",[6,6,6,2,2]],
+  ["Grande suite","5 qui se suivent, 2 à 6",[2,3,4,5,6]],
+  ["Petite suite","5 qui se suivent, 1 à 5",[1,2,3,4,5]],
+  ["Brelan","3 pareils",[3,3,3]],
+  ["Double paire","2 + 2 pareils",[5,5,2,2]],
+  ["Paire","2 pareils",[4,4]],
+  ["Dés seuls","Rien de pareil, le plus haut compte",[6,4,3,2,1]]];
 const combosOverlay=()=>`<div class="sheet-bg" data-a="closeov"><div class="sheet csheet" data-stop="1">
   <span class="grab" aria-hidden="true"></span>
   <div class="label center">Combinaisons</div>
-  <p class="hint">De la plus faible à la plus forte</p>
+  <p class="hint">De la plus forte à la plus faible</p>
   <div class="combos">${COMBOS.map(([n,d,v])=>`<div class="combo"><div class="cn"><b>${n}</b><span>${d}</span></div><div class="dice">${v.map(x=>die(x,"s")).join("")}</div></div>`).join("")}</div>
-  <div class="cfoot"><p class="hint">À combinaison égale, la plus haute valeur gagne, puis les dés seuls. Seuls les dés annoncés comptent.</p>
+  <div class="cfoot"><p class="hint">À combinaison égale, la plus haute valeur gagne, puis les dés seuls.</p>
   <button class="btn ghost block" data-a="closeov">Fermer</button></div></div></div>`;
 
 let pickWasOn=false;
+/* où en est l'annonce en préparation */
+function annState(){
+  const miss=S.ann.filter(v=>!v).length;
+  if(miss)return {ok:false,why:miss===NB_DES?"Choisis 5 dés":`Encore ${miss} dé${miss>1?"s":""}`};
+  if(S.roundStart)return {ok:true};
+  const c=cmp(analyse(S.ann),analyse(S.prev));
+  return c>0?{ok:true}:{ok:false,same:!c,why:(c?"Trop faible, fais mieux que ":"Fais mieux que ")+esc(P(S.from).name)};
+}
+/* les cases qui portent le même dé que celle qu'on touche */
+const twins=i=>S.ann[i]?S.ann.map((v,k)=>v===S.ann[i]?k:-1).filter(k=>k>=0):[i];
 function drawerHTML(){
-  const prevH=analyse(S.prev),annH=analyse(S.ann),ok=annH.size>0&&(S.roundStart||cmp(annH,prevH)>0);
+  const st=annState(),h=analyse(S.ann),full=S.ann.every(Boolean);
   /* les 6 dés n'apparaissent qu'une fois une case choisie ; l'animation ne joue qu'à leur apparition */
-  const picking=S.sel>=0,appear=picking&&!pickWasOn;pickWasOn=picking;
+  const picking=S.sel.length>0,appear=picking&&!pickWasOn;pickWasOn=picking;
+  const tw=picking&&S.ann[S.sel[0]]?twins(S.sel[0]).length:0;
+  const from=(k,n,c)=>`<button data-a="from" data-k="${k}" aria-pressed="${S.start===k}" style="--pc:${c}">${n}</button>`;
   return `<div class="drawer" id="drawer">
     <div class="dhead" data-a="dtoggle"><span class="grab" aria-hidden="true"></span>
       <span class="chev" aria-hidden="true"><svg viewBox="0 0 26 20"><polyline class="f" points="4,10 13,2 22,10"/><polyline points="4,18 13,10 22,18"/></svg></span><span class="dtitle">Glisse vers le haut pour annoncer</span>
@@ -814,12 +964,12 @@ function drawerHTML(){
     <div class="dbody">
     <div class="pickzone">${picking?`<div class="pickrow ${appear?"pop":""}">${[1,2,3,4,5,6].map((v,k)=>`<button data-a="pick" data-v="${v}" aria-label="Choisir ${v}" style="animation-delay:${60+k*35}ms">${die(v,"p tap")}</button>`).join("")}</div>`
       :shakeMode&&S.marked.some(Boolean)?`<div class="pickph shkrow"><div class="shk" aria-hidden="true"><i></i></div><span>${shakeText(rerollWhat(),true)}</span></div>`
-      :`<p class="pickph">${S.ann.some(v=>!v)?"Touche une case vide pour choisir son dé":"Touche une case pour changer son dé"}</p>`}</div>
-    <div class="dice">${S.ann.map((v,i)=>die(v,"tap "+(S.sel===i?"sel":""),`data-a="slot" data-i="${i}"`)).join("")}</div>
-    <p class="hint one">Appui long sur un dé pour l'enlever</p>
-    <div class="analysis ${annH.size&&!ok?"no":""}">${annH.size?analysisHTML(S.ann):'<span class="muted">Choisis tes dés</span>'}</div>
-    <div class="row"><button class="btn ghost sm erase" data-a="clear">Effacer</button><button class="btn ghost sm" data-a="copy">Mes dés</button>
-      <button class="btn grow" data-a="confirm" ${ok?"":"disabled"}>Annoncer</button></div>
+      :`<p class="pickph ${st.same?"hot":""}">${full?"Touche un dé pour le changer":"Touche une case vide"}</p>`}</div>
+    <div class="dice annslots">${S.ann.map((v,i)=>`<button class="aslot" data-a="slot" data-i="${i}" aria-label="${v?"dé "+v+", changer":"case vide"}">${die(v,"tap "+(S.sel.includes(i)?"sel ":"")+(v&&full&&lone(h,v)?"seul":""))}</button>`).join("")}</div>
+    <div class="analysis ${full&&!st.ok&&!st.same?"no":""}">${full?nomHTML(S.ann):h.size?`<span class="nomc"><b>${label(h)||"…"}</b></span>`:""}</div>
+    ${tw>1?`<div class="from twin"><span>Changer</span><button data-a="grp" data-k="all" aria-pressed="${S.sel.length>1}">Les ${tw}</button><button data-a="grp" data-k="one" aria-pressed="${S.sel.length===1}">Un seul</button></div>`
+      :`<div class="from"><span>Partir de</span>${S.roundStart?"":from("from",esc(P(S.from).name),pc(S.from))}${from("real","Mes dés",pc(S.cur))}${from("zero","Zéro","var(--blue)")}</div>`}
+    <button class="btn block say5" data-a="confirm" ${st.ok?"":"disabled"}><b>Annoncer</b>${st.ok?"":`<small>${st.why}</small>`}</button>
     </div></div>`;
 }
 /* ---- tiroir d'annonce : suit le doigt, s'ouvre et se ferme depuis n'importe où sur le tiroir ---- */
@@ -842,7 +992,7 @@ function setT(t,anim){
   if(real){real.style.transition=tr;real.style.transform=`translateY(${t*DR.lift}px)`}
   app.style.setProperty("--t",t);
 }
-function snap(open){drawerOpen=open;setT(open?1:0,true);if(DR)DR.d.classList.toggle("open",open);armHint()}
+function snap(open){if(open)recall();drawerOpen=open;setT(open?1:0,true);if(DR)DR.d.classList.toggle("open",open);armHint()}
 /* gestes : fin (doigt levé ou geste interrompu), clic à ignorer juste après, vitesse verticale au lâcher */
 const onEnd=f=>["pointerup","pointercancel"].forEach(t=>app.addEventListener(t,f));
 let skipClick=false;
@@ -851,15 +1001,15 @@ const track=(h,e)=>{h.push([performance.now(),e.clientY]);if(h.length>6)h.shift(
 const speed=h=>{const [t1,y1]=h[0],[t2,y2]=h[h.length-1];return (y2-y1)/Math.max(1,t2-t1)};
 let dg=null;
 app.addEventListener("pointerdown",e=>{
-  if(!DR||!e.target.closest("#drawer"))return;
+  if(!DR||HD?.busy||!e.target.closest("#drawer"))return;
   dg={y:e.clientY,x:e.clientX,t0:DR.t,on:false,id:e.pointerId,hist:[[performance.now(),e.clientY]]};
 });
 app.addEventListener("pointermove",e=>{
-  if(!dg||er||e.pointerId!==dg.id||!DR)return;const dy=e.clientY-dg.y,dx=e.clientX-dg.x;
-  if(!dg.on){if(Math.abs(dy)<8||Math.abs(dy)<Math.abs(dx))return;dg.on=true;if(lp){clearTimeout(lp.t);lp=null}
+  if(!dg||e.pointerId!==dg.id||!DR)return;const dy=e.clientY-dg.y,dx=e.clientX-dg.x;
+  if(!dg.on){if(Math.abs(dy)<8||Math.abs(dy)<Math.abs(dx))return;dg.on=true;
     try{DR.d.setPointerCapture(e.pointerId)}catch(_){}}
   track(dg.hist,e);
-  setT(Math.max(0,Math.min(1,dg.t0-dy/DR.closed)),false);
+  setT(Math.max(0,Math.min(1,dg.t0-dy/DR.closed)),false);if(DR.t>.12)recall();
 });
 function endDg(e){
   if(e.pointerId!==dg?.id)return;const g=dg;dg=null;if(!g.on||!DR)return;
@@ -868,7 +1018,7 @@ function endDg(e){
   snap(v<-.35?true:v>.35?false:DR.t>.5);
 }
 onEnd(endDg);
-window.addEventListener("resize",()=>{if(S.phase==="turn"){drawCombos(false);setupDrawer()}});
+window.addEventListener("resize",()=>{if(S.phase==="turn"&&!HD?.busy){setupDrawer();measureHand();layoutHand(0)}});
 
 /* ---------- lancer : les points défilent de plus en plus lentement et le dé gigote, comme à la révélation ---------- */
 function setPips(el,v){const on=PIPS[v-1];[...el.children].forEach((p,k)=>p.className=on.includes(k+1)?"on":"");el.setAttribute("aria-label","dé "+v)}
@@ -889,25 +1039,145 @@ function startTumbles(){
   });
   app.style.setProperty("--late",(still?0:max)+"ms");
 }
-/* ---------- lignes qui relient les dés d'une même combinaison, dans la couleur du joueur ----------
+/* ---------- la main et la zone de relance ----------
+   Les vrais dés sont posés librement au-dessus de 5 cases. Toucher un dé ou le glisser dans l'ovale le prépare pour la relance,
+   le toucher à nouveau le rend à la main, le glisser sur le côté range la main.
+   HD : dés à l'écran (dans l'ordre de S.real), zl : dés dans l'ovale. S.real, S.locked et S.marked restent la référence. */
+const REDO='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.6-5.9"/><path d="M20.5 2.5v5h-5"/></svg>';
+const LOCK='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round"><rect x="4.5" y="11" width="15" height="10" rx="2.5" fill="currentColor" stroke="none"/><path d="M8 11V7.5a4 4 0 0 1 8 0V11"/></svg>';
+let HD=null,handGen=0,HM=null;
+const slotBox=()=>app.querySelector(".slots"),zoneEl=()=>app.querySelector(".zone");
+function buildHand(late){
+  handGen++;HD=null;handDrag=null;const box=slotBox();if(!box)return;
+  const D=[...box.querySelectorAll(".dw")].map((w,i)=>{const d={v:S.real[i],w,el:w.firstElementChild,locked:!S.roundStart&&S.locked[i],zone:!!S.marked[i],rot:[-7,5,-4,8,-6][i]};w._d=d;return d});
+  HD={D,zl:D.filter(d=>d.zone),busy:false};
+  measureHand();layoutHand(0);if(late)box.querySelector(".cline")?.classList.add("late");
+}
+/* tout est compté depuis la rangée de dés, tiroir fermé */
+function measureHand(){
+  const box=slotBox();if(!box)return;const s=[...box.querySelectorAll(":scope>.die")],b=box.getBoundingClientRect(),z=zoneEl()?.getBoundingClientRect(),lift=DR?DR.t*DR.lift:0;
+  HM={s:s[0].offsetWidth,x:s.map(e=>e.offsetLeft),...(z?{zx:z.left-b.left,zy:z.top-b.top+lift,zw:z.width,zh:z.height}:{})};
+}
+function put(d,x,y,sc,rot,ms,ease="cubic-bezier(.3,.9,.3,1.12)"){
+  d.x=x;d.y=y;d.w.style.transition=ms&&!calm()?`transform ${ms}ms ${ease}`:"none";d.w.style.transform=`translate(${x}px,${y}px) rotate(${rot}deg) scale(${sc})`;
+}
+function zonePos(d){
+  const n=HD.zl.length,i=HD.zl.indexOf(d),rows=[[],[1],[2],[3],[2,2],[3,2]][n],sc=rows.length>1?Math.min(.86,(HM.zh-22)/2/HM.s):.86,st=HM.s*sc+(sc<.86?7:10),p=[];
+  rows.forEach((c,r)=>{for(let k=0;k<c;k++)p.push([(k-(c-1)/2)*st,(r-(rows.length-1)/2)*st])});
+  return {x:HM.zx+HM.zw/2-HM.s/2+p[i][0],y:HM.zy+HM.zh/2-HM.s/2+p[i][1],s:sc,r:d.rot};
+}
+function layoutHand(ms=320){
+  if(!HD||!HM)return;
+  HD.D.forEach((d,k)=>{if(d.zone){const p=zonePos(d);put(d,p.x,p.y,p.s,p.r,ms)}else put(d,HM.x[k],0,1,0,ms)});
+  refreshHand();
+}
+/* ce qui dépend des dés gardés : nom, traits, ovale, bouton */
+function refreshHand(){
+  const {D,zl,busy}=HD,kept=D.filter(d=>!d.zone).map(d=>d.v),z=zoneEl(),an=app.querySelector(".real .analysis");
+  an.innerHTML=kept.length===NB_DES?nomHTML(kept):kept.length?`<span class="nomc"><b>${label(analyse(kept))}</b></span>`:"";
+  slotBox().querySelectorAll(":scope>.die").forEach((e,k)=>e.classList.toggle("vac",D[k].zone));
+  D.forEach(d=>{d.w.classList.toggle("in",d.zone&&!busy);d.w.classList.toggle("lock",d.locked);
+    d.w.setAttribute("aria-label",`dé ${d.v}${d.locked?", déjà relancé":d.zone?", prêt à relancer":""}`)});
+  handLines();
+  if(!z)return;
+  z.classList.toggle("has",zl.length>0);z.classList.toggle("busy",busy);z.classList.toggle("gone",!busy&&D.every(d=>d.locked));
+  const rr=app.querySelector(".rr"),n=busy?0:zl.length;
+  if(rr.dataset.n!==String(n)){rr.dataset.n=n;rr.innerHTML=n?rollCtl(rerollWhat(),`<button class="btn rollb" data-a="reroll">Relancer ${n>1?n+" dés":"ce dé"}</button>`):"";armHint()}
+}
+/* lignes qui relient les dés d'une même combinaison, dans la couleur du joueur :
    la combinaison la plus forte (ou la seule) en trait épais, la seconde (full, double paire) en trait fin */
-function drawCombos(late){
-  const box=app.querySelector(".real .dice");if(!box)return;
-  box.querySelector(".cline")?.remove();
-  const els=[...box.querySelectorAll(".die")],vals=S.real;if(!vals.length||els.length!==vals.length)return;
-  const h=analyse(vals);let groups=[];
-  if(isRun(h))groups=[vals.map((_,i)=>i)];
-  else groups=h.vals.map(v=>vals.map((x,i)=>x===v?i:-1).filter(i=>i>=0));
-  groups=groups.filter(g=>g.length>=2);if(!groups.length)return;
-  const bottom=Math.max(...els.map(e=>e.offsetTop+e.offsetHeight))+5;
-  const spans=[];let paths="";
-  groups.forEach((g,k)=>{
-    const xs=g.map(i=>els[i].offsetLeft+els[i].offsetWidth/2),a=Math.min(...xs),b=Math.max(...xs);
-    const clash=spans.some(([p,q])=>a<=q&&b>=p),y=bottom+(k?6:8)+(clash?8:0);spans.push([a,b]);
-    const d=xs.map(x=>`M${x} ${bottom}V${y}`).join("")+`M${a} ${y}H${b}`;
-    paths+=`<path d="${d}" stroke-width="${k?2:4}" class="${k?"sec":""}"/>`;
+function handLines(){
+  const box=slotBox();box.querySelector(".cline")?.remove();if(HD.busy||handDrag?.on)return;
+  const kept=HD.D.map((d,k)=>[d,k]).filter(([d])=>!d.zone),h=analyse(kept.map(([d])=>d.v));
+  const g=(isRun(h)?[kept.map(([,k])=>k)]:h.vals.map(v=>kept.filter(([d])=>d.v===v).map(([,k])=>k))).filter(x=>x.length>1);if(!g.length)return;
+  const b=HM.s+5,spans=[];let p="";
+  g.forEach((ks,n)=>{const xs=ks.map(k=>HM.x[k]+HM.s/2),a=Math.min(...xs),z=Math.max(...xs),y=b+(n?6:8)+(spans.some(([q,r])=>a<=r&&z>=q)?8:0);spans.push([a,z]);
+    p+=`<path d="${xs.map(x=>`M${x} ${b}V${y}`).join("")}M${a} ${y}H${z}" stroke-width="${n?2:4}" class="${n?"sec":""}"/>`});
+  box.insertAdjacentHTML("beforeend",`<svg class="cline" aria-hidden="true">${p}</svg>`);
+}
+/* l'écran a changé : on recopie dans la partie */
+function syncHand(){const D=HD.D;S.real=D.map(d=>d.v);S.locked=D.map(d=>d.locked);S.marked=D.map(d=>d.zone);save()}
+function setZone(d,on,ms=340){if(d.zone===on||(on&&d.locked))return;d.zone=on;HD.zl=on?[...HD.zl,d]:HD.zl.filter(x=>x!==d);syncHand();layoutHand(ms)}
+/* on part annoncer : les dés qui attendaient dans l'ovale rentrent, intacts */
+function recall(){if(!HD||HD.busy||!HD.zl.length)return;HD.D.forEach(d=>d.zone=false);HD.zl=[];syncHand();layoutHand(300)}
+function tapDie(d){
+  if(!HD||HD.busy||drawerOpen||S.roundStart)return;
+  if(d.locked){if(!calm())d.el.animate([0,-5,5,-4,3,0].map(x=>({transform:`translateX(${x}px)`})),{duration:300});return}
+  buzz(15);setZone(d,!d.zone);
+}
+let handDrag=null;
+app.addEventListener("pointerdown",e=>{
+  const w=e.target.closest(".dw");if(!w||S.phase!=="turn"||overlay||!HD||HD.busy||drawerOpen||handDrag)return;
+  const d=w._d;handDrag={d,id:e.pointerId,px:e.clientX,py:e.clientY,x:d.x,y:d.y,on:false,was:d.zone,vy:0,ly:e.clientY,lt:performance.now()};
+  try{w.setPointerCapture(e.pointerId)}catch(_){}
+});
+app.addEventListener("pointermove",e=>{
+  const g=handDrag;if(!g||e.pointerId!==g.id||!HD)return;const dx=e.clientX-g.px,dy=e.clientY-g.py,d=g.d,D=HD.D,z=zoneEl();
+  if(!g.on){if(Math.hypot(dx,dy)<8)return;g.on=true;d.w.classList.add("drag");handLines()}
+  const n=performance.now();if(n>g.lt){g.vy=.6*g.vy+.4*(e.clientY-g.ly)/(n-g.lt);g.ly=e.clientY;g.lt=n}
+  const can=z&&!d.locked;
+  let y=Math.max(-HM.s*.9,can?Math.min(HM.zy+HM.zh-HM.s*.7,g.y+dy):Math.min(18,(g.y+dy)*.18));
+  put(d,g.x+dx,y,1.1,0,0);
+  /* limite à mi-chemin entre la main et l'ovale : inutile de viser juste */
+  g.over=!!can&&y>Math.max(HM.s*.6,(HM.zy-HM.s)*.75);z?.classList.toggle("hot",g.over);
+  if(!g.over&&Math.abs(y)<HM.s){
+    const st=HM.x[1]-HM.x[0],to=Math.max(0,Math.min(NB_DES-1,Math.round((d.x-HM.x[0])/st))),fr=D.indexOf(d);
+    if(to!==fr){D.splice(fr,1);D.splice(to,0,d);D.forEach((o,k)=>{if(o!==d&&!o.zone)put(o,HM.x[k],0,1,0,180)})}
+  }
+  slotBox().querySelectorAll(":scope>.die").forEach((s,k)=>s.classList.toggle("vac",D[k].zone||D[k]===d));
+});
+onEnd(e=>{
+  const g=handDrag;if(!g||e.pointerId!==g.id)return;const d=g.d;handDrag=null;if(!HD||!d.w.isConnected)return;
+  if(!g.on){if(e.type==="pointerup")tapDie(d);return}
+  d.w.classList.remove("drag");zoneEl()?.classList.remove("hot");
+  const flick=zoneEl()&&!d.locked&&performance.now()-g.lt<80&&Math.abs(g.vy)>.5?Math.sign(g.vy):0;
+  const z=e.type!=="pointerup"?g.was:flick?flick>0:!!g.over;
+  if(z!==d.zone){d.zone=z;HD.zl=z?[...HD.zl,d]:HD.zl.filter(x=>x!==d)}
+  syncHand();layoutHand(260);
+});
+app.addEventListener("keydown",e=>{const w=e.target.closest?.(".dw");if(w&&(e.key==="Enter"||e.key===" ")){e.preventDefault();tapDie(w._d)}});
+/* les dés de l'ovale roulent un peu dans tous les sens, puis rentrent un par un avec leur cadenas.
+   La partie est déjà à jour : si l'écran est redessiné entre-temps (menu), l'animation s'arrête, rien n'est perdu. */
+async function throwDice(L,nv){
+  const g=handGen,H=HD,D=H.D,still=calm();H.busy=true;refreshHand();
+  const cx=HM.zx+HM.zw/2-HM.s/2,cy=HM.zy+HM.zh/2-HM.s/2,ax=HM.zw*.24,ay=HM.zh*.17,f=(x,y,r,s)=>`translate(${x}px,${y}px) rotate(${r}deg) scale(${s})`,a=Math.random()*6.3;
+  await Promise.all(L.map(async(d,i)=>{
+    if(still||!d.w.animate){setPips(d.el,nv[i]);return}
+    const p=zonePos(d),turn=(i%2?-360:360),j=k=>[cx+Math.cos(a+i*1.26+k*2.3)*ax,cy+Math.sin(a+i*1.26+k*2.3)*ay];
+    d.w.animate([{transform:f(p.x,p.y,p.r,p.s)},{transform:f(...j(0),turn*.35,p.s*1.08),offset:.25},{transform:f(...j(1),turn*.7,p.s),offset:.55},{transform:f(p.x,p.y,turn+p.r,p.s)}],{duration:900,easing:"ease-out"});
+    const t0=performance.now();let dl=38;
+    while(performance.now()-t0<780){setPips(d.el,rnd());dl*=1.2;await wait(dl);if(g!==handGen)return}
+    setPips(d.el,nv[i]);await wait(120);
+  }));
+  if(g!==handGen)return;
+  L.forEach((d,i)=>d.v=nv[i]);await wait(480);
+  for(const d of L.sort((a,b)=>D.indexOf(a)-D.indexOf(b))){
+    if(g!==handGen)return;
+    d.zone=false;d.locked=true;H.zl=H.zl.filter(x=>x!==d);put(d,HM.x[D.indexOf(d)],0,1,0,400,"cubic-bezier(.35,.1,.3,1)");setTimeout(()=>d.w.classList.add("lock"),still?0:400);
+    await wait(still?0:120);
+  }
+  await wait(still?0:420);if(g!==handGen)return;
+  H.busy=false;render();
+  if(D.every(d=>d.locked)&&!still)app.querySelector(".dhead .chev")?.animate([{transform:"none"},{transform:"translateY(-9px) scale(1.25)"},{transform:"none"}],{duration:600,iterations:2});
+}
+
+/* ---------- dés de l'annonce : ils volent depuis l'annonce reçue ou depuis la main, puis se rangent ---------- */
+function fly(sel,vals){
+  const src=[...app.querySelectorAll(sel)].map(e=>({v:+(e.getAttribute("aria-label")||"").replace(/\D/g,""),r:e.getBoundingClientRect()}));
+  S.ann=[...vals];S.sel=[];render();if(calm()||!src.length)return;
+  const slots=[...app.querySelectorAll("#drawer .aslot .die")];
+  vals.forEach((v,i)=>{
+    const el=slots[i],b=el?.getBoundingClientRect(),k=src.findIndex(s=>s.v===v);if(!b||k<0||!el.animate)return;const a=src.splice(k,1)[0].r;
+    document.body.insertAdjacentHTML("beforeend",die(v,"flyd"));const f=document.body.lastElementChild,q=a.width/b.width;f.style.setProperty("--s",b.width+"px");el.style.visibility="hidden";
+    f.animate([{transform:`translate(${a.left}px,${a.top}px) scale(${q})`},{transform:`translate(${(a.left+b.left)/2}px,${(a.top+b.top)/2-30}px) scale(${(q+1)/2*1.08}) rotate(-7deg)`,offset:.5},{transform:`translate(${b.left}px,${b.top}px)`}],
+      {duration:420,delay:i*45,easing:"cubic-bezier(.35,.1,.25,1)",fill:"both"}).onfinish=()=>{f.remove();el.style.visibility=""};
   });
-  box.insertAdjacentHTML("beforeend",`<svg class="cline ${late?"late":""}" aria-hidden="true">${paths}</svg>`);
+}
+/* 5 dés posés : la combinaison passe à gauche, les dés seuls à droite */
+function resort(){
+  const o=sortIdx(S.ann),x=[...app.querySelectorAll("#drawer .aslot")].map(e=>e.getBoundingClientRect().left);
+  S.ann=o.map(i=>S.ann[i]);render();if(calm())return;
+  app.querySelectorAll("#drawer .aslot").forEach((el,k)=>{const d=x[o[k]]-el.getBoundingClientRect().left;if(d&&el.animate)el.animate([{transform:`translateX(${d}px)`},{transform:"none"}],{duration:320,delay:120,fill:"backwards",easing:"cubic-bezier(.3,.9,.3,1)"})});
 }
 
 /* fenêtre des combinaisons : se rabat en glissant vers le bas, comme le tiroir */
@@ -935,39 +1205,22 @@ function endSd(e){
 }
 onEnd(endSd);
 
-/* glisser-déposer pour réorganiser ses vrais dés */
-let dd=null;
-app.addEventListener("pointerdown",e=>{
-  const d=e.target.closest('[data-a="mark"]');if(!d||S.phase!=="turn"||overlay||(dd?.on&&dd.d.isConnected))return;
-  const els=[...d.parentElement.children],from=els.indexOf(d),r=els.map(x=>x.getBoundingClientRect());
-  dd={d,els,from,to:from,x:e.clientX,y:e.clientY,w:els.length>1?r[1].left-r[0].left:0,on:false,id:e.pointerId};
-});
-app.addEventListener("pointermove",e=>{
-  if(!dd||e.pointerId!==dd.id)return;const dx=e.clientX-dd.x,dy=e.clientY-dd.y;
-  if(!dd.on){if(Math.hypot(dx,dy)<8)return;dd.on=true;dd.d.classList.add("dragging");dd.d.parentElement.classList.add("drag-on");try{dd.d.setPointerCapture(e.pointerId)}catch(_){}}
-  dd.d.style.transform=`translate(${dx}px,${dy}px) scale(1.12)`;
-  dd.to=Math.max(0,Math.min(dd.els.length-1,dd.from+Math.round(dx/dd.w)));
-  dd.els.forEach((el,k)=>{if(el===dd.d)return;let sh=0;
-    if(dd.from<dd.to&&k>dd.from&&k<=dd.to)sh=-dd.w;if(dd.to<dd.from&&k>=dd.to&&k<dd.from)sh=dd.w;
-    el.style.transform=sh?`translateX(${sh}px)`:""});
-});
-function endDrag(e){
-  if(e.pointerId!==dd?.id)return;const {on,from,to}=dd;dd=null;if(!on)return;
-  eatClick();
-  const mv=a=>{const x=a.splice(from,1)[0];a.splice(to,0,x)};
-  if(to!==from){mv(S.real);mv(S.locked);mv(S.marked);}
-  render();
-}
-onEnd(endDrag);
-
 /* ---------- Actions ---------- */
 function nextEmpty(from){for(let k=1;k<=NB_DES;k++){const j=(from+k)%NB_DES;if(!S.ann[j])return j}return -1}
 function startRound(cur,msg){Object.assign(S,{cur,roundStart:true,accepted:0,rolled:false,prev:[],real:[],from:null,handoff:{msg},phase:"handoff"})}
 function startTurn(){
   drawerOpen=false;
   S.locked=Array(NB_DES).fill(false);S.marked=Array(NB_DES).fill(false);
-  S.ann=pad(S.roundStart?[]:S.prev);
-  S.sel=-1; pickWasOn=false; S.phase="turn";
+  /* annonce déjà remplie : celle qu'on a reçue, ou ses vrais dés au premier lancer */
+  S.ann=S.roundStart?(S.rolled?sortHand(S.real):blank()):[...S.prev];S.start=S.roundStart?"real":"from";
+  S.sel=[]; pickWasOn=false; S.phase="turn";
+}
+/* partie enregistrée avant la 1.9.2 : une annonce pouvait avoir moins de 5 dés, on repart donc sur une nouvelle manche */
+function toFive(){
+  const ph=S.phase==="resume"?S.resumeTo:S.phase;S.sel=[];
+  if(["title","fhand","fplay","dup","fres","over"].includes(ph))return false;
+  if(ph==="reveal"){A.next();return true}
+  startRound(S.cur,"Nouvelle manche, c'est toi qui lances.");return true;
 }
 const markShook=()=>{(S.shook||(S.shook={}))[S.cur]=1};
 function rollAll(){
@@ -976,9 +1229,13 @@ function rollAll(){
   S.real.forEach((_,i)=>rollingIdx.add(i));render();buzz();
 }
 function reroll(){
-  const idx=S.marked.map((m,i)=>m?i:-1).filter(i=>i>=0); if(!idx.length) return;
+  const D=HD?.D,L=HD?.zl;if(!L||!L.length||HD.busy)return;
   markShook();
-  idx.forEach(i=>{S.real[i]=rnd();S.locked[i]=true;S.marked[i]=false;rollingIdx.add(i)});render();buzz();
+  /* « Mes dés » pas retouché : il suit la relance */
+  const follow=S.start==="real"&&S.ann.join()===sortHand(S.real).join();
+  const nv=L.map(rnd);L.forEach((d,i)=>{const k=D.indexOf(d);S.real[k]=nv[i];S.locked[k]=true;S.marked[k]=false});
+  if(follow)S.ann=sortHand(S.real);
+  save();buzz();throwDice([...L],nv);
 }
 /* « Léa », « lea » et « Lea » sont le même nom */
 const nameKey=n=>plain(n.trim().replace(/\s+/g," ")).toLowerCase();
@@ -1003,10 +1260,11 @@ function newFirst(queue,naming,tie){S.first={queue,pos:0,rolls:{},naming,tie,dra
 
 const A={
   config(){const r=S._resume;S=fresh();S._resume=r;S.phase="config"},
-  resume(){S=S._resume;overlay=null;
+  resume(){S=S._resume;overlay=null;if(!S.five){S.five=true;if(toFive())return}
+    if(S.phase==="cut"||S.phase==="guard")S.phase="table";
     const ph=S.phase;if(ph==="reveal"&&S.last)S.last.done=true;
     if(ph==="fplay"){S.phase="fhand";return}
-    const who={turn:S.cur}[ph], msg={turn:"",table:"Pose le téléphone sur la table pour l'annonce de "+esc(P(S.cur)?.name||""),
+    const who={turn:S.cur,who:S.cur}[ph], msg={turn:"",who:"",table:"Pose le téléphone sur la table pour l'annonce de "+esc(P(S.cur)?.name||""),
       reveal:"Résultat de la dernière manche.",fres:"Résultats du premier dé."}[ph];
     if(msg!=null){S.resumeTo=ph;S.resumeWho=who??null;S.resumeMsg=msg;S.phase="resume"}},
   rules(){const r=S._resume;S=fresh();S._resume=r;S.phase="rules"},
@@ -1027,13 +1285,16 @@ const A={
   fgo(e){startRound(+e.dataset.i,"C'est toi qui commences.")},
   iam(){S.taken=false;startTurn()},
   roll(){rollAll();return "done"},
-  mark(e){const i=+e.dataset.i;if(!S.roundStart&&!S.locked[i])S.marked[i]=!S.marked[i]},
   reroll(){reroll();return "done"},
-  slot(e){const i=+e.dataset.i;S.sel=S.sel===i?-1:i},
-  pick(e){const i=S.sel;if(i==null||i<0)return;
-    S.ann[i]=+e.dataset.v;S.sel=nextEmpty(i)},
-  copy(){S.ann=sortHand(S.real);S.sel=-1},
-  clear(){S.ann=blank();S.sel=-1},
+  /* toucher un dé prend aussi ses jumeaux : brelan de 4 vers brelan de 5 en deux touchers */
+  slot(e){const i=+e.dataset.i;S.sel=S.sel.includes(i)?[]:twins(i);S.tap=i},
+  grp(e){S.sel=e.dataset.k==="all"?twins(S.sel[0]):[S.sel.includes(S.tap)?S.tap:S.sel[0]]},
+  pick(e){if(!S.sel.length)return;const v=+e.dataset.v,add=!S.ann[S.sel[0]],i=S.sel[0];
+    S.sel.forEach(k=>S.ann[k]=v);const n=add?nextEmpty(i):-1;S.sel=n>=0?[n]:[];
+    if(S.ann.every(Boolean)){resort();return "done"}},
+  from(e){const k=e.dataset.k;S.start=k;
+    if(k==="zero"){S.ann=blank();S.sel=[0];return}
+    fly(k==="from"?".prevann .die":".real .dw .die",k==="from"?sortHand(S.prev):sortHand(S.real));return "done"},
   combos(){overlay=combosOverlay},
   tdie(e){rerollTitle(+e.dataset.i,true);buzz();return "done"},
   cpick(){S.first.palette=!S.first.palette},
@@ -1048,15 +1309,24 @@ const A={
   abandon(){overlay=null;menuConfirm=false;S=fresh()},
   resgo(){S.phase=S.resumeTo;if(S.phase==="table"&&duel())S.target=1-S.cur;S.taken=false;if(S.phase==="reveal"&&S.last)S.last.done=true},
   closeov(){overlay=null},
-  dtoggle(){snap(!drawerOpen);return "done"},
-  confirm(){overlay=null;drawerOpen=false;S.target=duel()?1-S.cur:null;S.ann=pad(sortHand(S.ann));
-    posed=false;S.phase="table"},
-  back(){S.taken=false;S.phase="turn"},
-  target(e){S.target=+e.dataset.i},
+  dtoggle(){if(!HD?.busy)snap(!drawerOpen);return "done"},
+  confirm(){if(!annState().ok)return;overlay=null;drawerOpen=false;S.sel=[];S.ann=sortHand(S.ann);posed=false;
+    S.target=duel()?1-S.cur:null;S.phase=duel()?"cut":"who"},
+  back(){if(S.phase==="table"){S.phase="guard";return}
+    A.mine()},
+  mine(){S.taken=false;S.target=null;S.phase="turn";drawerOpen=true},
+  unback(){S.phase="table"},
+  rechoose(){S.target=null;S.phase="who"},
+  target(e){const st=S;S.target=+e.dataset.i;e.classList.add("go");e.parentNode.classList.add("picked");buzz();
+    setTimeout(()=>{if(S===st&&S.phase==="who"&&S.target!=null){S.phase="cut";render()}},240);return "done"},
+  reply(e){replyMode=e.dataset.v},
   next(){if(S.players.some(p=>p.lives<=0)){addScore();scoreAnim=true;S.phase="over";return}
     startRound(S.last.loser,"Nouvelle manche, c'est toi qui lances.")},
   replay(){S.lastOut=S.players.map((_,i)=>i).filter(i=>P(i).lives<=0);S.players.forEach(p=>p.lives=S.startLives);S.shook={};resetStats();newFirst(S.players.map((_,i)=>i),false,false)},
 };
+let cutT=0;
+const CUT_MS=1300;
+function armCut(){clearTimeout(cutT);cutT=setTimeout(()=>{if(S.phase==="cut"){S.phase="table";render()}},CUT_MS)}
 /* ---------- Statistiques ---------- */
 const st0=()=>({ann:0,acc:0,accLies:0,cry:0,cryRight:0,accused:0,accHonest:0,accLied:0});
 function resetStats(){S.stats={p:S.players.map(st0),hist:[]}}
@@ -1075,7 +1345,7 @@ function statsHTML(){
   return `<div class="stats">${S.players.map((p,i)=>{const x=stat(i);return `<div class="srow"><div class="sname">${nm(i)}</div>
     <div class="sgrid">
       <span>Annonces</span><b>${x.ann}</b><em></em>
-      <span>A accepté</span><b>${x.acc}</b><em>${x.accLies} mensonge${x.accLies>1?"s":""} gobé${x.accLies>1?"s":""}</em>
+      <span>A accepté</span><b>${x.acc}</b><em>${S.phase==="over"?`${x.accLies} mensonge${x.accLies>1?"s":""} gobé${x.accLies>1?"s":""}`:""}</em>
       <span>A dit menteur</span><b>${x.cry}</b><em>${x.cryRight} à raison · ${x.cry-x.cryRight} à tort</em>
       <span>Accusé</span><b>${x.accused}</b><em>${x.accHonest} honnête · ${x.accLied} menteur</em>
     </div></div>`}).join("")}</div>`;
@@ -1085,7 +1355,7 @@ const statsOverlay=()=>topSheet("Statistiques",statsHTML()+`<button class="btn g
 function accept(){
   const t=stat(S.target);stat(S.cur).ann++;t.acc++;if(cmp(analyse(S.real),analyse(S.ann))<0)t.accLies++;
   S.from=S.cur;S.prev=S.ann.filter(Boolean);S.real=sortHand(S.real);S.cur=S.target;S.target=null;S.roundStart=false;S.rolled=true;S.accepted=(S.accepted||0)+1;
-  S.handoff={msg:`Tu as accepté l'annonce de ${nm(S.from)}.`};S.phase="handoff";render();buzz();
+  S.handoff={take:true,msg:`Tu as accepté l'annonce de ${nm(S.from)}.`};S.phase="handoff";render();buzz();
 }
 function liar(){
   const ann=S.ann.filter(Boolean),annH=analyse(ann),honest=cmp(analyse(S.real),annH)>=0,loser=honest?S.target:S.cur;
@@ -1122,21 +1392,39 @@ function planReveal(real,annH,order){
 /* --- lueur de chaque dé révélé ---
    vert : le dé correspond à un dé annoncé (ou, si l'annonce tient, il fait partie de ce qui la bat)
    rouge : il prend la place d'un dé annoncé qui manque, alors que l'annonce ne tient pas
-   grisé (à la fin) : dé en trop, il ne compte pas
-   Les dés conformes s'allument tout de suite ; les autres seulement quand l'issue est certaine, pour garder le suspense. */
+   grisé (à la fin) : dé qui n'a rien changé au résultat
+   Les dés conformes s'allument tout de suite ; les autres seulement quand l'issue est certaine, pour garder le suspense.
+   Avec 5 dés annoncés, chaque vrai dé a un dé d'annonce en face : à : place, dans l'annonce rangée, du dé posé au-dessus. */
 function glowMarks(L){
-  const vals=L.order.map(i=>L.real[i]),left={};
-  L.ann.forEach(v=>left[v]=(left[v]||0)+1);
-  const M=vals.map(v=>left[v]>0?(left[v]--,{c:"ok",sure:true}):null);
-  let miss=Object.values(left).reduce((a,b)=>a+b,0);
-  const rh=analyse(L.real),cnt={};L.real.forEach(v=>cnt[v]=(cnt[v]||0)+1);
-  return vals.map((v,j)=>{
-    if(M[j])return M[j];
-    if(L.honest&&(isRun(rh)||cnt[v]>=2)){if(miss>0)miss--;return {c:"ok",sure:false}}
-    if(miss>0){miss--;return {c:L.honest?"ok":"ko",sure:false}}
-    return {c:"",sure:false};
+  const vals=L.order.map(i=>L.real[i]),A=sortHand(L.ann),used=[],rh=analyse(L.real),ah=analyse(A);
+  const M=vals.map(v=>{const j=A.findIndex((x,j)=>x===v&&!used[j]);if(j<0)return null;used[j]=true;return {c:"ok",sure:true,a:j}});
+  const rest=A.map((_,j)=>j).filter(j=>!used[j]);
+  /* même combinaison des deux côtés : ce sont les dés seuls qui départagent */
+  const same=rh.rank===ah.rank&&rh.vals.join()===ah.vals.join();
+  let first=true;
+  return vals.map((v,k)=>{
+    if(M[k])return M[k];
+    const j=rest.shift(),a=A[j],f=first;first=false;
+    const c=L.honest?(same?f||v>a:!lone(rh,v))?"ok":"":(same?v<a:!lone(ah,a))?"ko":"";
+    return {c,sure:false,a:j};
   });
 }
+/* colonne de chaque dé de l'annonce. Pendant la révélation, un dé ne vient se placer qu'une fois le vrai dé retourné :
+   les ranger d'avance trahirait la suite. */
+function annCols(L,shown){
+  const A=sortHand(L.ann),at=A.map((_,j)=>j);            // at[colonne] = place du dé dans l'annonce
+  if(shown>=NB_DES)glowMarks(L).forEach((m,k)=>at[k]=m.a);
+  else{
+    const fixed=[];
+    for(let k=0;k<shown;k++){
+      const v=L.real[L.order[k]],ok=p=>!fixed[p]&&A[at[p]]===v,p=ok(k)?k:at.findIndex((_,p)=>ok(p));
+      if(p>=0){[at[p],at[k]]=[at[k],at[p]];fixed[k]=true}
+    }
+  }
+  return A.map((_,j)=>at.indexOf(j));
+}
+function annColsHTML(L,shown){const A=sortHand(L.ann),h=analyse(A);
+  return annCols(L,shown).map((c,j)=>`<div class="acell" style="--d:${c-j}">${die(A[j],lone(h,A[j])?"seul":"")}</div>`).join("")}
 function glowCls(L,k,shown){
   const m=glowMarks(L)[k],p=L.done?(L.honest?1:0):(shown?L.plan[shown-1].after:L.p0);
   if(m.c&&(m.sure||p===0||p===1))return m.c;
@@ -1144,18 +1432,22 @@ function glowCls(L,k,shown){
 }
 function paintGlow(){
   const box=document.getElementById("rdice"),L=S.last;if(!box||!L)return;
+  annCols(L,revealN).forEach((c,j)=>document.getElementById("rannd")?.children[j].style.setProperty("--d",c-j));
   [...box.children].forEach((el,k)=>{if(k>=revealN)return;const c=glowCls(L,k,revealN);
     ["ok","ko","nc"].forEach(x=>el.classList.toggle(x,c===x))});
 }
 /* --- verdict expliqué en une phrase --- */
 function verdictHTML(L){
-  const rh=analyse(L.real),k=kickText(rh);
+  const rh=analyse(L.real),ah=analyse(L.ann),same=rh.rank===ah.rank&&rh.vals.join()===ah.vals.join();
+  /* même combinaison mais perdu sur un dé seul : on dit lequel */
+  const k=!L.honest&&same?rh.kick.findIndex((v,i)=>v!==ah.kick[i]):-1;
   return `<div class="verdict">
       <div class="result ${L.honest?"good":"bad"}">${nm(L.announcer)} ${L.honest?"disait vrai":"a bluffé"}</div>
-      <p class="why">${label(rh)?`<b>${label(rh)}</b>${k&&",<br>d"+k.slice(1)}`:`<b>${k}</b>`}</p>
-    </div>
-    ${glowMarks(L).some(m=>!m.c)?`<div class="legend"><span><i></i>Dés grisés : ils ne comptent pas</span></div>`:""}`;
+      <p class="why">${k>=0?`Dé seul : <b>${rh.kick[k]}</b> au lieu de <b>${ah.kick[k]}</b>`:`<b>${nameOf(rh)}</b> <small>${SIMPLE[rh.rank]}</small>`}</p>
+    </div>`;
 }
+/* points de vie du perdant ; celui qui vient de partir s'éteint */
+const lostLives=p=>`<span class="lives" aria-label="${p.lives} vies">${Array.from({length:S.startLives},(_,i)=>`<span class="${i<p.lives?"":i===p.lives?"off lost":"off"}">●</span>`).join("")}</span>`;
 /* ---------- Commentaires après la révélation ----------
    Une seule phrase par révélation. Les situations sont lues dans l'ordre : la première qui est vraie donne la phrase.
    Chaque ligne : [clé, condition, phrases]. La condition renvoie faux, vrai, ou le nombre qui remplace {n}.
@@ -1448,54 +1740,7 @@ async function spin(slot,i,decisive){
   place(slot,real,"rolling");buzz();
 }
 
-/* appui long sur un dé de l'annonce pour l'enlever, puis glisser pour en enlever d'autres :
-   cadre rouge sur chaque dé survolé, flèches rouges vers les voisins ; les dés disparaissent au relâcher */
-let lp=null,er=null;
-/* double chevron vers la gauche (le plus clair à l'extérieur, comme le chevron du tiroir) ; retourné pour la droite */
-const ECHEV=`<svg viewBox="0 0 24 22"><polyline class="f" points="10,3 3,11 10,19"/><polyline points="20,3 13,11 20,19"/></svg>`;
-const slotEls=()=>[...app.querySelectorAll('#drawer [data-a="slot"]')];
-app.addEventListener("pointerdown",e=>{
-  const d=e.target.closest('[data-a="slot"]');if(!d)return;const i=+d.dataset.i;if(!S.ann[i])return;
-  const id=e.pointerId;
-  lp={x:e.clientX,y:e.clientY,t:setTimeout(()=>{lp=null;startErase(i,id)},300)};
-});
-function startErase(i,id){
-  const els=slotEls();if(!els[i])return;
-  dg=null;hideHint();er={set:new Set([i]),id,cur:i};
-  try{els[i].parentElement.setPointerCapture(id)}catch(_){}
-  paintErase();buzz();
-}
-function paintErase(){
-  const els=slotEls();if(!els.length||!er)return;
-  els.forEach((el,k)=>el.classList.toggle("erase",er.set.has(k)));
-  const row=els[0].parentElement;row.querySelector(".earrows")?.remove();
-  /* flèches centrées verticalement sur le dé, de part et d'autre, par-dessus les dés voisins */
-  const el=els[er.cur],x=el.offsetLeft,w=el.offsetWidth,y=el.offsetTop+el.offsetHeight/2;
-  let h="";
-  if(er.cur>0)h+=`<span class="earrow l" style="left:${x-2-24}px;top:${y-11}px">${ECHEV}</span>`;
-  if(er.cur<NB_DES-1)h+=`<span class="earrow r" style="left:${x+w+2}px;top:${y-11}px">${ECHEV}</span>`;
-  row.insertAdjacentHTML("beforeend",`<div class="earrows" aria-hidden="true">${h}</div>`);
-}
-app.addEventListener("pointermove",e=>{
-  if(!er||e.pointerId!==er.id)return;
-  const els=slotEls(),k=els.findIndex(el=>{const r=el.getBoundingClientRect();return e.clientX>=r.left-4&&e.clientX<=r.right+4&&Math.abs(e.clientY-(r.top+r.height/2))<r.height*1.6});
-  if(k<0||!S.ann[k]||k===er.cur)return;
-  if(!er.set.has(k)){er.set.add(k);buzz()}
-  er.cur=k;paintErase();
-});
-function endErase(e){
-  if(e.pointerId!==er?.id)return;const g=er;er=null;
-  eatClick();
-  const els=slotEls(),row=els[0]?.parentElement;
-  row?.querySelector(".earrows")?.remove();
-  if(e.type==="pointercancel"){els.forEach(el=>el.classList.remove("erase"));return}
-  g.set.forEach(k=>els[k]&&els[k].classList.add("vanish"));
-  setTimeout(()=>{if(S.phase!=="turn")return;g.set.forEach(k=>S.ann[k]=0);S.sel=Math.min(...g.set);render()},190);
-}
-onEnd(endErase);
-const cancelLp=e=>{if(lp&&(e.type!=="pointermove"||Math.hypot(e.clientX-lp.x,e.clientY-lp.y)>10)){clearTimeout(lp.t);lp=null}};
-["pointerup","pointercancel","pointermove"].forEach(t=>app.addEventListener(t,cancelLp));
-app.addEventListener("contextmenu",e=>{if(e.target.closest(".die"))e.preventDefault()});
+app.addEventListener("contextmenu",e=>{if(e.target.closest(".die,.hold,.dw"))e.preventDefault()});
 app.addEventListener("click",ev=>{
   if(skipClick){skipClick=false;return}
   const t=ev.target.closest("[data-a]"); if(!t) return;
@@ -1532,6 +1777,23 @@ function bindSwipe(el){
   const end=()=>{if(!drag)return;drag=null;el.classList.remove("drag");decide(el)};
   el.addEventListener("pointerup",end);el.addEventListener("pointercancel",el._cancel); /* geste interrompu par le téléphone : ne décide rien */
   el.addEventListener("keydown",e=>{if(e.key==="ArrowLeft")setSwipe(el,el._v-10);else if(e.key==="ArrowRight")setSwipe(el,el._v+10);else if(e.key==="Enter")decide(el);else return;e.preventDefault()});
+}
+
+/* deux gros boutons à maintenir : la couleur remplit le bouton depuis le doigt, relâcher ou sortir du bouton annule */
+const HOLD_MS=900;
+function bindHold(el){
+  let t0=0,on=false;const two=el.parentNode,done=()=>{on=false;el.dataset.h==="red"?liar():accept()};
+  const tick=()=>{if(!on)return;if(!el.isConnected||popOn||overlay){stop();return}
+    const p=Math.min(1,(performance.now()-t0)/HOLD_MS);el.style.setProperty("--p",p);if(p>=1)done();else requestAnimationFrame(tick)};
+  const stop=()=>{if(!on)return;on=false;el.style.setProperty("--p",0);el.classList.remove("on");two.classList.remove("busy");
+    void el.offsetWidth;el.classList.add("short");el.querySelectorAll(".s").forEach(x=>x.textContent="Garde le doigt dessus")};
+  el.addEventListener("pointerdown",e=>{if(two.classList.contains("busy")||e.button>0)return;const r=el.getBoundingClientRect();
+    el.style.setProperty("--x",e.clientX-r.left+"px");el.style.setProperty("--y",e.clientY-r.top+"px");
+    el.style.setProperty("--r",Math.hypot(Math.max(e.clientX-r.left,r.right-e.clientX),Math.max(e.clientY-r.top,r.bottom-e.clientY))+"px");
+    on=true;t0=performance.now();el.classList.remove("short");el.classList.add("on");two.classList.add("busy");try{el.setPointerCapture(e.pointerId)}catch(_){}buzz(15);tick()});
+  el.addEventListener("pointermove",e=>{if(!on)return;const r=el.getBoundingClientRect(),m=24;if(e.clientX<r.left-m||e.clientX>r.right+m||e.clientY<r.top-m||e.clientY>r.bottom+m)stop()});
+  el.addEventListener("pointerup",stop);el.addEventListener("pointercancel",stop);
+  el.addEventListener("keydown",e=>{if(e.key==="Enter"&&!e.repeat){e.preventDefault();done()}});
 }
 
 /* ---------- position du téléphone : posé à plat ou repris en main ----------
@@ -1638,7 +1900,7 @@ function rollWait(){
 setInterval(()=>{
   if(document.visibilityState!=="visible"||overlay||shakeReady()===shakeMode) return;
   /* pas pendant la saisie du nom (le clavier se fermerait) ni pendant un glissement */
-  if(document.activeElement?.id==="pname"||app.querySelector(".dragging")) return;
+  if(document.activeElement?.id==="pname"||app.querySelector(".dw.drag")) return;
   if(S.phase==="fplay"||rollWait())render();
 },200);
 let shakeMode=false,motionAt=0,motionOK=false,lastAcc=null,moves=0,seqEnd=0,sensorsAsked=false;
@@ -1665,7 +1927,7 @@ let lock=null;
 function enableSensors(){
   if(!sensorsAsked){sensorsAsked=true;
     try{window.DeviceMotionEvent?.requestPermission?.().catch(()=>{})}catch(e){}}
-  if(!lock&&navigator.wakeLock)navigator.wakeLock.request("screen").then(l=>{lock=l;l.addEventListener("release",()=>lock=null)}).catch(()=>{});
+  if(!lock&&navigator.wakeLock)navigator.wakeLock.request("screen")?.then(l=>{lock=l;l.addEventListener("release",()=>lock=null)}).catch(()=>{});
 }
 
 /* dés de l'accueil : un dé relancé de temps en temps, à rythme irrégulier */
@@ -1713,7 +1975,7 @@ function armHint(){
   hideHint();
   const free=!overlay&&!popOn;
   /* tiroir ouvert avec des dés à relancer : on rappelle de secouer, tant qu'aucune case n'est choisie */
-  if(free&&shakeMode&&rollWait()&&!(drawerOpen&&S.sel>=0)){
+  if(free&&shakeMode&&rollWait()&&!(drawerOpen&&S.sel.length)){
     if(shkOn)showShk(true);else if(!shkTimer)shkTimer=setTimeout(()=>showShk(true),shkDelay());
     return;
   }
@@ -1724,12 +1986,13 @@ function armHint(){
 function showHint(){
   if(S.phase!=="turn"||!drawerOpen||overlay)return;
   let t=null;
-  if(S.sel>=0){
-    const v=sortHand(S.real)[S.sel]||S.real[0]||1;
-    t=app.querySelector(`.pickrow [data-a="pick"][data-v="${v}"] .die`);
-  }else{
+  if(S.sel.length){
+    /* un dé au-dessus de celui qu'on change, ou au hasard : jamais la valeur d'un de ses vrais dés, un voisin pourrait la voir */
+    const v=S.ann[S.sel[0]],w=v?v%DE_MAX+1:rnd();
+    t=app.querySelector(`.pickrow [data-a="pick"][data-v="${w}"] .die`);
+  }else if(!annState().ok){
     const k=S.ann.findIndex(v=>!v);
-    if(k>=0)t=app.querySelector(`#drawer [data-a="slot"][data-i="${k}"]`);
+    t=app.querySelector(`#drawer [data-a="slot"][data-i="${Math.max(0,k)}"]`);
   }
   if(!t)return;
   const r=t.getBoundingClientRect();
