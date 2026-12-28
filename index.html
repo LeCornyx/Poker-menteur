@@ -53,7 +53,7 @@
 .d{--s:47px;width:var(--s);height:var(--s);display:grid;grid-template:repeat(3,1fr)/repeat(3,1fr);place-items:center;box-sizing:border-box;padding:calc(var(--s)*.12);border-radius:22%;position:relative;flex:none;
   border:2px solid color-mix(in srgb,var(--pc) 80%,#fff);background:#0000004d;box-shadow:inset 0 2px 4px #000c,0 1px 0 #ffffff26,0 0 9px color-mix(in srgb,var(--pc) 55%,transparent)}
 .d.seul{--s:35px}.d i{width:78%;aspect-ratio:1;border-radius:50%;visibility:hidden}.d i.on{visibility:visible;background:color-mix(in srgb,var(--pc) 72%,#fff);box-shadow:inset 0 1px 2px #0009,0 0 7px var(--pc)}
-.ad.on .d{animation:burn .3s linear both;animation-delay:calc(var(--k)*150ms)}@keyframes burn{0%{clip-path:inset(-20% 120% -20% -20%);filter:brightness(3.2)}60%{filter:brightness(2.6)}100%{clip-path:inset(-20%);filter:none}}
+.ad.on .d{animation:burn .3s linear both;animation-delay:calc(var(--k)*182.2ms)}@keyframes burn{0%{clip-path:inset(-20% 120% -20% -20%);filter:brightness(3.2)}36%{clip-path:inset(-20%)}60%{filter:brightness(2.6)}100%{clip-path:inset(-20%);filter:none}}
 .beam{position:absolute;left:0;top:-90px;width:3px;height:140px;margin-left:-1px;pointer-events:none;opacity:0;border-radius:3px;background:linear-gradient(#0000,color-mix(in srgb,var(--pc) 70%,#fff) 70%,#fff);filter:drop-shadow(0 0 7px var(--pc))}
 .beam::after{content:"";position:absolute;left:-9px;bottom:-9px;width:21px;height:21px;border-radius:50%;background:radial-gradient(#fff,var(--pc) 35%,#0000 70%)}
 /* calque des mouvements */
@@ -651,7 +651,7 @@ div.shk i{width:38px;height:70px;border-radius:9px;transform:rotate(-12deg)}
 "use strict";
 /* ---------- Règles (portées depuis global.gd, comparaison corrigée) ---------- */
 /* numéro affiché en bas de l'accueil : à augmenter à chaque mise à jour en ligne */
-const VERSION="1.9.4";
+const VERSION="1.9.5";
 const NB_DES=5, DE_MAX=6;
 const R={RIEN:0,PAIRE:1,DOUBLE_PAIRE:2,BRELAN:3,PETITE_SUITE:4,GRANDE_SUITE:5,FULL:6,CARRE:7,POKER:8};
 const PIPS=[[5],[3,7],[3,5,7],[1,3,7,9],[1,3,5,7,9],[1,3,4,6,7,9]];
@@ -727,20 +727,20 @@ function sortIdx(arr){const order=sortHand(arr),used=new Set();
 
 /* ---------- État ---------- */
 const KEY="poker-menteur-v2";
-let cfgOpen=false,lastOv=null, titleDice=blank().map(rnd), nbPlayers=3, startLives=5, said={}, flatOn=true, shakeOn=true, replyMode="btn", guideOn=true, guided={}, overlay=null, rollingIdx=new Set();
+let cfgOpen=false,lastOv=null, titleDice=blank().map(rnd), nbPlayers=3, startLives=5, said={}, flatOn=true, shakeOn=true, soundOn=true, replyMode="btn", guideOn=true, guided={}, overlay=null, rollingIdx=new Set();
 let S=fresh();
 function fresh(){return {phase:"title",players:[],startLives:5,cur:0,target:null,from:null,roundStart:true,rolled:false,
   prev:[],real:[],locked:[],marked:[],ann:blank(),sel:[],first:null,last:null,handoff:null,five:true}}
 try{
   const sv=JSON.parse(localStorage.getItem(KEY)||"null");
-  if(sv){ if(sv.nbPlayers)nbPlayers=sv.nbPlayers; if(sv.startLives)startLives=sv.startLives; if(sv.said)said=sv.said; if(sv.flatOn===false)flatOn=false; if(sv.shakeOn===false)shakeOn=false; if(sv.replyMode==="slide")replyMode="slide"; if(sv.guideOn===false)guideOn=false; if(sv.guided)guided=sv.guided;
+  if(sv){ if(sv.nbPlayers)nbPlayers=sv.nbPlayers; if(sv.startLives)startLives=sv.startLives; if(sv.said)said=sv.said; if(sv.flatOn===false)flatOn=false; if(sv.shakeOn===false)shakeOn=false; if(sv.soundOn===false)soundOn=false; if(sv.replyMode==="slide")replyMode="slide"; if(sv.guideOn===false)guideOn=false; if(sv.guided)guided=sv.guided;
     /* une partie a toujours des joueurs ; avant la 1.9.1, l'écran Règles ou Nouvelle partie pouvait être enregistré à sa place */
     let sg=sv.game;while(sg&&!sg.players?.length)sg=sg._resume;
     if(sg){delete sg._resume;S._resume=sg}
     /* parties enregistrées en v1.3 : l'écran « pose » n'existe plus */
     const g=S._resume;if(g){if(g.phase==="pose")g.phase="table";if(g.resumeTo==="pose")g.resumeTo="table"} }
 }catch(e){}
-function save(){try{localStorage.setItem(KEY,JSON.stringify({nbPlayers,startLives,said,flatOn,shakeOn,replyMode,guideOn,guided,game:S.players.length?S:S._resume||null}))}catch(e){}}
+function save(){try{localStorage.setItem(KEY,JSON.stringify({nbPlayers,startLives,said,flatOn,shakeOn,soundOn,replyMode,guideOn,guided,game:S.players.length?S:S._resume||null}))}catch(e){}}
 
 const P=i=>S.players[i];
 /* l'appareil demande moins d'animations */
@@ -1048,7 +1048,7 @@ const FLOATMENU=["fhand","fplay","dup","fres","handoff","guard","reveal"], FIT=[
 /* chaque réglage n'est proposé que si le téléphone a le capteur nécessaire */
 const setRow=(a,on,label)=>`<button class="setrow sw1" data-a="${a}" data-v="${on?0:1}" role="switch" aria-checked="${on}"><span>${label}</span><i aria-hidden="true"></i></button>`;
 const replyRow=()=>`<div class="setrow"><span>Pour répondre</span><div class="seg wide" role="group" aria-label="Pour répondre">${[["btn","Boutons"],["slide","Slider"]].map(([v,l])=>`<button data-a="reply" data-v="${v}" aria-pressed="${v===replyMode}">${l}</button>`).join("")}</div></div>`;
-const settingRows=()=>replyRow()+setRow("guide",guideOn,"Main qui guide les débutants")+(gyroOK?setRow("flat",flatOn,"Vérifier la position du téléphone"):"")+(canShake()?setRow("shakeset",shakeOn,"Secouer pour lancer les dés"):"");
+const settingRows=()=>replyRow()+setRow("sound",soundOn,"Sons")+setRow("guide",guideOn,"Main qui guide les débutants")+(gyroOK?setRow("flat",flatOn,"Vérifier la position du téléphone"):"")+(canShake()?setRow("shakeset",shakeOn,"Secouer pour lancer les dés"):"");
 let menuConfirm=false;
 const topSheet=(title,html)=>`<div class="sheet-bg top" data-a="closeov"><div class="sheet top" data-stop="1"><div class="label center">${title}</div>${html}</div></div>`;
 const menuOverlay=()=>topSheet("Partie en cours",menuConfirm==="again"?`<p class="stop calm">Cette partie ne comptera pas dans le score.</p>
@@ -1166,6 +1166,8 @@ function startTumbles(){
   els.forEach(el=>{
     const v=+(el.getAttribute("aria-label")||"").replace(/\D/g,"")||1,ms=Math.round(560+Math.random()*320);
     max=Math.max(max,ms);el.style.setProperty("--td",ms+"ms");if(still)return;
+    /* le dé se balance d'un bord sur l'autre : un choc à chaque appui */
+    [[.3,.45],[.47,.9],[.64,.45],[.8,.2]].forEach(([p,f])=>SON.de(els.indexOf(el),f,{d:p*ms}));
     const t0=performance.now();let cur=v,delay=38;
     const step=()=>{
       if(!el.isConnected)return;
@@ -1263,7 +1265,7 @@ const tilt=()=>rand(9,24)*(Math.random()<.5?-1:1);
 function setZone(d,on,ms=400,at){
   if(on&&d.locked)on=false;
   if(on){if(at)[d.zx,d.zy]=at;else{d.zx=clamp((HD.D.indexOf(d)-2)*HM.A*.42+rand(-10,10),-HM.A,HM.A);d.zy=rand(-.35,.55)*HM.B}if(!d.zone)d.rot=tilt()}
-  if(d.zone!==on){d.zone=on;HD.zl=on?[...HD.zl,d]:HD.zl.filter(x=>x!==d)}
+  if(d.zone!==on){SON.de(HD.D.indexOf(d),.4,{d:ms*.8});d.zone=on;HD.zl=on?[...HD.zl,d]:HD.zl.filter(x=>x!==d)}
   syncHand();layoutHand(ms);
 }
 /* on part annoncer : les dés posés sur le plateau rentrent, intacts */
@@ -1327,16 +1329,18 @@ function physics(L,g){return new Promise(ok=>{
     d.vx=Math.cos(q)*m;d.vy=Math.sin(q)*m;d.vz=rand(110,230);d.w_=rand(160,420)*(Math.random()<.5?-1:1)})};
   L.forEach(d=>{Object.assign(d,{z:0,p:0,n:0,flat:false,last:false});d.w.classList.add("roll")});kick();L.forEach(d=>turn(d,d.v));
   const bang=(x,y,f)=>{const T=performance.now();if(f<260||T-hitAt<70)return;hitAt=T;buzz(f>700?12:6);const h=zoneEl()?.querySelector(".zhit");if(!h?.animate)return;h.style.transform=`translate(${x+HM.zw/2}px,${y+HM.zh/2}px)`;h.animate([{opacity:Math.min(.85,f/1100)},{opacity:0}],{duration:260,easing:"ease-out"})};
+  /* le son suit la simulation : chute, bord du plateau, choc entre deux dés, dernière face ; jamais deux chocs à moins de 38 ms */
+  let sonAt=0;const toc=(d,f)=>{const T=performance.now();if(T-sonAt<38||f<.08||T-(d.tocAt||0)<55)return;sonAt=d.tocAt=T;SON.de(HD?.D.indexOf(d)??0,Math.min(1,f))};
   const step=h=>{t+=h;if(k<imp&&t>k*.13)kick();
     for(const d of L){const q=Math.hypot(d.vx,d.vy);
       if(q){const n=Math.max(0,q*Math.exp(-(d.flat?9:1.9)*h)-(d.flat?160:110)*h);d.vx*=n/q;d.vy*=n/q}
       d.zx+=d.vx*h;d.zy+=d.vy*h;d.rot+=d.w_*h;d.w_*=Math.exp(-(d.flat?9:1.7)*h);
-      if(d.z>0||d.vz>0){d.vz-=1500*h;d.z+=d.vz*h;if(d.z<=0){d.z=0;d.vz=d.vz<-90?-d.vz*.45:0}}
-      if(!d.flat){d.p+=h*clamp(q/(HM.s*HM.sc),d.last?3:4,d.last?6:11);if(d.p>=1){d.n++;if(d.last){d.p=1;d.flat=true;setPips(d.el,d.nv);d.w.classList.remove("roll")}else{d.p-=1;turn(d,d.b)}}}
+      if(d.z>0||d.vz>0){d.vz-=1500*h;d.z+=d.vz*h;if(d.z<=0){d.z=0;toc(d,-d.vz/330);d.vz=d.vz<-90?-d.vz*.45:0}}
+      if(!d.flat){d.p+=h*clamp(q/(HM.s*HM.sc),d.last?3:4,d.last?6:11);if(d.p>=1){d.n++;if(d.last){d.p=1;d.flat=true;toc(d,.62);setPips(d.el,d.nv);d.w.classList.remove("roll")}else{d.p-=1;turn(d,d.b)}}}
       else{const x=clamp(d.rot,-24,24);d.rot+=(x-d.rot)*Math.min(1,10*h)}
-      const n=wall(d);if(n){const f=d.vx*n[0]+d.vy*n[1];if(f>0){d.vx-=1.74*f*n[0];d.vy-=1.74*f*n[1];d.w_=clamp(d.w_*-.6+(d.vx*n[1]-d.vy*n[0])*.35,-600,600);if(f>200&&!d.flat)d.vz=Math.max(d.vz,f*.2);bang(d.zx+n[0]*HM.r,d.zy+n[1]*HM.r,f)}}
+      const n=wall(d);if(n){const f=d.vx*n[0]+d.vy*n[1];if(f>0){d.vx-=1.74*f*n[0];d.vy-=1.74*f*n[1];d.w_=clamp(d.w_*-.6+(d.vx*n[1]-d.vy*n[0])*.35,-600,600);if(f>200&&!d.flat)d.vz=Math.max(d.vz,f*.2);toc(d,f/1000);bang(d.zx+n[0]*HM.r,d.zy+n[1]*HM.r,f)}}
     }
-    apart(L,(a,b,x,y)=>{const f=(a.vx-b.vx)*x+(a.vy-b.vy)*y;if(f<=0)return;const i=.88*f;a.vx-=i*x;a.vy-=i*y;b.vx+=i*x;b.vy+=i*y;a.w_-=f*.25;b.w_+=f*.25;if(f>300)buzz(5)});
+    apart(L,(a,b,x,y)=>{const f=(a.vx-b.vx)*x+(a.vy-b.vy)*y;if(f<=0)return;const i=.88*f;a.vx-=i*x;a.vy-=i*y;b.vx+=i*x;b.vy+=i*y;a.w_-=f*.25;b.w_+=f*.25;toc(a,f/1200);if(f>300)buzz(5)});
     L.forEach(wall)};
   const draw=()=>L.forEach(d=>{if(!d.flat)face(d);const lift=d.z;put(d,HM.ox+d.zx,HM.oy+d.zy-lift*.45,HM.sc*(1+lift*.005),d.rot,0);
     d.sh.style.transform=tf(HM.ox+d.zx+3+lift*.3,HM.oy+d.zy+8+lift*.55,d.rot,HM.sc*(1.22+lift*.008));d.sh.style.opacity=clamp(.85-lift*.008,.35,.85)});
@@ -1353,7 +1357,7 @@ async function throwDice(L,nv){
   await wait(560);
   for(const d of [...L].sort((a,b)=>D.indexOf(a)-D.indexOf(b))){
     if(g!==handGen)return;
-    d.zone=false;d.locked=true;d.rot=0;H.zl=H.zl.filter(x=>x!==d);put(d,HM.x[D.indexOf(d)],0,1,0,430,"cubic-bezier(.35,.1,.3,1)");hop(d,20,430);
+    d.zone=false;d.locked=true;d.rot=0;H.zl=H.zl.filter(x=>x!==d);put(d,HM.x[D.indexOf(d)],0,1,0,430,"cubic-bezier(.35,.1,.3,1)");hop(d,20,430);if(!still)SON.de(D.indexOf(d),.5,{d:400});
     setTimeout(()=>d.w.classList.add("lock"),still?0:430);await wait(still?0:110);
   }
   await wait(still?0:460);if(g!==handGen)return;
@@ -1479,6 +1483,7 @@ const A={
   nb(e){nbPlayers=Math.min(12,Math.max(2,nbPlayers+ +e.dataset.d))},
   lives(e){startLives=+e.dataset.v},
   flat(e){flatOn=e.dataset.v==="1"},
+  sound(e){soundOn=e.dataset.v==="1";if(soundOn){SON.ouvre();SON.de(2,.8,{d:60})}else SON.coupe()},
   shakeset(e){shakeOn=e.dataset.v==="1"},
   /* la nouvelle partie remplace celle qui était en pause */
   start(){delete S._resume;S.startLives=startLives;const cols=pickCols(nbPlayers);S.players=Array.from({length:nbPlayers},(_,i)=>({name:"Joueur "+(i+1),lives:startLives,color:cols[i]}));
@@ -1502,7 +1507,7 @@ const A={
     if(k==="zero"){S.ann=blank();S.sel=[0];return}
     fly(k==="from"?".prevann .d":".real .dw .die",k==="from"?sortHand(S.prev):sortHand(S.real));return "done"},
   combos(){overlay=combosOverlay},
-  tdie(e){rerollTitle(+e.dataset.i,true);buzz();return "done"},
+  tdie(e){const k=+e.dataset.i;rerollTitle(k,true);if(!calm())[[.3,250],[.75,440]].forEach(([f,d])=>SON.de(k,f,{d}));buzz();return "done"},
   cpick(){S.first.palette=!S.first.palette},
   setcol(e){const F=S.first,i=F.queue[F.pos],c=e.dataset.c,o=S.players.findIndex(p=>p.color===c);
     if(o>=0&&o!==i&&F.queue.slice(0,F.pos).includes(o))return;
@@ -1682,6 +1687,7 @@ function liar(){const g=grab();
   const order=sortIdx(S.real);
   S.last={announcer:S.cur,challenger:S.target,ann,real:[...S.real],honest,loser,done:false,order};
   S.last.say=pickSay(S.last);
+  if(!calm())prepareTir(loser);
   try{document.fonts.load('800 24px "Sora"')}catch(e){}
   S.target=null;S.phase="reveal";revealN=0;render();liarFx(...g).then(()=>{if(S.last&&!S.last.done&&S.phase==='reveal')runBox(S.last)});
 }
@@ -1712,11 +1718,284 @@ function glowCls(L,k,shown){
 }
 /* points de vie du perdant ; celui qui vient de partir s'éteint */
 const lostLives=p=>`<span class="lives" aria-label="${p.lives} vies">${Array.from({length:S.startLives},(_,i)=>`<span class="${i<p.lives?"":i===p.lives?"off lost":"off"}">●</span>`).join("")}</span>`;
+/* ================= LES SONS =================
+   Tout est calculé, aucun fichier audio. MOTEUR fabrique les sons, dans un fil à part (Worker) pour ne jamais ralentir les animations ;
+   SON les prépare à l'avance et les joue au bon moment. Réglages choisis par Loris dans le « labo des sons » (0 à 100, 50 = d'origine). */
+function MOTEUR(){
+const SR = 44100, TAU = Math.PI * 2;
+let alea = Math.random;
+const graine = s => () => { s |= 0; s = s + 0x6D2B79F5 | 0; let t = Math.imul(s ^ s >>> 15, 1 | s); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
+const entre = (a, b) => a + (b - a) * alea();
+const bruit = () => alea() * 2 - 1;
+const borne = (x, a, b) => Math.min(b, Math.max(a, x));
+/* 0..100 -> multiplicateur, 1 au milieu */
+const mult = (v, max) => Math.pow(max, (v - 50) / 50);
+const piste = d => { const n = Math.ceil(d * SR); return { L: new Float32Array(n), R: new Float32Array(n), n }; };
+
+/* filtre à état variable : passe-bas, passe-bande, passe-haut, fréquence mobile */
+function filtre(q) {
+  let a = 0, b = 0;
+  return (x, f) => {
+    const g = Math.tan(Math.PI * borne(f, 20, 18000) / SR), k = 1 / q, h = 1 / (1 + g * (g + k));
+    const v3 = x - b, v1 = h * (a + g * v3), v2 = b + g * v1;
+    a = 2 * v1 - a; b = 2 * v2 - b;
+    return { bas: v2, bande: v1 * k, haut: x - k * v1 - v2 };
+  };
+}
+/* dent de scie sans repliement */
+function scie() {
+  let p = alea();
+  return f => {
+    const d = f / SR; p += d; if (p >= 1) p -= 1;
+    let y = 2 * p - 1;
+    if (p < d) { const t = p / d; y -= t + t - t * t - 1; } else if (p > 1 - d) { const t = (p - 1) / d; y -= t * t + t + t + 1; }
+    return y;
+  };
+}
+const onde = () => { let p = 0; return f => { p += f / SR; if (p > 1) p -= 1; return Math.sin(TAU * p); }; };
+
+/* petite cloche ou choc : une somme de sinus amortis */
+function sonne(o, t, f, decr, amp, pan, attaque) {
+  const i0 = Math.floor(t * SR), n = Math.min(o.n - i0, Math.ceil(decr * 7 * SR)), gl = Math.cos((pan + 1) * Math.PI / 4), gr = Math.sin((pan + 1) * Math.PI / 4), ph = alea() * .6, at = (attaque || .0004) * SR;
+  if (f > 17000) return;
+  for (let i = 0; i < n; i++) { const y = Math.sin(TAU * f * i / SR + ph) * Math.exp(-i / (decr * SR)) * amp * Math.min(1, i / at); o.L[i0 + i] += y * gl; o.R[i0 + i] += y * gr; }
+}
+function souffle(o, t, f, q, decr, amp, pan, mode) {
+  const i0 = Math.floor(t * SR), n = Math.min(o.n - i0, Math.ceil(decr * 7 * SR)), F = filtre(q), gl = Math.cos((pan + 1) * Math.PI / 4), gr = Math.sin((pan + 1) * Math.PI / 4);
+  for (let i = 0; i < n; i++) { const y = F(bruit(), f)[mode || "bas"] * Math.exp(-i / (decr * SR)) * amp * Math.min(1, i / 12); o.L[i0 + i] += y * gl; o.R[i0 + i] += y * gr; }
+}
+
+function resonance(o, dose, taille) {
+  if (dose <= 0) return;
+  const n = o.n, dans = new Float32Array(n);
+  for (let i = 0; i < n; i++) dans[i] = (o.L[i] + o.R[i]) * .5;
+  [["L", 0], ["R", 23]].forEach(([c, dec]) => {
+    const sortie = new Float32Array(n);
+    [1116, 1277, 1422, 1617].forEach(d => {
+      const m = Math.floor((d + dec) * taille), buf = new Float32Array(m); let k = 0, lp = 0;
+      for (let i = 0; i < n; i++) { const y = buf[k]; lp = y * .62 + lp * .38; buf[k] = dans[i] + lp * .8; k = (k + 1) % m; sortie[i] += y * .25; }
+    });
+    [556, 225].forEach(d => {
+      const m = d + dec, buf = new Float32Array(m); let k = 0;
+      for (let i = 0; i < n; i++) { const b = buf[k], x = sortie[i]; buf[k] = x + b * .5; sortie[i] = b - x * .5; k = (k + 1) % m; }
+    });
+    const s = o[c]; for (let i = 0; i < n; i++) s[i] += sortie[i] * dose;
+  });
+}
+
+/* niveau final : crête visée, coupe douce, fin sans clic */
+function finir(o, crete, pousse = 1.3) {
+  let p = 0; for (let i = 0; i < o.n; i++) p = Math.max(p, Math.abs(o.L[i]), Math.abs(o.R[i]));
+  const g = p ? 1 / p : 0, f = Math.min(o.n, SR * .06 | 0);
+  for (const s of [o.L, o.R]) for (let i = 0; i < o.n; i++) { const q = i > o.n - f ? (o.n - i) / f : 1; s[i] = Math.tanh(s[i] * g * pousse) / Math.tanh(pousse) * crete * q; }
+  o.sr = SR; return o;
+}
+
+/* ---------- Dés ---------- */
+/* chaque dé a son caractère : hauteur, timbre, poids, place */
+const DES = [
+  { k: 1.00, poids: 1.00, pan: -.05 },
+  { k: 1.13, poids: .86, pan: -.42 },
+  { k: .88, poids: 1.18, pan: .4 },
+  { k: 1.24, poids: .78, pan: -.22 },
+  { k: .79, poids: 1.3, pan: .22 }];
+/* Feutre épais sur surface dure. pof : le dé s'enfonce ; toc : la surface dure, à travers le feutre ;
+   tissu : le frottement ; voile : plus rien au-dessus de cette fréquence */
+const SOLS = {
+  epais: { pof: 1, f: 205, dc: .034, mou: .0026, toc: [[395, .020, .42], [640, .012, .2]], tissu: .5, ft: 620, voile: 1150, rebond: .42 }
+};
+function choc(o, t, num, force, sol, p) {
+  const d = DES[num], S = SOLS[sol], ec = p.ecart / 50, H = mult(p.hauteur, 1.5) * Math.pow(d.k, ec * 1.15), A = mult(p.feutre, 1.9), E = mult(p.eclat, 2.4), poids = Math.pow(d.poids, ec);
+  const pan = borne(d.pan * Math.min(1.4, ec) + entre(-.06, .06), -.8, .8), gl = 1 - pan * .45, gr = 1 + pan * .45;
+  const i0 = Math.floor(t * SR), n = Math.min(o.n - i0, SR * .22 | 0), at = S.mou * A * (1.5 - force * .5) * SR, f0 = S.f * H * entre(.97, 1.03), g = S.pof * Math.sqrt(poids) * force; let ph = 0;
+  /* le dé s'enfonce : la note glisse un peu vers le bas, l'attaque est molle */
+  for (let i = 0; i < n; i++) { ph += f0 * (1 + .35 * Math.exp(-i / (SR * .012))) / SR; const m = i < at ? .5 - .5 * Math.cos(Math.PI * i / at) : 1, y = (Math.sin(TAU * ph) + .28 * Math.sin(TAU * ph * 2.02) * Math.exp(-i / (.012 * SR))) * Math.exp(-i / (S.dc * SR)) * g * m; o.L[i0 + i] += y * gl; o.R[i0 + i] += y * gr; }
+  S.toc.forEach(([f, dec, a]) => sonne(o, t + at / SR * .5, f * Math.pow(H, .7) * entre(.98, 1.02), dec, a * E / A * Math.pow(force, 1.25) * 1.3, pan * .7, S.mou * A * .8));
+  const F = filtre(.7), nf = Math.min(o.n - i0, SR * .12 | 0); for (let i = 0; i < nf; i++) { const y = F(bruit(), S.ft * Math.sqrt(H) * (.7 + .5 * force)).bas * S.tissu * Math.sqrt(A) * force * 1.5 * Math.min(1, i / at) * Math.exp(-i / (.017 * SR)); o.L[i0 + i] += y * gl; o.R[i0 + i] += y * gr; }
+}
+/* un seul choc : num = quel dé, force de 0 à 1 */
+function unDe(p, opt) {
+  const o = piste(.3); choc(o, .001, opt.num, opt.force, "epais", p);
+  const c = SOLS.epais.voile * mult(p.eclat, 1.9) / mult(p.feutre, 1.6);
+  for (const s of [o.L, o.R]) { const A1 = filtre(.6), A2 = filtre(.75); for (let i = 0; i < o.n; i++) s[i] = A2(A1(s[i], c).bas, c * 1.3).bas; }
+  return finir(o, .455);
+}
+
+/* ---------- Grésillement de matière brûlée ---------- */
+function gresille() {
+  const F = filtre(.8), G = filtre(1.6); let lent = 0, cible = 0, c = 0, e = 0, fc = 4000;
+  return (dose, clair) => {
+    if (--c <= 0) { c = entre(.004, .022) * SR | 0; cible = Math.pow(alea(), 2.2); }
+    lent += (cible - lent) * .006;
+    if (alea() < 42 * dose / SR) { e = entre(.35, 1); fc = entre(2200, 6500) * clair; }
+    e *= .985;
+    const b = bruit();
+    return (F(b, 3600 * clair).haut * lent * .3 + G(b, fc).bande * e * 1.3) * dose;
+  };
+}
+
+/* ---------- Gravure, calée sur engrave() du jeu ----------
+   Le faisceau traverse les 5 dés en 0,82 s : 9 temps égaux, dé, trou, dé, trou...
+   Chaque dé s'entend selon sa valeur : le tube mord à chaque colonne de points que le faisceau traverse. */
+const COLS = [[0, 1, 0], [1, 0, 1], [1, 1, 1], [2, 0, 2], [2, 1, 2], [3, 0, 3]];
+const TUBES = {
+  capricieux: { f: 100, bas: 600, haut: 1900, sat: 2, chant: .045, rug: .45, vit: 70, mord: .7, gres: 1, trou: .16, coupe: .5, arc: 0 },
+  rugueux: { f: 92, bas: 480, haut: 1700, sat: 2.6, chant: .015, rug: 1, vit: 42, mord: .8, gres: 1.5, trou: .1, coupe: .35, arc: 0 },
+  morsure: { f: 104, bas: 340, haut: 2700, sat: 1.9, chant: .03, rug: .4, vit: 80, mord: 1.7, gres: .8, trou: .12, coupe: .3, arc: 0 },
+  arc: { f: 112, bas: 800, haut: 2800, sat: 3, chant: .05, rug: .8, vit: 130, mord: .9, gres: 1.7, trou: .04, coupe: 1, arc: 1 }
+};
+function gravure(v, p, opt) {
+  const N = TUBES[v], main = opt.main || [[4, 0], [4, 0], [4, 0], [6, 1], [1, 1]], duree = opt.duree, pas = duree / 9, H = mult(p.hauteur, 2), E = mult(p.eclat, 2.6), G = p.gresillement / 50 * N.gres, A = p.asperite / 50 * N.rug, V = p.valeurs / 50;
+  const o = piste(duree + .5 + p.resonance / 100 * .8), s1 = scie(), s2 = scie(), s3 = scie(), w1 = onde(), w2 = onde(), F = filtre(1.2), Z = gresille();
+  /* un caractère par dé : plus il y a de points, plus c'est chargé ; les dés seuls, plus petits, sont plus légers */
+  const D = main.map(([x, seul], k) => { const a = 2 * k * pas; return { a, b: a + pas, c: COLS[x - 1], ton: Math.pow(2, ((3.5 - x) * 1.5 * V + (seul ? 2.5 * V : 0) + entre(-.5, .5)) / 12), force: (1 + (x - 3.5) * .07 * V) * (seul ? 1 - .22 * Math.min(1, V) : 1), coupes: [] }; });
+  /* il flanche : petites coupures irrégulières, jamais les mêmes */
+  D.forEach(d => { const n = Math.round(entre(0, 2.4) * N.coupe * (.4 + .6 * p.asperite / 50)); for (let i = 0; i < n; i++) { const a = d.a + pas * entre(.12, .85); d.coupes.push([a, a + entre(.004, .011)]); } });
+  let hum = 0, mord = 0, rl = 0, rc = 0, rn = 0, ton = D[0].ton, saut = 1, sn = 0;
+  for (let i = 0; i < o.n; i++) {
+    const t = i / SR, k = Math.min(4, Math.floor(t / (2 * pas))), d = D[k], on = t >= d.a && t < d.b, x = (t - d.a) / pas;
+    let cible = on ? d.force : t < duree ? N.trou : 0; if (on && d.coupes.some(q => t > q[0] && t < q[1])) cible *= .08;
+    hum += (cible - hum) / ((cible > hum ? .0022 : .006) * SR);
+    /* les colonnes de points */
+    let m = 0; if (on) d.c.forEach((n, j) => { if (n) { const e = (x - (.22 + .28 * j)) / .085; m += Math.sqrt(n) * Math.exp(-e * e); } });
+    mord += (m - mord) / (.0012 * SR);
+    /* aspérité : un relief au hasard, tiré plusieurs dizaines de fois par seconde */
+    if (--rn <= 0) { rn = SR / (N.vit * entre(.5, 2)); rc = Math.pow(alea(), 1.5); } rl += (rc - rl) / (.0018 * SR);
+    if (--sn <= 0) { sn = SR * entre(.012, .04); saut = Math.pow(2, entre(-1, 1) * A * 1.6 / 12); }
+    ton += (d.ton * saut - ton) / (.002 * SR);
+    const f = N.f * H * ton, relief = 1 - Math.min(.92, .75 * A) * rl;
+    let y = Math.tanh(F(s1(f) * .5 + s2(f * 2.004) * .42 + s3(f * 3.01) * .16, (N.bas + N.haut * Math.min(1.6, mord * N.mord * .8 + .25)) * E).bas * N.sat * (.75 + .5 * mord * N.mord)) * hum * relief * (.55 + .4 * Math.min(1.5, mord * N.mord));
+    y += (w1(1480 * H * ton) + w2(1489 * H * ton) * .8) * N.chant * hum * E * (.5 + mord);
+    y += Z(G * hum * (.35 + 1.1 * mord * N.mord), Math.sqrt(E));
+    if (N.arc) y += bruit() * (rl > .72 ? .16 : 0) * hum * Math.sqrt(E) * A;
+    const tete = borne(t / duree, 0, 1) * 1.1 - .55; o.L[i] += y * (1 - tete * .55); o.R[i] += y * (1 + tete * .55);
+  }
+  D.forEach((d, k) => { const pan = k * .25 - .5; sonne(o, d.a, 3150 * Math.sqrt(H) * d.ton, .012, .1 * E, pan); sonne(o, d.a, 5230 * Math.sqrt(H) * d.ton, .007, .06 * E, pan);
+    d.c.forEach((n, j) => { for (let r = 0; r < n; r++) souffle(o, d.a + pas * (.2 + .28 * j) + r * .0035, (1500 + 650 * r) * Math.sqrt(E * H), 1.4, .0035, .34 * N.mord * Math.sqrt(p.gresillement / 50 + .1), pan, "bande"); }); });
+  resonance(o, p.resonance / 100 * .5, 1.05);
+  return finir(o, .62);
+}
+
+/* ---------- Tir : une vie perdue ---------- */
+function impact(o, t0, P, H) {
+  const a = Math.floor(t0 * SR), n = Math.min(o.n - a, SR * .9 | 0), dec = .07 + .07 * P; let ph = 0;
+  for (let i = 0; i < n; i++) { const t = i / SR; ph += (52 + 150 * Math.exp(-t / .028)) * Math.sqrt(H) / SR; /* la saturation le rend audible sur un téléphone */
+    const y = Math.tanh(Math.sin(TAU * ph) * (1.4 + 1.6 * P)) * Math.exp(-t / dec) * .55 * P * Math.min(1, i / 40); o.L[a + i] += y; o.R[a + i] += y; }
+  souffle(o, t0, 2600 * H, .7, .014, .7 * P, 0); souffle(o, t0, 420, .8, .06, .8 * P, 0);
+}
+function braise(o, t0, duree, dose, clair) {
+  const a = Math.floor(t0 * SR), Z1 = gresille(), Z2 = gresille();
+  for (let i = a; i < o.n; i++) { const t = (i - a) / SR, e = Math.exp(-t / duree * 2.6) * Math.min(1, t / .02) * dose; o.L[i] += Z1(e, clair) ; o.R[i] += Z2(e, clair); }
+}
+/* Surcharge : le bourdonnement monte, le laser disparaît, un vrai silence, puis toute l'énergie d'un coup.
+   f0>f1 : hauteur pendant la charge ; b0>b1 : clignotements par seconde ; creux : profondeur du clignotement */
+const TIRS = {
+  surcharge: { f0: 100, f1: 150, ouv: 3000, b0: 5, b1: 31, creux: .88, fil: .05, sat: 1, ray: 150, chute: .3, tenue: .55, bril: 5200, imp: 1.3, gres: 1.7, cla: .8 },
+  emballe: { f0: 90, f1: 270, ouv: 3800, b0: 7, b1: 52, creux: .95, fil: .11, sat: 1.25, ray: 190, chute: .45, tenue: .5, bril: 6800, imp: 1.15, gres: 2.2, cla: 1.2 },
+  gronde: { f0: 66, f1: 92, ouv: 2100, b0: 4, b1: 17, creux: .6, fil: .02, sat: 1.35, ray: 98, chute: .25, tenue: .75, bril: 3600, imp: 1.8, gres: 1.2, cla: .6 }
+};
+/* opt.charge et opt.rayon en secondes. Rend deux sons séparés, la charge et le tir : le jeu place lui-même le silence entre les deux. */
+function tir(v, p, opt) {
+  const N = TIRS[v], H = mult(p.hauteur, 1.8), P = mult(p.puissance, 2), ch = opt.charge, sil = .3, ten = opt.rayon, G = p.gresillement / 50 * N.gres, r = p.resonance / 100;
+  const fc = ch, tt = ch + Math.max(.004, sil), o = piste(tt + ten + .9 + r), Z = gresille(), Z2 = gresille(), Z3 = gresille();
+  const s1 = scie(), s2 = scie(), w1 = onde(), w2 = onde(), F = filtre(1.5), nc = ch * SR | 0; let pul = 0, e = 0, lar = .5;
+  for (let i = 0; i < nc; i++) {
+    const x = i / nc, f = N.f0 * H * Math.pow(N.f1 / N.f0, x * x), m = Math.pow(x, 1.6), k = Math.min(1, i / 500) * Math.min(1, (nc - i) / 60), av = pul; pul += (N.b0 + (N.b1 - N.b0) * x * x) / SR;
+    if (Math.floor(av) !== Math.floor(pul)) lar = entre(.35, .7) + .25 * x;
+    const cible = pul % 1 > lar ? 1 - N.creux * (1 - .45 * x) : 1; e += (cible - e) / (.0025 * SR);
+    let y = Math.tanh(F(s1(f) * .5 + s2(f * 2.003) * .45, 200 + N.ouv * m).bas * (1.2 + 2.4 * m * N.sat)) * (.09 + .5 * m) * e;
+    y += (w1(f * 12) + w2(f * 12.06)) * N.fil * m * e + Z(G * m * e * .6, 1);
+    o.L[i] += y * k * .58; o.R[i] += y * k * .58;
+  }
+  /* le laser s'éteint net : un petit tic, un reste d'écho, puis plus rien */
+  if (sil > .03) { sonne(o, fc, 3300, .008, .09, 0); sonne(o, fc, 5100, .005, .05, 0); }
+  resonance(o, r * .5, 1.25);
+  const a0 = fc * SR | 0; for (let i = a0; i < o.n; i++) { const g = Math.exp(-(i - a0) / SR / .035); o.L[i] *= g; o.R[i] *= g; }
+  /* la décharge */
+  const q2 = piste(o.n / SR - tt), r1 = scie(), r2 = scie(), r3 = scie(), r4 = scie(), r5 = onde(), g1 = onde(), FL = filtre(1.1), FR = filtre(1.1), tot = Math.min(q2.n, (ten + .6) * SR | 0);
+  for (let i = 0; i < tot; i++) {
+    const t = i / SR, q = t / ten, amp = Math.min(1, i / 20) * (q < 1 ? 1 - .5 * q : .5 * Math.exp(-(t - ten) / .06)), f = N.ray * H * (1 - N.chute * Math.min(1.2, q)) * (1 + 3.2 * Math.exp(-t / .018));
+    const c = N.bril * (.3 + .7 * Math.exp(-q * 1.9)) + 6000 * Math.exp(-t / .035), vib = 1 + .16 * g1(47), b = r3(f / 2) * .55, dr = 2.4 + 2 * Math.exp(-t / .08);
+    const L = Math.tanh(FL(r1(f * 1.006) + r4(f * 1.997) * .55 + b, c).bas * dr) * vib, R = Math.tanh(FR(r2(f * .994) + r4(f * 2.004) * .55 + b, c).bas * dr) * vib, h = r5(f * 8) * N.fil * .9;
+    q2.L[i] += (L * .72 + h + Z2(G * Math.max(0, 1 - q * .6), 1.05)) * amp; q2.R[i] += (R * .72 + h + Z3(G * Math.max(0, 1 - q * .6), 1.05)) * amp;
+  }
+  impact(q2, 0, P * N.imp, H); souffle(q2, 0, 5200, .7, .03, .9 * N.cla * P, -.3, "bande"); souffle(q2, .004, 3400, .7, .045, .8 * N.cla * P, .3, "bande");
+  braise(q2, ten * .5, .7, G * .5, .9);
+  resonance(q2, r * .6, 1.25);
+  const d = o.n - q2.n; for (let i = 0; i < q2.n; i++) { o.L[d + i] += q2.L[i]; o.R[d + i] += q2.R[i]; }
+  finir(o, .92, 1.9); const c = Math.floor(tt * SR), part = (a, z) => ({ L: o.L.slice(a, z), R: o.R.slice(a, z), n: z - a, sr: SR });
+  return [part(0, c), part(c, o.n)];
+}
+return (fam,v,p,opt)=>[].concat(fam==="de"?unDe(p,opt):fam==="gravure"?gravure(v,p,opt):tir(v,p,opt));
+}
+const REGL={
+  /* tubes possibles : capricieux, rugueux, morsure, arc ; tirs possibles : surcharge, emballe, gronde */
+  gravure:"rugueux",tir:"surcharge",
+  silence:350, /* ms entre la visée et le tir */
+  volume:.85,
+  de:{hauteur:50,eclat:37,feutre:46,ecart:21},boite:{hauteur:14,eclat:30,feutre:58,ecart:21},
+  grave:{asperite:50,valeurs:50,hauteur:50,gresillement:50,eclat:50,resonance:25},
+  laser:{puissance:50,hauteur:50,gresillement:50,resonance:35}};
+const SON=(()=>{
+  let C=null,G=null,W=null,direct=null,num=0;const tampon={},ajour={},dem={},encours=new Set(),retard={};
+  const ok=()=>soundOn&&C&&C.state==="running";
+  function arrive(cles,sons){cles.forEach((k,i)=>{const o=sons[i];if(!o||!C)return;const b=C.createBuffer(2,o.n,o.sr);b.getChannelData(0).set(o.L);b.getChannelData(1).set(o.R);tampon[k]=b;
+    /* demandé juste avant d'être prêt : il part en cours de route, pour rester calé sur l'image */
+    const r=retard[k];delete retard[k];if(r&&performance.now()-r[0]<350)joue(k,{...r[1],saute:(performance.now()-r[0])/1000})})}
+  function fabrique(cles,args){cles.forEach(k=>delete tampon[k]);if(!C||!soundOn)return;const n=++num;cles.forEach(k=>ajour[k]=n);
+    if(W){dem[n]=[cles,args];W.postMessage([n,args])}else setTimeout(()=>{direct=direct||MOTEUR();arrive(cles,direct(...args))},0)}
+  function ouvre(){
+    if(!soundOn)return;
+    if(!C){const X=window.AudioContext||window.webkitAudioContext;if(!X)return;
+      try{C=new X({latencyHint:"interactive"})}catch(e){return}
+      G=C.createGain();G.gain.value=REGL.volume;G.connect(C.destination);
+      try{W=new Worker(URL.createObjectURL(new Blob([`const M=(${MOTEUR})();onmessage=e=>{const s=M(...e.data[1]);postMessage([e.data[0],s],s.flatMap(o=>[o.L.buffer,o.R.buffer]))}`],{type:"text/javascript"})));
+        W.onmessage=e=>{const [n,s]=e.data,d=dem[n];delete dem[n];if(d&&d[0].every(k=>ajour[k]===n))arrive(d[0],s)};
+        /* pas de fil à part possible : on calcule sur place */
+        W.onerror=()=>{W=null;Object.values(dem).forEach(d=>fabrique(...d))}}catch(e){W=null}
+      for(let k=0;k<NB_DES;k++)[1,.5,.2].forEach((f,j)=>fabrique([`de${k}${j}`],["de","",REGL.de,{num:k,force:f}]));
+      fabrique(["boite"],["de","",REGL.boite,{num:4,force:1}])}
+    if(C.state!=="running")C.resume().catch(()=>{});
+  }
+  /* d : départ dans d ms ; v : volume ; h : hauteur ; bas : étouffé au-dessus de cette fréquence ; garde : continue si on touche l'écran */
+  function joue(cle,o={}){
+    if(!ok()||(fast>1&&!o.garde))return;const b=tampon[cle];if(!b){retard[cle]=[performance.now(),o];return}
+    const s=C.createBufferSource(),g=C.createGain(),t=C.currentTime+Math.max(0,(o.d||0)-SON.retard())/1000;s.buffer=b;s.playbackRate.value=o.h||1;g.gain.value=o.v??1;
+    let fin=s;if(o.bas){fin=C.createBiquadFilter();fin.type="lowpass";fin.frequency.value=o.bas;s.connect(fin)}fin.connect(g);g.connect(G);s.start(t,o.saute||0);
+    if(!o.garde){const x={s,g};encours.add(x);s.onended=()=>encours.delete(x)}
+  }
+  return {ouvre,joue,fabrique,
+    /* temps que met le son à sortir du téléphone : l'image attend d'autant */
+    retard:()=>ok()?Math.min(150,(C.outputLatency||C.baseLatency||0)*1000):0,
+    /* un dé tombe : k = lequel, f = force de 0 à 1 */
+    de(k,f,o={}){const j=f>.72?0:f>.33?1:2;joue(`de${(k%NB_DES+NB_DES)%NB_DES}${j}`,{...o,v:Math.min(1,f*[1,1.5,2.4][j])*(o.v??1),h:rand(.96,1.04)})},
+    boite(f=1,o={}){joue("boite",{...o,v:f})},
+    graver(v){const h=analyse(v);fabrique(["gravure"],["gravure",REGL.gravure,REGL.grave,{duree:GRAVE_MS/1000,main:sortHand(v).map(x=>[x,lone(h,x)?1:0])}])},
+    /* on touche l'écran pour accélérer : tout ce qui est prévu s'arrête en douceur */
+    coupe(){if(!C)return;const t=C.currentTime;encours.forEach(({s,g})=>{g.gain.setTargetAtTime(0,t,.02);try{s.stop(t+.12)}catch(e){}});encours.clear();for(const k in retard)delete retard[k]},
+    dort(on){if(C)on?C.suspend().catch(()=>{}):C.resume().catch(()=>{})}};
+})();
+/* le navigateur n'autorise le son qu'après un premier toucher */
+["pointerup","click","keydown"].forEach(e=>addEventListener(e,()=>SON.ouvre(),true));
+document.addEventListener("visibilitychange",()=>SON.dort(document.hidden));
+/* le tir est décidé dès que « Menteur » est dit : ses sons ont toute la révélation pour se préparer */
+let coup=null;
+function prepareTir(loser){
+  /* jamais deux fois de suite la même visée ; durée qui varie de 15 % */
+  let a=Math.floor(Math.random()*AIMS.length);if(a===lastAim)a=(a+1)%AIMS.length;lastAim=a;
+  const fin=P(loser).lives<=0,ms=(AIMS[a](0,0,{left:0,right:0})[1]+(fin?350:0))*rand(.85,1.15),kind=SHOTS[Math.floor(Math.random()*SHOTS.length)],L=REGL.laser,T=REGL.tir;
+  SON.fabrique(["charge","tir"],["tir",T,kind==="gros"?{...L,puissance:78,hauteur:42}:L,{charge:ms/1000,rayon:(kind==="gros"?560:420)*.0008}]);
+  if(kind==="deux")SON.fabrique(["x","petit"],["tir",T,{...L,puissance:26,hauteur:64,resonance:15},{charge:.1,rayon:.13}]);
+  if(fin){SON.fabrique(["charge2","tranche"],["tir",T,{...L,puissance:85,hauteur:46},{charge:.52,rayon:.34}]);
+    SON.fabrique(["perdu"],["gravure",REGL.gravure,REGL.grave,{duree:.5,main:[[3,0],[2,0],[4,0],[3,0],[2,0]]}])}
+  return coup={a,ms,kind,loser};
+}
+
 /* ---------- le laser ----------
    Une vie perdue est brûlée par un rayon rouge ; à la dernière, le nom du joueur est tranché en biais.
    Tout se passe sur un calque posé par-dessus l'écran ; toucher l'écran accélère. */
 const fx=document.createElement("div");fx.id="fx";document.body.appendChild(fx);let fxOn=false,fast=1,zapOn=false;
-fx.addEventListener("pointerdown",e=>{e.stopPropagation();fast=4;document.getAnimations().forEach(a=>{if(fx.contains(a.effect?.target))a.playbackRate=4})});
+fx.addEventListener("pointerdown",e=>{e.stopPropagation();fast=4;SON.coupe();document.getAnimations().forEach(a=>{if(fx.contains(a.effect?.target))a.playbackRate=4})});
 const fw=ms=>new Promise(r=>{let l=ms,t=performance.now();const f=()=>{const n=performance.now();l-=(n-t)*fast;t=n;l<=0?r():setTimeout(f,12)};f()});
 const fxStart=()=>{fxOn=true;fast=1;fx.className="on";fx.innerHTML=""};
 const ctr=(e,w)=>{const r=e.getBoundingClientRect();return [r.left+r.width/2,r.top+r.height/2,r.width/(w||r.width)]};
@@ -1728,8 +2007,8 @@ const add=(html)=>{fx.insertAdjacentHTML("beforeend",html);return fx.lastElement
 function beam(x,y,{ms=420,x0=x,w=5}={}){const b=add(`<div class="zl" style="left:${x0}px;top:0;width:${w}px;margin-left:${-w/2}px;height:${Math.hypot(x-x0,y)}px;rotate:${-Math.atan2(x-x0,y)}rad"></div>`);b.animate([{transform:"scaleX(0)",opacity:1},{transform:"scaleX(1.7)",offset:.18},{transform:"scaleX(1)",offset:.6},{transform:"scaleX(0)",opacity:.4}],{duration:ms,fill:"both"})}
 /* le point rouge hésite avant de tirer */
 async function aim(P0,ms,x0){const d=add('<div class="zdot"></div>'),r=add('<div class="zray"></div>');const n=P0.length,e="ease-in-out";
-  d.animate(P0.map(p=>({transform:`translate(${p[0]}px,${p[1]}px)`,easing:e})),{duration:ms,fill:"both"}).playbackRate=fast;
-  r.style.height="100px";r.animate(P0.map(([x,y])=>({transform:x0==null?`translateX(${x}px) scaleY(${y/100})`:`translateX(${x0}px) rotate(${-Math.atan2(x-x0,y)}rad) scaleY(${Math.hypot(x-x0,y)/100})`,easing:e})),{duration:ms,fill:"both"}).playbackRate=fast;await fw(ms);d.remove();r.remove()}
+  d.animate(P0.map((p,i)=>({transform:`translate(${p[0]}px,${p[1]}px) scale(${.7+.6*i/(n-1)})`,easing:e})),{duration:ms,fill:"both"}).playbackRate=fast;
+  r.style.height="100px";r.animate(P0.map(([x,y],i)=>({opacity:.35+.65*i/(n-1),transform:x0==null?`translateX(${x}px) scaleY(${y/100})`:`translateX(${x0}px) rotate(${-Math.atan2(x-x0,y)}rad) scaleY(${Math.hypot(x-x0,y)/100})`,easing:e})),{duration:ms,fill:"both"}).playbackRate=fast;await fw(ms);d.remove();r.remove()}
 /* façons de viser le point de vie (x, y) dans la carte R : [chemin du point rouge, durée moyenne] */
 const AIMS=[
   (x,y,R)=>[[[R.left+20,y-26],[R.right-24,y+10],[x+26,y-12]],1000],                                  /* balaie la carte */
@@ -1740,16 +2019,16 @@ const AIMS=[
 /* façons de tirer : un coup, deux coups secs, un gros coup chargé */
 const SHOTS=["un","un","deux","gros"];let lastAim=-1;
 async function shoot(x,y,x0,kind){
-  if(kind==="deux"){beam(x,y,{ms:170,x0,w:3});burst(x,y,6);buzz(35);await fw(rand(150,210))}
+  if(kind==="deux"){SON.joue("petit",{v:.6,garde:1});await fw(SON.retard());beam(x,y,{ms:170,x0,w:3});burst(x,y,6);buzz(35);await fw(rand(190,240))}
+  SON.joue("tir",{garde:1});await fw(SON.retard());
   beam(x,y,kind==="gros"?{ms:560,x0,w:10}:{ms:420,x0});zflash();buzz(kind==="gros"?[160,40,160]:[90,40,120]);burst(x,y,kind==="gros"?26:16);
 }
 async function zap(L){
   fxStart();const p=P(L.loser),W=innerWidth,H=innerHeight,dot=app.querySelector(".lost1 .lost"),burn=()=>{fx.querySelector(".lost")?.classList.add("brule");dot?.classList.add("brule")};
   if(dot){const [x,y]=ctr(dot),R=app.querySelector(".lost1").getBoundingClientRect();
-    /* jamais deux fois de suite la même visée ; durée qui varie de 15 % ; rayon en biais une fois sur trois */
-    let a=Math.floor(Math.random()*AIMS.length);if(a===lastAim)a=(a+1)%AIMS.length;lastAim=a;
-    const [path,ms]=AIMS[a](x,y,R),x0=Math.random()<.34?(Math.random()<.5?rand(0,W*.15):rand(W*.85,W)):undefined;
-    await aim([...path,[x,y],[x,y]],(p.lives<=0?ms+350:ms)*rand(.85,1.15),x0);await shoot(x,y,x0,SHOTS[Math.floor(Math.random()*SHOTS.length)]);burn();
+    /* la charge monte pendant la visée, le laser disparaît, vrai silence, puis tout part d'un coup ; rayon en biais une fois sur trois */
+    const c=coup&&coup.loser===L.loser?coup:prepareTir(L.loser);coup=null;const [path]=AIMS[c.a](x,y,R),x0=Math.random()<.34?(Math.random()<.5?rand(0,W*.15):rand(W*.85,W)):undefined;
+    SON.joue("charge");await fw(SON.retard());await aim([...path,[x,y],[x,y]],c.ms,x0);await fw(Math.max(0,REGL.silence-SON.retard()));await shoot(x,y,x0,c.kind);burn();
     app.querySelector(".lost1").animate([0,-7,6,-4,2,0].map(v=>({translate:`${v}px 0`})),{duration:340});await fw(p.lives<=0?800:380)}
   if(p.lives<=0){await cutName(L.loser);fx.innerHTML=""}
   /* la fumée finit de monter pendant que la phrase arrive */
@@ -1768,10 +2047,10 @@ async function cutName(i){
     const l=h/2+sl,rr=h/2-sl,P2=(o)=>`polygon(-20% ${l+o}px,120% ${rr+o}px`;a.style.clipPath=`polygon(-20% -200px,120% -200px,120% ${rr}px,-20% ${l}px)`;b.style.clipPath=`polygon(-20% ${l}px,120% ${rr}px,120% 400px,-20% 400px)`;
     [a,b].forEach(e=>{const t=e.querySelector(".hot");t.style.clipPath=`polygon(-20% ${l-4}px,120% ${rr-4}px,120% ${rr+4}px,-20% ${l+4}px)`;t.style.opacity=0});await fw(620);
     const an=Math.atan2((rr-l),W*1.4),deg=an*180/Math.PI,Lg=Math.hypot(W*1.4,rr-l);
-    const guide=hotLine(`left:-20%;top:${y-h/2+l}px;width:${Lg}px;height:1.5px;transform-origin:0 50%;rotate:${deg}deg;background:#ff2a2a;opacity:0`);ap(guide,[{opacity:0},{opacity:.8,offset:.2},{opacity:.2,offset:.35},{opacity:.9,offset:.55},{opacity:.3,offset:.7},{opacity:1}],520);await fw(520);guide.remove();
+    const guide=hotLine(`left:-20%;top:${y-h/2+l}px;width:${Lg}px;height:1.5px;transform-origin:0 50%;rotate:${deg}deg;background:#ff2a2a;opacity:0`);SON.joue("charge2",{v:.8});await fw(SON.retard());ap(guide,[{opacity:0},{opacity:.8,offset:.2},{opacity:.2,offset:.35},{opacity:.9,offset:.55},{opacity:.3,offset:.7},{opacity:1}],520);await fw(520);guide.remove();await fw(Math.max(0,REGL.silence*.6-SON.retard()));SON.joue("tranche",{garde:1});await fw(SON.retard());
     const c=hotLine(`left:-20%;top:${y-h/2+l-3}px;width:${Lg}px;height:6px;transform-origin:0 50%;rotate:${deg}deg`);ap(c,[{clipPath:"inset(-60px 100% -60px 0)"},{clipPath:"inset(-60px 0 -60px 0)",offset:.4},{clipPath:"inset(-60px 0 -60px 0)",transform:"scaleY(0)"}],380,{easing:"cubic-bezier(.5,0,.6,1)"});await fw(150);zflash();buzz([40,30,200]);
     for(let k=1;k<6;k++)burst(W*k/6,y-h/2+l+(rr-l)*(k/6+.14)/1.0,6);[a,b].forEach(e=>ap(e.querySelector(".hot"),[{opacity:1,color:"#fff",textShadow:"0 0 20px #ff8a3a"},{opacity:1,color:"#ffb03a",offset:.25},{opacity:1,color:"#ff3b14",offset:.6},{opacity:.9,color:"#4a130a",textShadow:"none"}],1900));
-    await fw(260);const dx=30,dy=dx*Math.tan(an);ap(a,[{transform:"none"},{transform:`translate(${dx}px,${dy-13}px)`}],900,{easing:"cubic-bezier(.15,.8,.25,1)"});ap(b,[{transform:"none"},{transform:`translate(${-dx}px,${-dy+13}px)`}],900,{easing:"cubic-bezier(.15,.8,.25,1)"});await fw(750);end(y+h*.5+50);await fw(1900);
+    await fw(260);const dx=30,dy=dx*Math.tan(an);ap(a,[{transform:"none"},{transform:`translate(${dx}px,${dy-13}px)`}],900,{easing:"cubic-bezier(.15,.8,.25,1)"});ap(b,[{transform:"none"},{transform:`translate(${-dx}px,${-dy+13}px)`}],900,{easing:"cubic-bezier(.15,.8,.25,1)"});await fw(750);SON.joue("perdu",{v:.55});await fw(SON.retard());end(y+h*.5+50);await fw(1900);
   fx.querySelectorAll(".zf,.sp,.zsm,.zdot,.zl,.zhl").forEach(e=>e.remove());[...fx.children].forEach(e=>e.animate([{opacity:1},{opacity:0}],{duration:240,fill:"forwards"}));await fw(230)}
 /* ================= LA BOÎTE ================= */
 const ed=(x,s,k)=>`<span class="d ${s?"seul":""}" style="--k:${k}" role="img" aria-label="dé ${x}">${[1,2,3,4,5,6,7,8,9].map(n=>`<i class="${PIPS[x-1].includes(n)?"on":""}"></i>`).join("")}</span>`;
@@ -1796,32 +2075,38 @@ const set=(e,x,y,s=1,r=0)=>{e._p=[x,y,s,r];e.style.transform=tx(e,x,y,s,r);retur
 function go(e,x,y,s=1,ms=400,o={}){const a=e.style.transform;set(e,x,y,s,o.r||0);const k=[{transform:a}];if(o.via)k.push({transform:tx(e,...o.via),offset:o.at||.5});k.push({transform:e.style.transform});
   const n=e.animate(k,{duration:ms,delay:o.d||0,easing:o.e||"cubic-bezier(.4,.05,.2,1)",fill:"backwards"});n.playbackRate=fast;return n.finished.catch(()=>{})}
 async function fxEnd(){app.classList.remove("fxh","pre");await wait(190);fx.innerHTML="";fx.className="";fxOn=false;armHint()}
+/* le faisceau traverse les 5 dés à vitesse constante : 9 temps égaux, dé, trou, dé, trou… (même calcul dans gravure()) */
+const GRAVE_MS=820;
 const inBox=k=>innerWidth/2+(k-2)*bW()*.158,/* seul le texte change : les dés gravés ne bougent jamais */
 swap=async(e,p,v,cls)=>{const l=e.firstElementChild,a=l.querySelector(".lb"),b=l.querySelector(".lt");l.classList.add("swap");await fw(150);l.className="L2 "+cls+" swap";a.innerHTML="";b.innerHTML=lidTxt(p,v,"prev");void l.offsetWidth;l.classList.remove("swap")};
-async function engrave(e){const l=e.firstElementChild,a=l.querySelector(".ad"),b=a.querySelector(".beam"),n=l.querySelector(".nomc"),q=[...a.querySelectorAll(".d")],k=[];l.classList.remove("blank");a.classList.add("on");
-  q.forEach(d=>k.push({left:d.offsetLeft+"px",opacity:1},{left:d.offsetLeft+d.offsetWidth+"px",opacity:1}));b.animate(k,{duration:820,easing:"linear"}).playbackRate=fast;n.animate([{opacity:0},{opacity:1}],{duration:260,delay:760,fill:"backwards"}).playbackRate=fast;await fw(1080)}
+async function engrave(e){const l=e.firstElementChild,a=l.querySelector(".ad"),b=a.querySelector(".beam"),n=l.querySelector(".nomc"),q=[...a.querySelectorAll(".d")],k=[];SON.joue("gravure");await fw(SON.retard());l.classList.remove("blank");a.classList.add("on");
+  q.forEach(d=>k.push({left:d.offsetLeft+"px",opacity:1},{left:d.offsetLeft+d.offsetWidth+"px",opacity:1}));b.animate(k,{duration:GRAVE_MS,easing:"linear"}).playbackRate=fast;n.animate([{opacity:0},{opacity:1}],{duration:260,delay:760,fill:"backwards"}).playbackRate=fast;await fw(1080)}
 async function rollFx(){
   const W=bW(),H=bH(),lidH=app.querySelector(".fb .L2").outerHTML.replace(/<button/,"<div").replace(/<\/button>/,"</div>");render();app.classList.add("pre");
   const B=ctr(app.querySelector(".fb"),W),T=[...app.querySelectorAll(".real .dw")].map(e=>[...ctr(e),e.offsetWidth]);fxStart();
   const box=set(mk(BOX,1),B[0],B[1]),lid=set(mk(lidH,6),B[0],B[1]);
   /* on secoue la boîte ; le couvercle suit avec un petit retard, comme s'il était cogné de l'intérieur */
   const sh=[[0,0,0],[-20,-9,-4],[19,-15,4.5],[-21,-6,-4.5],[20,-17,5],[-18,-7,-4],[16,-13,3.5],[-9,-5,-2],[4,-2,1],[0,0,0]],rk=j=>sh.map(([x,y,a])=>({translate:`${x}px ${y-(x&&j?5:0)}px`,rotate:a*(j?.86:1)+"deg",easing:"ease-in-out"}));
-  buzz([28,72,28,72,28,72,28,72,28,72,20]);[box,lid].forEach((e,j)=>e.animate(rk(j),{duration:980,delay:j*28}).playbackRate=fast);await fw(1040);
-  go(lid,B[0],B[1]+44,1,210,{e:"cubic-bezier(.2,.8,.3,1)"});await fw(130);
-  await Promise.all(S.real.map((v,k)=>go(set(mk(die(v),3,T[k][3],T[k][3]),inBox(k),B[1]+20,.85),T[k][0],T[k][1],1,430,{d:k*45,e:"cubic-bezier(.25,.8,.3,1)"})));
-  buzz(25);await go(lid,B[0],B[1],1,240,{e:"cubic-bezier(.4,0,.5,1)"});const l=lid.firstElementChild;l.classList.add("swap");await fw(150);lid.innerHTML=lockLid();lid.firstElementChild.classList.add("neuf");await fw(420);fxEnd();
+  buzz([28,72,28,72,28,72,28,72,28,72,20]);[box,lid].forEach((e,j)=>e.animate(rk(j),{duration:980,delay:j*28}).playbackRate=fast);
+  /* à chaque changement de sens, un ou deux dés cognent la boîte, étouffés par le couvercle */
+  for(let j=1;j<9;j++){const f=[0,.5,.6,.65,.7,.65,.55,.4,.25][j],q=Math.floor(rand(0,5));SON.de(q,f,{d:j*980/9,bas:620});if(j<8)SON.de(q+2,f*.55,{d:j*980/9+rand(18,42),bas:620})}
+  await fw(1040);
+  go(lid,B[0],B[1]+44,1,210,{e:"cubic-bezier(.2,.8,.3,1)"});await fw(130);S.real.forEach((_,k)=>SON.de(k,.8,{d:k*80+265}));
+  await Promise.all(S.real.map((v,k)=>go(set(mk(die(v),3,T[k][3],T[k][3]),inBox(k),B[1]+20,.85),T[k][0],T[k][1],1,430,{d:k*80,e:"cubic-bezier(.25,.8,.3,1)"})));
+  buzz(25);await go(lid,B[0],B[1],1,240,{e:"cubic-bezier(.4,0,.5,1)"});SON.boite(.7);const l=lid.firstElementChild;l.classList.add("swap");await fw(150);lid.innerHTML=lockLid();lid.firstElementChild.classList.add("neuf");await fw(420);fxEnd();
 }
 /* annoncer : dés dans la boîte, couvercle neuf qui monte du bas, gravure, départ vers la table */
 async function sayIt(){
   const q=s=>app.querySelector(s),W=bW(),H=bH(),z=q(".zone,.zone0"),first=S.roundStart,Z=z?ctr(z,W):[innerWidth/2,innerHeight*.6,1],pv=q(".prevann"),B=Z;
   const D=[...app.querySelectorAll(".real .dw")].map((e,i)=>{const [x,y]=ctr(e),w=e.offsetWidth;return {v:S.real[i],x,y,w}});
-  fxStart();const box=set(mk(BOX,1),...Z);box.animate([{opacity:z&&drawerOpen?0:1},{opacity:1}],{duration:200});
+  SON.graver(S.ann);fxStart();const box=set(mk(BOX,1),...Z);box.animate([{opacity:z&&drawerOpen?0:1},{opacity:1}],{duration:200});
   const old=pv?set(mk(lidHTML(S.from,S.prev,"prev"),5),...ctr(pv,W)):null,lock=first?set(mk(q(".fb .L2").outerHTML,6),...Z):null;
   const E=D.map(d=>set(mk(die(d.v),3,d.w,d.w),d.x,d.y));app.classList.add("pre");setT(0,true);
   if(lock){lock.style.zIndex=9;go(lock,B[0],-H,1.04,520,{e:"cubic-bezier(.5,0,.8,.5)"});await fw(330)}
+  E.forEach((_,k)=>SON.de(k,.42,{d:k*60+330}));
   await Promise.all(E.map((e,k)=>go(e,inBox(k),B[1]+rand(-.14,.14)*H,.8,400,{d:k*60,r:rand(-20,20),e:"cubic-bezier(.35,.1,.3,1)"})));
   const lid=set(mk(lidHTML(S.cur,S.ann,"now","blank up"),7),B[0],innerHeight+H*.6);await go(lid,B[0],B[1]-10,1.03,430,{e:"cubic-bezier(.2,.7,.3,1)"});
-  await go(lid,B[0],B[1],1,130,{e:"ease-in"});lid.firstElementChild.classList.remove("up");buzz(25);E.forEach(e=>e.remove());await engrave(lid);
+  await go(lid,B[0],B[1],1,130,{e:"ease-in"});lid.firstElementChild.classList.remove("up");buzz(25);SON.boite(.75);E.forEach(e=>e.remove());await engrave(lid);
   A.confirm0();render();app.classList.add("fxh");const c=q("#cb"),o=q(".old");
   if(c){const [x,y]=ctr(c);if(old&&o){old.style.zIndex=0;old.firstElementChild.className="L2 prev beh";go(old,...ctr(o,W),520)}await Promise.all([go(box,x,y,1,520),go(lid,x,y,1,520)])}
   else fx.classList.add("out");
@@ -1840,12 +2125,13 @@ async function openIt(){
   app.classList.add("fxh");
   const pv=ctr(q(".prevann"),W),z=ctr(q(".zone")),T=[...app.querySelectorAll(".real .dw")].map(e=>[...ctr(e),e.offsetWidth]);
   fxStart();const box=set(mk(BOX,1),M,-H),lid=set(mk(lidHTML(S.from,S.prev,"now"),9),M,-H);
-  await Promise.all([box,lid].map(e=>go(e,M,my,1,560,{e:"cubic-bezier(.2,.8,.3,1)"})));buzz(20);await fw(160);
+  await Promise.all([box,lid].map(e=>go(e,M,my,1,560,{e:"cubic-bezier(.2,.8,.3,1)"})));buzz(20);SON.boite(.6);await fw(160);
   const E=S.real.map((v,k)=>set(mk(die(v),3,T[k][3],T[k][3]),inBox(k),my+rand(-.14,.14)*H,.8,rand(-20,20)));
   lid.firstElementChild.classList.add("up");await go(lid,M,my-H*.16,1.1,230,{e:"ease-out"});
   await go(lid,M,H*.62,1.06,470,{e:"cubic-bezier(.45,0,.2,1)"});
   swap(lid,S.from,S.prev,"prev");const dy=z[1]-my;
   await Promise.all([go(lid,...pv,430),go(box,z[0],z[1],1,430),...E.map(e=>go(e,e._p[0],e._p[1]+dy,.8,430,{r:e._p[3]}))]);lid.style.zIndex=0;
+  E.forEach((_,k)=>SON.de(k,.55,{d:k*70+385}));
   await Promise.all(E.map((e,k)=>go(e,T[k][0],T[k][1],1,430,{d:k*70,via:[(e._p[0]+T[k][0])/2,Math.min(e._p[1],T[k][1])-14,1.08,0],at:.6})));
   fxEnd();
 }
@@ -1895,9 +2181,9 @@ async function runBox(L){
     const st=L.plan[n],k=L.col[st.k],v=L.real[st.i],big=st.sealed;
     if(big){
       glow(k,true);buzz([15,150,15,150,15]);await hold(nose?900:1700);
-      if(nose){place(k,v,"nez");await hold(1500)}
-      place(k,v,nose?"surgit":"up");nose=!nose;buzz(40);await hold(420);glow(k,false);
-    }else{await hold(n?170:60);place(k,v,"up");await hold(380)}
+      if(nose){place(k,v,"nez");[960,1080,1200].forEach((d,j)=>SON.de(j,.16,{d}));await hold(1500)}
+      place(k,v,nose?"surgit":"up");SON.de(4,.95,{d:nose?300:390});nose=!nose;buzz(40);await hold(420);glow(k,false);
+    }else{await hold(n?170:60);place(k,v,"up");SON.de(n,.6,{d:390});await hold(380)}
     revealN=n+1;paintB(L);
   }
   await hold(250);if(S.last!==L||L.done||S.phase!=="reveal")return;
