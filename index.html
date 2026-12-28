@@ -1841,14 +1841,16 @@ function unDe(p, opt) {
   return finir(o, .6);
 }
 
-/* ---------- Boutons : un contact de néon, sec et feutré ; la note ne glisse jamais, sinon ça fait jouet ----------
-   f : hauteur du bourdon ; t : durée ; c : clarté du contact ; deux : second contact après tant de secondes */
+/* ---------- Boutons : un tube de néon qui s'allume un instant ----------
+   Pas de choc au départ (sinon ça fait percussion) et pas de note qui glisse (sinon ça fait jouet).
+   f : hauteur du bourdon ; t : durée ; c : clarté ; deux : il se rallume après tant de secondes */
 function bouton(p, opt) {
-  const o = piste(opt.t + (opt.deux || 0) + .08);
+  const o = piste(opt.t + (opt.deux || 0) + .1);
   [0, opt.deux].forEach((t0, k) => { if (k && !t0) return;
-    const i0 = t0 * SR | 0, s1 = scie(), s2 = scie(), F = filtre(.8), B = filtre(1.2), n = opt.t * SR, v = k ? .8 : 1;
+    const i0 = t0 * SR | 0, s1 = scie(), s2 = scie(), V = onde(), a = onde(), b = onde(), F = filtre(1.3), n = opt.t * SR, m = .009 * SR;
     for (let i = 0; i0 + i < o.n; i++) {
-      const e = Math.min(1, i / 60) * Math.exp(-i / n * 3.5), y = F(s1(opt.f) * .5 + s2(opt.f * 2.01) * .4, 1300 + opt.c * Math.exp(-i / (.014 * SR))).bas * e + B(bruit(), 1900).bande * Math.exp(-i / (.0022 * SR)) * .5; o.L[i0 + i] += y * v; o.R[i0 + i] += y * v;
+      const e = (i < m ? .5 - .5 * Math.cos(Math.PI * i / m) : 1) * (i < n * .45 ? 1 : Math.exp(-(i - n * .45) / (n * .28)));
+      const y = (Math.tanh(F(s1(opt.f) * .5 + s2(opt.f * 2.012) * .45, opt.c * (.55 + .45 * e)).bas * 1.9) * (1 - .45 * (.5 + .5 * V(58))) + (a(opt.f * 12) + b(opt.f * 12.09)) * .07) * e; o.L[i0 + i] += y; o.R[i0 + i] += y;
     } });
   return finir(o, .3, 1.1);
 }
@@ -1857,10 +1859,12 @@ function bouton(p, opt) {
 function lame(opt) {
   const o = piste(opt.duree + .3), s1 = scie(), s2 = scie(), s3 = scie(), s4 = scie(), V = onde(), w = onde(), FL = filtre(1.1), FR = filtre(1.1), n = opt.duree * SR;
   for (let i = 0; i < n; i++) {
-    const c = Math.pow(Math.sin(Math.PI * i / n), 2), f = 74 * (1 + .3 * c), am = 1 - (.8 - .25 * c) * (.5 + .5 * V(19 + 17 * c)), co = 320 + 3000 * Math.pow(c, 1.4), dr = 1.2 + 2 * c, b = s3(f * 2.003) * .45, h = w(f * 12) * .05 * c;
+    const c = Math.pow(Math.sin(Math.PI * i / n), 2), f = 74 * (1 + .3 * c), am = 1 - (.8 - .25 * c) * (.5 + .5 * V(28 + 16 * c)), co = 320 + 3000 * Math.pow(c, 1.4), dr = 1.2 + 2 * c, b = s3(f * 2.003) * .45, h = w(f * 12) * .05 * c;
     o.L[i] = (Math.tanh(FL(s1(f) * .55 + s2(f * 1.006) * .3 + b, co).bas * dr) + h) * am * c; o.R[i] = (Math.tanh(FR(s4(f) * .55 + s2(f * .994) * .3 + b, co).bas * dr) + h) * am * c;
   }
-  resonance(o, .12, 1.1);
+  /* il traverse de gauche à droite, comme la coupe */
+  for (let i = 0; i < n; i++) { const x = i / n * 1.2 - .6; o.L[i] *= 1 - Math.max(0, x); o.R[i] *= 1 + Math.min(0, x); }
+  resonance(o, .1, 1.1);
   return finir(o, .85);
 }
 
@@ -1979,9 +1983,9 @@ const REGL={
   grave:{asperite:50,valeurs:50,hauteur:50,gresillement:50,eclat:50,resonance:25},
   laser:{puissance:50,hauteur:50,gresillement:50,resonance:35}};
 /* sons des boutons, réglages de bouton() */
-const BOUTONS={touche:{f:130,t:.03,c:1500},valide:{f:165,t:.05,c:2600},retour:{f:98,t:.04,c:900},oui:{f:165,t:.03,c:2200},non:{f:98,t:.03,c:900},menteur:{f:82,t:.07,c:2400,deux:.075}};
+const BOUTONS={touche:{f:120,t:.07,c:2300},valide:{f:150,t:.11,c:3400},retour:{f:100,t:.09,c:1500},oui:{f:150,t:.08,c:3000},non:{f:100,t:.08,c:1400},menteur:{f:90,t:.1,c:3200,deux:.12}};
 /* nom tranché : durée de la cloche en ms ; son sommet tombe sur l'éclair de la coupe */
-const LAME_MS=1340;
+const LAME_MS=700;
 const SON=(()=>{
   let C=null,G=null,W=null,direct=null,num=0;const tampon={},ajour={},dem={},encours=new Set(),retard={};
   const ok=()=>soundOn&&C&&C.state==="running";
@@ -2022,7 +2026,7 @@ const SON=(()=>{
     /* un dé tombe et rebondit, comme dans le labo ; rend les chocs [ms, force], pour l'image et la vibration */
     tombe(k,d){let f=rand(.88,1),trou=rand(115,150),t=d;const rest=.42*rand(.92,1.08),L=[];for(let b=0;b<4&&f>.06;b++){L.push([t,f]);t+=trou*rand(.88,1.12);trou*=rest+.16;f*=rest}
       for(let b=0,n=Math.round(rand(1,2.4)),g=rand(50,70);b<n;b++){L.push([t,rand(.07,.12)]);t+=g;g*=.9}L.forEach(([d,f])=>this.de(k,f,{d}));return L},
-    bouton(k){joue("b"+k,{v:1.1,h:rand(.985,1.015),garde:1})},
+    bouton(k){joue("b"+k,{v:.68,h:rand(.985,1.015),garde:1})},
     boite(f=1,o={}){joue("boite",{...o,v:f})},
     graver(v){const h=analyse(v);
       fabrique(["gravure"],["gravure",REGL.gravure,REGL.grave,{duree:GRAVE_MS/1000,main:sortHand(v).map(x=>[x,lone(h,x)?1:0])}])},
@@ -2105,9 +2109,10 @@ async function cutName(i){
     const l=h/2+sl,rr=h/2-sl,P2=(o)=>`polygon(-20% ${l+o}px,120% ${rr+o}px`;a.style.clipPath=`polygon(-20% -200px,120% -200px,120% ${rr}px,-20% ${l}px)`;b.style.clipPath=`polygon(-20% ${l}px,120% ${rr}px,120% 400px,-20% 400px)`;
     [a,b].forEach(e=>{const t=e.querySelector(".hot");t.style.clipPath=`polygon(-20% ${l-4}px,120% ${rr-4}px,120% ${rr+4}px,-20% ${l+4}px)`;t.style.opacity=0});await fw(620);
     const an=Math.atan2((rr-l),W*1.4),deg=an*180/Math.PI,Lg=Math.hypot(W*1.4,rr-l);
-    const guide=hotLine(`left:-20%;top:${y-h/2+l}px;width:${Lg}px;height:1.5px;transform-origin:0 50%;rotate:${deg}deg;background:#ff2a2a;opacity:0`);SON.joue("lame");await fw(SON.retard());buzzCloche(LAME_MS);ap(guide,[{opacity:0},{opacity:.8,offset:.2},{opacity:.2,offset:.35},{opacity:.9,offset:.55},{opacity:.3,offset:.7},{opacity:1}],520);await fw(520);guide.remove();const c=hotLine(`left:-20%;top:${y-h/2+l-3}px;width:${Lg}px;height:6px;transform-origin:0 50%;rotate:${deg}deg`);ap(c,[{clipPath:"inset(-60px 100% -60px 0)"},{clipPath:"inset(-60px 0 -60px 0)",offset:.4},{clipPath:"inset(-60px 0 -60px 0)",transform:"scaleY(0)"}],380,{easing:"cubic-bezier(.5,0,.6,1)"});await fw(150);zflash();
+    const guide=hotLine(`left:-20%;top:${y-h/2+l}px;width:${Lg}px;height:1.5px;transform-origin:0 50%;rotate:${deg}deg;background:#ff2a2a;opacity:0`);SON.joue("lame");await fw(SON.retard());buzzCloche(LAME_MS);/* une seule courbe pour tout : le trait s'allume pendant la montée, l'éclair de la coupe tombe au sommet (LAME_MS/2), les moitiés glissent pendant la descente */
+    ap(guide,[{opacity:0},{opacity:1}],LAME_MS/2-150,{easing:"ease-in"});await fw(LAME_MS/2-150);guide.remove();const c=hotLine(`left:-20%;top:${y-h/2+l-3}px;width:${Lg}px;height:6px;transform-origin:0 50%;rotate:${deg}deg`);ap(c,[{clipPath:"inset(-60px 100% -60px 0)"},{clipPath:"inset(-60px 0 -60px 0)",offset:.4},{clipPath:"inset(-60px 0 -60px 0)",transform:"scaleY(0)"}],380,{easing:"cubic-bezier(.5,0,.6,1)"});await fw(150);zflash();
     for(let k=1;k<6;k++)burst(W*k/6,y-h/2+l+(rr-l)*(k/6+.14)/1.0,6);[a,b].forEach(e=>ap(e.querySelector(".hot"),[{opacity:1,color:"#fff",textShadow:"0 0 20px #ff8a3a"},{opacity:1,color:"#ffb03a",offset:.25},{opacity:1,color:"#ff3b14",offset:.6},{opacity:.9,color:"#4a130a",textShadow:"none"}],1900));
-    await fw(260);const dx=30,dy=dx*Math.tan(an);ap(a,[{transform:"none"},{transform:`translate(${dx}px,${dy-13}px)`}],900,{easing:"cubic-bezier(.15,.8,.25,1)"});ap(b,[{transform:"none"},{transform:`translate(${-dx}px,${-dy+13}px)`}],900,{easing:"cubic-bezier(.15,.8,.25,1)"});await fw(750);end(y+h*.5+50);await fw(1900);
+    await fw(40);const dx=30,dy=dx*Math.tan(an);ap(a,[{transform:"none"},{transform:`translate(${dx}px,${dy-13}px)`}],900,{easing:"cubic-bezier(.15,.8,.25,1)"});ap(b,[{transform:"none"},{transform:`translate(${-dx}px,${-dy+13}px)`}],900,{easing:"cubic-bezier(.15,.8,.25,1)"});await fw(900);end(y+h*.5+50);await fw(1900);
   fx.querySelectorAll(".zf,.sp,.zsm,.zdot,.zl,.zhl").forEach(e=>e.remove());[...fx.children].forEach(e=>e.animate([{opacity:1},{opacity:0}],{duration:240,fill:"forwards"}));await fw(230)}
 /* ================= LA BOÎTE ================= */
 const ed=(x,s,k)=>`<span class="d ${s?"seul":""}" style="--k:${k}" role="img" aria-label="dé ${x}">${[1,2,3,4,5,6,7,8,9].map(n=>`<i class="${PIPS[x-1].includes(n)?"on":""}"></i>`).join("")}</span>`;
