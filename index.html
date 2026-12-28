@@ -1839,6 +1839,8 @@ function gresille() {
    Chaque dé s'entend selon sa valeur : le tube mord à chaque colonne de points que le faisceau traverse. */
 const COLS = [[0, 1, 0], [1, 0, 1], [1, 1, 1], [2, 0, 2], [2, 1, 2], [3, 0, 3]];
 const TUBES = {
+  /* continu d'un bout à l'autre : il grince, il saute, il se rallume. Un tube ne se tait pas entre deux dés, sinon on croit entendre des dés. */
+  defectueux: { f: 100, bas: 900, haut: 2300, sat: 2, chant: .07, rug: .6, vit: 55, mord: .8, gres: 1.2, trou: .72, coupe: 0, arc: 0, grince: .5 },
   capricieux: { f: 100, bas: 600, haut: 1900, sat: 2, chant: .045, rug: .45, vit: 70, mord: .7, gres: 1, trou: .16, coupe: .5, arc: 0 },
   rugueux: { f: 92, bas: 480, haut: 1700, sat: 2.6, chant: .015, rug: 1, vit: 42, mord: .8, gres: 1.5, trou: .1, coupe: .35, arc: 0 },
   morsure: { f: 104, bas: 340, haut: 2700, sat: 1.9, chant: .03, rug: .4, vit: 80, mord: 1.7, gres: .8, trou: .12, coupe: .3, arc: 0 },
@@ -1846,15 +1848,17 @@ const TUBES = {
 };
 function gravure(v, p, opt) {
   const N = TUBES[v], main = opt.main || [[4, 0], [4, 0], [4, 0], [6, 1], [1, 1]], duree = opt.duree, pas = duree / 9, H = mult(p.hauteur, 2), E = mult(p.eclat, 2.6), G = p.gresillement / 50 * N.gres, A = p.asperite / 50 * N.rug, V = p.valeurs / 50;
-  const o = piste(duree + .5 + p.resonance / 100 * .8), s1 = scie(), s2 = scie(), s3 = scie(), w1 = onde(), w2 = onde(), F = filtre(1.2), Z = gresille();
+  const o = piste(duree + .5 + p.resonance / 100 * .8), s1 = scie(), s2 = scie(), s3 = scie(), w1 = onde(), w2 = onde(), F = filtre(1.2), Z = gresille(), s4 = scie(), FG = filtre(3.5), CO = opt.coupes || [];
   /* un caractère par dé : plus il y a de points, plus c'est chargé ; les dés seuls, plus petits, sont plus légers */
   const D = main.map(([x, seul], k) => { const a = 2 * k * pas; return { a, b: a + pas, c: COLS[x - 1], ton: Math.pow(2, ((3.5 - x) * 1.5 * V + (seul ? 2.5 * V : 0) + entre(-.5, .5)) / 12), force: (1 + (x - 3.5) * .07 * V) * (seul ? 1 - .22 * Math.min(1, V) : 1), coupes: [] }; });
   /* il flanche : petites coupures irrégulières, jamais les mêmes */
   D.forEach(d => { const n = Math.round(entre(0, 2.4) * N.coupe * (.4 + .6 * p.asperite / 50)); for (let i = 0; i < n; i++) { const a = d.a + pas * entre(.12, .85); d.coupes.push([a, a + entre(.004, .011)]); } });
-  let hum = 0, mord = 0, rl = 0, rc = 0, rn = 0, ton = D[0].ton, saut = 1, sn = 0;
+  let hum = 0, mord = 0, rl = 0, rc = 0, rn = 0, ton = D[0].ton, saut = 1, sn = 0, gf = 1700, gc = 1700, gn = 0;
   for (let i = 0; i < o.n; i++) {
     const t = i / SR, k = Math.min(4, Math.floor(t / (2 * pas))), d = D[k], on = t >= d.a && t < d.b, x = (t - d.a) / pas;
     let cible = on ? d.force : t < duree ? N.trou : 0; if (on && d.coupes.some(q => t > q[0] && t < q[1])) cible *= .08;
+    /* coupures du tube défectueux : les mêmes que celles du faisceau à l'image */
+    if (N.grince && CO.some(q => t > q[0] && t < q[1])) cible *= .05;
     hum += (cible - hum) / ((cible > hum ? .0022 : .006) * SR);
     /* les colonnes de points */
     let m = 0; if (on) d.c.forEach((n, j) => { if (n) { const e = (x - (.22 + .28 * j)) / .085; m += Math.sqrt(n) * Math.exp(-e * e); } });
@@ -1867,9 +1871,13 @@ function gravure(v, p, opt) {
     let y = Math.tanh(F(s1(f) * .5 + s2(f * 2.004) * .42 + s3(f * 3.01) * .16, (N.bas + N.haut * Math.min(1.6, mord * N.mord * .8 + .25)) * E).bas * N.sat * (.75 + .5 * mord * N.mord)) * hum * relief * (.55 + .4 * Math.min(1.5, mord * N.mord));
     y += (w1(1480 * H * ton) + w2(1489 * H * ton) * .8) * N.chant * hum * E * (.5 + mord);
     y += Z(G * hum * (.35 + 1.1 * mord * N.mord), Math.sqrt(E));
+    /* le grincement : une note aiguë qui glisse et accroche */
+    if (N.grince) { if (--gn <= 0) { gn = SR * entre(.05, .13); gc = entre(1250, 2700) * H * Math.sqrt(d.ton); } gf += (gc - gf) / (.016 * SR); y += Math.tanh(FG(s4(gf), gf * 1.6).bas * 2.2) * N.grince * hum * (.25 + .75 * (1 - rl * Math.min(1, A * 1.4))) * Math.sqrt(E) * .55; }
     if (N.arc) y += bruit() * (rl > .72 ? .16 : 0) * hum * Math.sqrt(E) * A;
     const tete = borne(t / duree, 0, 1) * 1.1 - .55; o.L[i] += y * (1 - tete * .55); o.R[i] += y * (1 + tete * .55);
   }
+  /* il se rallume avec un petit claquement */
+  if (N.grince) CO.forEach(([, z]) => { souffle(o, z, 3400, 1.1, .006, .5, 0, "bande"); sonne(o, z, 2350 * H, .02, .12, 0); });
   D.forEach((d, k) => { const pan = k * .25 - .5; sonne(o, d.a, 3150 * Math.sqrt(H) * d.ton, .012, .1 * E, pan); sonne(o, d.a, 5230 * Math.sqrt(H) * d.ton, .007, .06 * E, pan);
     d.c.forEach((n, j) => { for (let r = 0; r < n; r++) souffle(o, d.a + pas * (.2 + .28 * j) + r * .0035, (1500 + 650 * r) * Math.sqrt(E * H), 1.4, .0035, .34 * N.mord * Math.sqrt(p.gresillement / 50 + .1), pan, "bande"); }); });
   resonance(o, p.resonance / 100 * .5, 1.05);
@@ -1929,8 +1937,8 @@ function tir(v, p, opt) {
 return (fam,v,p,opt)=>[].concat(fam==="de"?unDe(p,opt):fam==="gravure"?gravure(v,p,opt):tir(v,p,opt));
 }
 const REGL={
-  /* tubes possibles : capricieux, rugueux, morsure, arc ; tirs possibles : surcharge, emballe, gronde */
-  gravure:"rugueux",tir:"surcharge",
+  /* tubes possibles : defectueux, capricieux, rugueux, morsure, arc ; tirs possibles : surcharge, emballe, gronde */
+  gravure:"defectueux",tir:"surcharge",
   silence:350, /* ms entre la visée et le tir */
   volume:.85,
   de:{hauteur:50,eclat:37,feutre:46,ecart:21},boite:{hauteur:14,eclat:30,feutre:58,ecart:21},
@@ -1970,7 +1978,10 @@ const SON=(()=>{
     /* un dé tombe : k = lequel, f = force de 0 à 1 */
     de(k,f,o={}){const j=f>.72?0:f>.33?1:2;joue(`de${(k%NB_DES+NB_DES)%NB_DES}${j}`,{...o,v:Math.min(1,f*[1,1.5,2.4][j])*(o.v??1),h:rand(.96,1.04)})},
     boite(f=1,o={}){joue("boite",{...o,v:f})},
-    graver(v){const h=analyse(v);fabrique(["gravure"],["gravure",REGL.gravure,REGL.grave,{duree:GRAVE_MS/1000,main:sortHand(v).map(x=>[x,lone(h,x)?1:0])}])},
+    graver(v){const h=analyse(v);
+      /* le tube saute 4 ou 5 fois, jamais aux mêmes endroits */
+      coupes=[];let t=rand(.05,.11);while(t<GRAVE_MS/1000-.1){const l=rand(.018,.042);coupes.push([t,t+l]);t+=l+rand(.09,.2)}
+      fabrique(["gravure"],["gravure",REGL.gravure,REGL.grave,{duree:GRAVE_MS/1000,coupes:REGL.gravure==="defectueux"?coupes:[],main:sortHand(v).map(x=>[x,lone(h,x)?1:0])}])},
     /* on touche l'écran pour accélérer : tout ce qui est prévu s'arrête en douceur */
     coupe(){if(!C)return;const t=C.currentTime;encours.forEach(({s,g})=>{g.gain.setTargetAtTime(0,t,.02);try{s.stop(t+.12)}catch(e){}});encours.clear();for(const k in retard)delete retard[k]},
     dort(on){if(C)on?C.suspend().catch(()=>{}):C.resume().catch(()=>{})}};
@@ -1979,7 +1990,7 @@ const SON=(()=>{
 ["pointerup","click","keydown"].forEach(e=>addEventListener(e,()=>SON.ouvre(),true));
 document.addEventListener("visibilitychange",()=>SON.dort(document.hidden));
 /* le tir est décidé dès que « Menteur » est dit : ses sons ont toute la révélation pour se préparer */
-let coup=null;
+let coup=null;/* sauts du néon pendant la gravure, en secondes */let coupes=[];
 function prepareTir(loser){
   /* jamais deux fois de suite la même visée ; durée qui varie de 15 % */
   let a=Math.floor(Math.random()*AIMS.length);if(a===lastAim)a=(a+1)%AIMS.length;lastAim=a;
@@ -1987,7 +1998,7 @@ function prepareTir(loser){
   SON.fabrique(["charge","tir"],["tir",T,kind==="gros"?{...L,puissance:78,hauteur:42}:L,{charge:ms/1000,rayon:(kind==="gros"?560:420)*.0008}]);
   if(kind==="deux")SON.fabrique(["x","petit"],["tir",T,{...L,puissance:26,hauteur:64,resonance:15},{charge:.1,rayon:.13}]);
   if(fin){SON.fabrique(["charge2","tranche"],["tir",T,{...L,puissance:85,hauteur:46},{charge:.52,rayon:.34}]);
-    SON.fabrique(["perdu"],["gravure",REGL.gravure,REGL.grave,{duree:.5,main:[[3,0],[2,0],[4,0],[3,0],[2,0]]}])}
+    SON.fabrique(["perdu"],["gravure",REGL.gravure,REGL.grave,{duree:.5,coupes:[[.09,.12],[.27,.3]],main:[[3,0],[2,0],[4,0],[3,0],[2,0]]}])}
   return coup={a,ms,kind,loser};
 }
 
@@ -2080,7 +2091,8 @@ const GRAVE_MS=820;
 const inBox=k=>innerWidth/2+(k-2)*bW()*.158,/* seul le texte change : les dés gravés ne bougent jamais */
 swap=async(e,p,v,cls)=>{const l=e.firstElementChild,a=l.querySelector(".lb"),b=l.querySelector(".lt");l.classList.add("swap");await fw(150);l.className="L2 "+cls+" swap";a.innerHTML="";b.innerHTML=lidTxt(p,v,"prev");void l.offsetWidth;l.classList.remove("swap")};
 async function engrave(e){const l=e.firstElementChild,a=l.querySelector(".ad"),b=a.querySelector(".beam"),n=l.querySelector(".nomc"),q=[...a.querySelectorAll(".d")],k=[];SON.joue("gravure");await fw(SON.retard());l.classList.remove("blank");a.classList.add("on");
-  q.forEach(d=>k.push({left:d.offsetLeft+"px",opacity:1},{left:d.offsetLeft+d.offsetWidth+"px",opacity:1}));b.animate(k,{duration:GRAVE_MS,easing:"linear"}).playbackRate=fast;n.animate([{opacity:0},{opacity:1}],{duration:260,delay:760,fill:"backwards"}).playbackRate=fast;await fw(1080)}
+  q.forEach(d=>k.push({left:d.offsetLeft+"px",opacity:1},{left:d.offsetLeft+d.offsetWidth+"px",opacity:1}));b.animate(k,{duration:GRAVE_MS,easing:"linear"}).playbackRate=fast;
+  if(REGL.gravure==="defectueux")b.animate([{opacity:1,offset:0,easing:"step-end"},...coupes.flatMap(([x,y])=>[{opacity:.15,offset:x*1000/GRAVE_MS,easing:"step-end"},{opacity:1,offset:y*1000/GRAVE_MS,easing:"step-end"}]),{opacity:1,offset:1}],{duration:GRAVE_MS}).playbackRate=fast;n.animate([{opacity:0},{opacity:1}],{duration:260,delay:760,fill:"backwards"}).playbackRate=fast;await fw(1080)}
 async function rollFx(){
   const W=bW(),H=bH(),lidH=app.querySelector(".fb .L2").outerHTML.replace(/<button/,"<div").replace(/<\/button>/,"</div>");render();app.classList.add("pre");
   const B=ctr(app.querySelector(".fb"),W),T=[...app.querySelectorAll(".real .dw")].map(e=>[...ctr(e),e.offsetWidth]);fxStart();
