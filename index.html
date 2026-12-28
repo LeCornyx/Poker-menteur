@@ -657,7 +657,7 @@ div.shk i{width:38px;height:70px;border-radius:9px;transform:rotate(-12deg)}
 "use strict";
 /* ---------- Règles (portées depuis global.gd, comparaison corrigée) ---------- */
 /* numéro affiché en bas de l'accueil : à augmenter à chaque mise à jour en ligne */
-const VERSION="1.9.6";
+const VERSION="1.9.5";
 const NB_DES=5, DE_MAX=6;
 const R={RIEN:0,PAIRE:1,DOUBLE_PAIRE:2,BRELAN:3,PETITE_SUITE:4,GRANDE_SUITE:5,FULL:6,CARRE:7,POKER:8};
 const PIPS=[[5],[3,7],[3,5,7],[1,3,7,9],[1,3,5,7,9],[1,3,4,6,7,9]];
@@ -1982,7 +1982,7 @@ const REGL={
   niveaux:{de:1.7,boite:1.6,gravure:.65,charge:.65,tir:.6,petit:.6,lame:.75},
   de:{hauteur:50,eclat:37,feutre:46,ecart:21},boite:{hauteur:14,eclat:30,feutre:58,ecart:21},
   grave:{asperite:50,valeurs:50,hauteur:50,gresillement:50,eclat:50,resonance:25},
-  pointe:60, /* nom tranché, en ms : plus c'est court, plus la pointe est vive */
+  pointes:[85,60,40], /* nom tranché, en ms : large, vive, très vive ; tirée au hasard, jamais deux fois de suite la même */
   /* boutons : montee en secondes ; clair, 1 = brillant ; grain = saturation ; tremble = profondeur du grésillement ; halo = petite note lumineuse */
   bouton:{montee:.02,clair:.5,grain:1.1,tremble:.25,halo:.05,volume:.6},
   laser:{puissance:50,hauteur:50,gresillement:50,resonance:35}};
@@ -2046,14 +2046,14 @@ addEventListener("click",e=>{const b=e.target.closest?.("button,[data-a]");if(!b
   SON.bouton(b.getAttribute("role")==="switch"?(b.dataset.v==="1"?"oui":"non"):VALIDE.includes(a)?"valide":RETOUR.includes(a)?"retour":"touche")},true);
 document.addEventListener("visibilitychange",()=>SON.dort(document.hidden));
 /* le tir est décidé dès que « Menteur » est dit : ses sons ont toute la révélation pour se préparer */
-let coup=null;
+let coup=null,pointe=0;
 function prepareTir(loser){
   /* jamais deux fois de suite la même visée ; durée qui varie de 15 % */
   let a=Math.floor(Math.random()*AIMS.length);if(a===lastAim)a=(a+1)%AIMS.length;lastAim=a;
   const fin=P(loser).lives<=0,ms=(AIMS[a](0,0,{left:0,right:0})[1]+(fin?350:0))*rand(.85,1.15),kind=SHOTS[Math.floor(Math.random()*SHOTS.length)],L={...REGL.laser,puissance:REGL.laser.puissance+rand(-6,6),hauteur:REGL.laser.hauteur+rand(-7,7)},T=REGL.tir,sil=REGL.silence*rand(.75,1.35);
   SON.fabrique(["charge","tir"],["tir",T,kind==="gros"?{...L,puissance:78,hauteur:42}:L,{charge:ms/1000,rayon:(kind==="gros"?560:420)*.0008}]);
   if(kind==="deux")SON.fabrique(["x","petit"],["tir",T,{...L,puissance:26,hauteur:64,resonance:15},{charge:.1,rayon:.13}]);
-  if(fin)SON.fabrique(["lame"],["lame","",0,{duree:LAME_MS/1000,pointe:REGL.pointe/1000}]);
+  if(fin){const c=REGL.pointes.filter(p=>p!==pointe);pointe=c[Math.floor(Math.random()*c.length)];SON.fabrique(["lame"],["lame","",0,{duree:LAME_MS/1000,pointe:pointe/1000}])}
   return coup={a,ms,kind,loser,sil};
 }
 
@@ -2113,7 +2113,7 @@ async function cutName(i){
     const l=h/2+sl,rr=h/2-sl,P2=(o)=>`polygon(-20% ${l+o}px,120% ${rr+o}px`;a.style.clipPath=`polygon(-20% -200px,120% -200px,120% ${rr}px,-20% ${l}px)`;b.style.clipPath=`polygon(-20% ${l}px,120% ${rr}px,120% 400px,-20% 400px)`;
     [a,b].forEach(e=>{const t=e.querySelector(".hot");t.style.clipPath=`polygon(-20% ${l-4}px,120% ${rr-4}px,120% ${rr+4}px,-20% ${l+4}px)`;t.style.opacity=0});await fw(620);
     const an=Math.atan2((rr-l),W*1.4),deg=an*180/Math.PI,Lg=Math.hypot(W*1.4,rr-l);
-    const guide=hotLine(`left:-20%;top:${y-h/2+l}px;width:${Lg}px;height:1.5px;transform-origin:0 50%;rotate:${deg}deg;background:#ff2a2a;opacity:0`);SON.joue("lame");await fw(SON.retard());buzzPointe(LAME_MS,REGL.pointe);/* une seule courbe pour tout : le trait s'allume pendant la montée, l'éclair de la coupe tombe sur la pointe (LAME_MS/2), les moitiés glissent juste après */
+    const guide=hotLine(`left:-20%;top:${y-h/2+l}px;width:${Lg}px;height:1.5px;transform-origin:0 50%;rotate:${deg}deg;background:#ff2a2a;opacity:0`);SON.joue("lame");await fw(SON.retard());buzzPointe(LAME_MS,pointe||60);/* une seule courbe pour tout : le trait s'allume pendant la montée, l'éclair de la coupe tombe sur la pointe (LAME_MS/2), les moitiés glissent juste après */
     ap(guide,[{opacity:0},{opacity:1}],LAME_MS/2-150,{easing:"cubic-bezier(.7,0,.9,.35)"});await fw(LAME_MS/2-168);guide.remove();const c=hotLine(`left:-20%;top:${y-h/2+l-3}px;width:${Lg}px;height:6px;transform-origin:0 50%;rotate:${deg}deg`);ap(c,[{clipPath:"inset(-60px 100% -60px 0)"},{clipPath:"inset(-60px 0 -60px 0)",offset:.4},{clipPath:"inset(-60px 0 -60px 0)",transform:"scaleY(0)"}],380,{easing:"cubic-bezier(.5,0,.6,1)"});await fw(150);zflash();
     for(let k=1;k<6;k++)burst(W*k/6,y-h/2+l+(rr-l)*(k/6+.14)/1.0,6);[a,b].forEach(e=>ap(e.querySelector(".hot"),[{opacity:1,color:"#fff",textShadow:"0 0 20px #ff8a3a"},{opacity:1,color:"#ffb03a",offset:.25},{opacity:1,color:"#ff3b14",offset:.6},{opacity:.9,color:"#4a130a",textShadow:"none"}],1900));
     await fw(40);const dx=30,dy=dx*Math.tan(an);ap(a,[{transform:"none"},{transform:`translate(${dx}px,${dy-13}px)`}],900,{easing:"cubic-bezier(.15,.8,.25,1)"});ap(b,[{transform:"none"},{transform:`translate(${-dx}px,${-dy+13}px)`}],900,{easing:"cubic-bezier(.15,.8,.25,1)"});await fw(900);end(y+h*.5+50);await fw(1900);
