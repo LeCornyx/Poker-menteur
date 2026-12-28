@@ -12,7 +12,21 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-180.png">
-<style>:root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{overscroll-behavior:none}</style>
+<style>:root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{overscroll-behavior:none}/* ---- le laser : vie brûlée, nom tranché ---- */
+#fx{position:fixed;inset:0;z-index:40;overflow:hidden;pointer-events:none}#fx.on{pointer-events:auto}
+#app:has(.lost1.wait) .saybox{visibility:hidden}
+.lost1.wait .lost:not(.brule){color:var(--pc)!important;text-shadow:0 0 12px var(--pc)}.lost1 .lost{display:inline-block}
+.lost.brule{animation:brule 1.3s both!important}@keyframes brule{0%{color:#fff;text-shadow:0 0 26px #ff3b30,0 0 8px #fff;transform:scale(1.5)}35%{color:#ff6a2b;text-shadow:0 0 16px #ff3b30;transform:scale(1.05)}100%{color:#ffffff1f;text-shadow:none;transform:none}}
+.zl{position:absolute;width:5px;margin-left:-2.5px;border-radius:5px;background:linear-gradient(90deg,#ff2a2a,#fff,#ff2a2a);box-shadow:0 0 14px 4px #ff2a2acc,0 0 50px 10px #ff2a2a73;transform-origin:50% 0}
+.zdot{position:absolute;left:0;top:0;width:14px;height:14px;margin:-7px;border-radius:50%;background:radial-gradient(#fff 15%,#ff2a2a 45%,#ff2a2a00 72%);box-shadow:0 0 18px 5px #ff2a2a99}
+.zray{position:absolute;left:0;top:0;width:1.5px;margin-left:-.75px;background:linear-gradient(#ff2a2a00,#ff2a2a99);transform-origin:50% 0}
+.zf{position:absolute;inset:0;background:#fff;opacity:0}.zv{position:absolute;inset:0;background:radial-gradient(circle at 50% 55%,#1b0b0fe6,#050a0df5 75%)}
+.sp{position:absolute;left:0;top:0;width:5px;height:5px;margin:-2.5px;border-radius:50%;background:#ffd9a0;box-shadow:0 0 8px 2px #ff5a2a}.zsm{position:absolute;left:0;top:0;width:34px;height:34px;margin:-17px;border-radius:50%;background:radial-gradient(#b9c6cc66,#b9c6cc00 70%)}
+.zn2{position:absolute;left:0;right:0;padding-inline:16px;z-index:3}.zn2 .giant{line-height:1.12}.zn2 .hot{position:absolute;inset:0;padding-inline:16px;color:#fff}.zn2 .hot .giant{color:inherit;text-shadow:inherit}
+.zhl{position:absolute;z-index:4;background:linear-gradient(#ff2a2a,#fff 45% 55%,#ff2a2a);box-shadow:0 0 14px 4px #ff2a2acc,0 0 50px 10px #ff2a2a73}
+.zend{position:absolute;left:12px;right:12px;text-align:center;font-weight:800;letter-spacing:-.03em;line-height:1.2;white-space:nowrap;font-size:min(42px,calc((min(100vw,520px) - 30px)/var(--n)*1.75));color:#ff5d6c;text-shadow:0 0 20px #ff3b3b99;z-index:2}
+.zl,.zdot,.sp{z-index:8}.zv.plein{background:radial-gradient(circle at 50% 42%,#1d0c10,#050a0d 75%)}
+</style>
 <link rel="preload" href="manrope-latin.woff2" as="font" type="font/woff2" crossorigin>
 <style>
 /* police hébergée avec le jeu (licence : manrope-LICENSE.txt) ; le second fichier ne sert que pour les lettres rares dans les noms */
@@ -798,7 +812,7 @@ function render(){
   armHint();
   checkPose();
   if(S.phase==="over"&&scoreAnim)playScore();
-  if(S.phase==="reveal"&&S.last.done)showSay();
+  if(S.phase==="reveal"&&S.last.done&&!zapOn)showSay();
 }
 
 const titleBlock=()=>`<div class="stack" id="tblock" style="gap:22px">
@@ -957,7 +971,7 @@ const VIEWS={
         ${done?verdictHTML(L):""}
       </section>
       ${done&&L.say?`<div class="saybox">${sayHTML(L)}</div>`:`<div class="spacer"></div>`}
-      ${done?`<div class="card compact lost1 ${sayAnim?"anim":""}" style="--pc:${pc(L.loser)}"><span>${nm(L.loser)} perd une vie</span>${lostLives(P(L.loser))}</div>
+      ${done?`<div class="card compact lost1 ${zapOn?"wait":""}" style="--pc:${pc(L.loser)}"><span>${nm(L.loser)} perd une vie</span>${lostLives(P(L.loser))}</div>
       <button class="btn block" data-a="next">${S.players.some(p=>p.lives<=0)?"Voir le résultat":"Manche suivante"}</button>`:`<div style="height:52px"></div>`}`;
   },
   over(){
@@ -1707,6 +1721,49 @@ function verdictHTML(L){
 }
 /* points de vie du perdant ; celui qui vient de partir s'éteint */
 const lostLives=p=>`<span class="lives" aria-label="${p.lives} vies">${Array.from({length:S.startLives},(_,i)=>`<span class="${i<p.lives?"":i===p.lives?"off lost":"off"}">●</span>`).join("")}</span>`;
+/* ---------- le laser ----------
+   Une vie perdue est brûlée par un rayon rouge ; à la dernière, le nom du joueur est tranché en biais.
+   Tout se passe sur un calque posé par-dessus l'écran ; toucher l'écran accélère. */
+const fx=document.createElement("div");fx.id="fx";document.body.appendChild(fx);let fxOn=false,fast=1,zapOn=false;
+fx.addEventListener("pointerdown",e=>{e.stopPropagation();fast=4;document.getAnimations().forEach(a=>{if(fx.contains(a.effect?.target))a.playbackRate=4})});
+const fw=ms=>new Promise(r=>{let l=ms,t=performance.now();const f=()=>{const n=performance.now();l-=(n-t)*fast;t=n;l<=0?r():setTimeout(f,12)};f()});
+const fxStart=()=>{fxOn=true;fast=1;fx.className="on";fx.innerHTML=""};
+const ctr=(e,w)=>{const r=e.getBoundingClientRect();return [r.left+r.width/2,r.top+r.height/2,r.width/(w||r.width)]};
+const burst=(x,y,n=16)=>{for(let i=0;i<n;i++){const e=document.createElement("i"),a=Math.random()*6.28,d=rand(30,110);e.className="sp";e.style.zIndex=20;fx.appendChild(e);e.animate([{transform:`translate(${x}px,${y}px)`,opacity:1},{transform:`translate(${x+Math.cos(a)*d}px,${y+Math.sin(a)*d+30}px) scale(.2)`,opacity:0}],{duration:rand(350,800),easing:"cubic-bezier(.1,.7,.4,1)",fill:"both"})}
+  for(let i=0;i<5;i++){const e=document.createElement("i");e.className="zsm";fx.appendChild(e);e.animate([{transform:`translate(${x}px,${y}px) scale(.3)`,opacity:0},{opacity:.9,offset:.25},{transform:`translate(${x+rand(-26,26)}px,${y-rand(60,130)}px) scale(1.9)`,opacity:0}],{duration:rand(900,1500),delay:i*110,fill:"both"})}};
+const zflash=()=>{const f=document.createElement("div");f.className="zf";fx.appendChild(f);f.animate([{opacity:.38},{opacity:0}],{duration:260,fill:"both"})};
+const add=(html)=>{fx.insertAdjacentHTML("beforeend",html);return fx.lastElementChild};
+function beam(x,y,ms=420){const b=add(`<div class="zl" style="left:${x}px;top:0;height:${y}px"></div>`);b.animate([{transform:"scaleX(0)",opacity:1},{transform:"scaleX(1.7)",offset:.18},{transform:"scaleX(1)",offset:.6},{transform:"scaleX(0)",opacity:.4}],{duration:ms,fill:"both"})}
+/* le point rouge hésite avant de tirer */
+async function aim(P0,ms){const d=add('<div class="zdot"></div>'),r=add('<div class="zray"></div>');const n=P0.length,e="ease-in-out";
+  d.animate(P0.map(p=>({transform:`translate(${p[0]}px,${p[1]}px)`,easing:e})),{duration:ms,fill:"both"}).playbackRate=fast;
+  r.style.height="100px";r.animate(P0.map(p=>({transform:`translateX(${p[0]}px) scaleY(${p[1]/100})`,easing:e})),{duration:ms,fill:"both"}).playbackRate=fast;await fw(ms);d.remove();r.remove()}
+async function zap(L){
+  fxStart();const p=P(L.loser),W=innerWidth,H=innerHeight,dot=app.querySelector(".lost1 .lost"),burn=()=>{fx.querySelector(".lost")?.classList.add("brule");dot?.classList.add("brule")};
+  if(dot){const [x,y]=ctr(dot),R=app.querySelector(".lost1").getBoundingClientRect();
+    await aim([[R.left+20,y-26],[R.right-24,y+10],[x+26,y-12],[x,y],[x,y]],p.lives<=0?1500:1000);beam(x,y);zflash();buzz([90,40,120]);burst(x,y);burn();
+    app.querySelector(".lost1").animate([0,-7,6,-4,2,0].map(v=>({translate:`${v}px 0`})),{duration:340});await fw(p.lives<=0?800:1000)}
+  if(p.lives<=0)await cutName(L.loser);
+  fx.innerHTML="";fx.className="";fxOn=false;
+}
+
+/* ---- dernière vie : le nom passe au laser ---- */
+const hotLine=css=>add(`<div class="zhl" style="${css}"></div>`);
+async function cutName(i){
+  const p=P(i),W=innerWidth,H=innerHeight,ap=(e,k,ms,o={})=>{const a=e.animate(k,{duration:ms,fill:"both",...o});a.playbackRate=fast;return a},y=H*.4,v=add('<div class="zv plein"></div>');ap(v,[{opacity:0},{opacity:1}],280);
+  const end=top=>{const e=add(`<div class="zend" style="top:${top}px;--pc:${p.color};--n:${[...p.name].length+8}"><span>${nm(i)} a perdu</span></div>`);ap(e,[{clipPath:"inset(-40% 100% -40% 0)",filter:"brightness(3)"},{clipPath:"inset(-40% 0 -40% 0)",filter:"brightness(2)",offset:.8},{clipPath:"inset(-40% 0 -40% 0)",filter:"none"}],620);
+    const s=e.firstElementChild.getBoundingClientRect(),d=add('<div class="zdot"></div>');ap(d,[{transform:`translate(${s.left}px,${s.top+s.height*.6}px)`},{transform:`translate(${s.right}px,${s.top+s.height*.6}px)`,opacity:1,offset:.8},{transform:`translate(${s.right}px,${s.top+s.height*.6}px)`,opacity:0}],620);return e};
+  /* un seul coup en biais, les deux moitiés glissent */
+    const g=giant(i),mkh=c=>add(`<div class="zn2 ${c}" style="--pc:${p.color}">${g}<div class="hot">${g}</div></div>`),a=mkh("a"),b=mkh("b"),h=a.offsetHeight,sl=Math.min(h*.36,34);
+    [a,b].forEach(e=>{e.style.top=y-h/2+"px";ap(e,[{opacity:0,transform:"scale(1.25)"},{opacity:1,transform:"none"}],340,{easing:"cubic-bezier(.2,.9,.3,1)"})});
+    const l=h/2+sl,rr=h/2-sl,P2=(o)=>`polygon(-20% ${l+o}px,120% ${rr+o}px`;a.style.clipPath=`polygon(-20% -200px,120% -200px,120% ${rr}px,-20% ${l}px)`;b.style.clipPath=`polygon(-20% ${l}px,120% ${rr}px,120% 400px,-20% 400px)`;
+    [a,b].forEach(e=>{const t=e.querySelector(".hot");t.style.clipPath=`polygon(-20% ${l-4}px,120% ${rr-4}px,120% ${rr+4}px,-20% ${l+4}px)`;t.style.opacity=0});await fw(620);
+    const an=Math.atan2((rr-l),W*1.4),deg=an*180/Math.PI,Lg=Math.hypot(W*1.4,rr-l);
+    const guide=hotLine(`left:-20%;top:${y-h/2+l}px;width:${Lg}px;height:1.5px;transform-origin:0 50%;rotate:${deg}deg;background:#ff2a2a;opacity:0`);ap(guide,[{opacity:0},{opacity:.8,offset:.2},{opacity:.2,offset:.35},{opacity:.9,offset:.55},{opacity:.3,offset:.7},{opacity:1}],520);await fw(520);guide.remove();
+    const c=hotLine(`left:-20%;top:${y-h/2+l-3}px;width:${Lg}px;height:6px;transform-origin:0 50%;rotate:${deg}deg`);ap(c,[{clipPath:"inset(-60px 100% -60px 0)"},{clipPath:"inset(-60px 0 -60px 0)",offset:.4},{clipPath:"inset(-60px 0 -60px 0)",transform:"scaleY(0)"}],380,{easing:"cubic-bezier(.5,0,.6,1)"});await fw(150);zflash();buzz([40,30,200]);
+    for(let k=1;k<6;k++)burst(W*k/6,y-h/2+l+(rr-l)*(k/6+.14)/1.0,6);[a,b].forEach(e=>ap(e.querySelector(".hot"),[{opacity:1,color:"#fff",textShadow:"0 0 20px #ff8a3a"},{opacity:1,color:"#ffb03a",offset:.25},{opacity:1,color:"#ff3b14",offset:.6},{opacity:.9,color:"#4a130a",textShadow:"none"}],1900));
+    await fw(260);const dx=30,dy=dx*Math.tan(an);ap(a,[{transform:"none"},{transform:`translate(${dx}px,${dy-13}px)`}],900,{easing:"cubic-bezier(.15,.8,.25,1)"});ap(b,[{transform:"none"},{transform:`translate(${-dx}px,${-dy+13}px)`}],900,{easing:"cubic-bezier(.15,.8,.25,1)"});await fw(750);end(y+h*.5+50);await fw(1900);
+  fx.querySelectorAll(".zf,.sp,.zsm,.zdot,.zl,.zhl").forEach(e=>e.remove());[...fx.children].forEach(e=>e.animate([{opacity:1},{opacity:0}],{duration:240,fill:"forwards"}));await fw(230)}
 /* ---------- Commentaires après la révélation ----------
    Une seule phrase par révélation. Les situations sont lues dans l'ordre : la première qui est vraie donne la phrase.
    Chaque ligne : [clé, condition, phrases]. La condition renvoie faux, vrai, ou le nombre qui remplace {n}.
@@ -1983,8 +2040,15 @@ async function runReveal(){
   }
   await hold(900);
   if(S.last!==L||L.done)return;
-  L.done=true;sayAnim=true;render();
+  L.done=true;sayAnim=true;zapOn=!calm();render();
   buzz(L.honest?[40,40,40]:[120,60,200]);
+  if(zapOn)await loseLife(L);
+}
+/* le résultat se lit d'abord, puis le laser prend la vie, puis la phrase arrive */
+async function loseLife(L){
+  const here=()=>S.last===L&&S.phase==="reveal";
+  await wait(1300);if(here()&&!paused())await zap(L);zapOn=false;
+  if(here()){app.querySelector(".lost1")?.classList.remove("wait");showSay();armHint()}
 }
 function place(i,v,cls="rolling"){const box=document.getElementById("rdice");if(!box||S.last.done)return;box.children[i].outerHTML=die(v,cls)}
 /* le dé défile de plus en plus lentement ; sur le dé décisif, il s'arrête d'abord sur un chiffre qui renverserait tout */
@@ -2255,7 +2319,7 @@ const unlight=()=>qa(".hl,.hlbox").forEach(e=>e.classList.remove("hl","hlbox"));
 function handOff(){gA.forEach(a=>a.cancel());gA=[];handEl.className="";ghost.style.opacity=trail.style.opacity=0}
 function guideOff(){gT.forEach(clearTimeout);gT=[];handOff();spot.classList.remove("on");unlight()}
 /* des dés roulent ou volent encore : on attend */
-const diceBusy=()=>!!document.querySelector(".flyd")||qa(".tumble").some(e=>e.getAnimations?.().some(a=>a.playState==="running"));
+const diceBusy=()=>fxOn||zapOn||!!document.querySelector(".flyd")||qa(".tumble").some(e=>e.getAnimations?.().some(a=>a.playState==="running"));
 /* l'étape où en est le joueur */
 function guideStep(){
   if(overlay||popOn||handDrag||HD?.busy||diceBusy())return "";
