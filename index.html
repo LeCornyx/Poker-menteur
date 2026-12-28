@@ -657,7 +657,7 @@ div.shk i{width:38px;height:70px;border-radius:9px;transform:rotate(-12deg)}
 "use strict";
 /* ---------- Règles (portées depuis global.gd, comparaison corrigée) ---------- */
 /* numéro affiché en bas de l'accueil : à augmenter à chaque mise à jour en ligne */
-const VERSION="1.9.4";
+const VERSION="1.9.5";
 const NB_DES=5, DE_MAX=6;
 const R={RIEN:0,PAIRE:1,DOUBLE_PAIRE:2,BRELAN:3,PETITE_SUITE:4,GRANDE_SUITE:5,FULL:6,CARRE:7,POKER:8};
 const PIPS=[[5],[3,7],[3,5,7],[1,3,7,9],[1,3,5,7,9],[1,3,4,6,7,9]];
@@ -1845,12 +1845,12 @@ function unDe(p, opt) {
    Pas de choc au départ (sinon ça fait percussion) et pas de note qui glisse (sinon ça fait jouet).
    f : hauteur du bourdon ; t : durée ; c : clarté ; deux : il se rallume après tant de secondes */
 function bouton(p, opt) {
-  const o = piste(opt.t + (opt.deux || 0) + .1);
+  const o = piste(opt.t * 1.6 + (opt.deux || 0) + .1);
   [0, opt.deux].forEach((t0, k) => { if (k && !t0) return;
-    const i0 = t0 * SR | 0, s1 = scie(), s2 = scie(), V = onde(), a = onde(), b = onde(), F = filtre(1.3), n = opt.t * SR, m = .009 * SR;
+    const i0 = t0 * SR | 0, s1 = scie(), s2 = scie(), V = onde(), a = onde(), b = onde(), F = filtre(1.3), n = opt.t * SR, m = p.montee * SR;
     for (let i = 0; i0 + i < o.n; i++) {
-      const e = (i < m ? .5 - .5 * Math.cos(Math.PI * i / m) : 1) * (i < n * .45 ? 1 : Math.exp(-(i - n * .45) / (n * .28)));
-      const y = (Math.tanh(F(s1(opt.f) * .5 + s2(opt.f * 2.012) * .45, opt.c * (.55 + .45 * e)).bas * 1.9) * (1 - .45 * (.5 + .5 * V(58))) + (a(opt.f * 12) + b(opt.f * 12.09)) * .07) * e; o.L[i0 + i] += y; o.R[i0 + i] += y;
+      const e = (i < m ? .5 - .5 * Math.cos(Math.PI * i / m) : 1) * (i < n * .45 ? 1 : Math.exp(-Math.pow((i - n * .45) / (n * .42), 1.5)));
+      const y = (Math.tanh(F(s1(opt.f) * .5 + s2(opt.f * 2.012) * .45, opt.c * p.clair * (.4 + .6 * e)).bas * p.grain) * (1 - p.tremble * (.5 + .5 * V(58))) + (a(opt.f * 12) + b(opt.f * 12.09)) * p.halo) * e; o.L[i0 + i] += y; o.R[i0 + i] += y;
     } });
   return finir(o, .3, 1.1);
 }
@@ -1981,6 +1981,8 @@ const REGL={
   niveaux:{de:1.7,boite:1.6,gravure:.65,charge:.65,tir:.6,petit:.6,lame:.75},
   de:{hauteur:50,eclat:37,feutre:46,ecart:21},boite:{hauteur:14,eclat:30,feutre:58,ecart:21},
   grave:{asperite:50,valeurs:50,hauteur:50,gresillement:50,eclat:50,resonance:25},
+  /* boutons : montee en secondes ; clair, 1 = brillant ; grain = saturation ; tremble = profondeur du grésillement ; halo = petite note lumineuse */
+  bouton:{montee:.02,clair:.5,grain:1.1,tremble:.25,halo:.05,volume:.6},
   laser:{puissance:50,hauteur:50,gresillement:50,resonance:35}};
 /* sons des boutons, réglages de bouton() */
 const BOUTONS={touche:{f:120,t:.07,c:2300},valide:{f:150,t:.11,c:3400},retour:{f:100,t:.09,c:1500},oui:{f:150,t:.08,c:3000},non:{f:100,t:.08,c:1400},menteur:{f:90,t:.1,c:3200,deux:.12}};
@@ -2007,7 +2009,7 @@ const SON=(()=>{
         /* pas de fil à part possible : on calcule sur place */
         W.onerror=()=>{W=null;Object.values(dem).forEach(d=>fabrique(...d))}}catch(e){W=null}
       for(let k=0;k<NB_DES;k++)[1,.5,.2].forEach((f,j)=>fabrique([`de${k}${j}`],["de","",REGL.de,{num:k,force:f}]));
-      for(const k in BOUTONS)fabrique(["b"+k],["bouton","",0,BOUTONS[k]]);
+      for(const k in BOUTONS)fabrique(["b"+k],["bouton","",REGL.bouton,BOUTONS[k]]);
       fabrique(["boite"],["de","",REGL.boite,{num:4,force:1}])}
     if(C.state!=="running")C.resume().catch(()=>{});
   }
@@ -2026,7 +2028,7 @@ const SON=(()=>{
     /* un dé tombe et rebondit, comme dans le labo ; rend les chocs [ms, force], pour l'image et la vibration */
     tombe(k,d){let f=rand(.88,1),trou=rand(115,150),t=d;const rest=.42*rand(.92,1.08),L=[];for(let b=0;b<4&&f>.06;b++){L.push([t,f]);t+=trou*rand(.88,1.12);trou*=rest+.16;f*=rest}
       for(let b=0,n=Math.round(rand(1,2.4)),g=rand(50,70);b<n;b++){L.push([t,rand(.07,.12)]);t+=g;g*=.9}L.forEach(([d,f])=>this.de(k,f,{d}));return L},
-    bouton(k){joue("b"+k,{v:.68,h:rand(.985,1.015),garde:1})},
+    bouton(k){joue("b"+k,{v:REGL.bouton.volume,h:rand(.985,1.015),garde:1})},
     boite(f=1,o={}){joue("boite",{...o,v:f})},
     graver(v){const h=analyse(v);
       fabrique(["gravure"],["gravure",REGL.gravure,REGL.grave,{duree:GRAVE_MS/1000,main:sortHand(v).map(x=>[x,lone(h,x)?1:0])}])},
