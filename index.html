@@ -657,7 +657,7 @@ div.shk i{width:38px;height:70px;border-radius:9px;transform:rotate(-12deg)}
 "use strict";
 /* ---------- Règles (portées depuis global.gd, comparaison corrigée) ---------- */
 /* numéro affiché en bas de l'accueil : à augmenter à chaque mise à jour en ligne */
-const VERSION="1.9.5";
+const VERSION="1.9.6";
 const NB_DES=5, DE_MAX=6;
 const R={RIEN:0,PAIRE:1,DOUBLE_PAIRE:2,BRELAN:3,PETITE_SUITE:4,GRANDE_SUITE:5,FULL:6,CARRE:7,POKER:8};
 const PIPS=[[5],[3,7],[3,5,7],[1,3,7,9],[1,3,5,7,9],[1,3,4,6,7,9]];
@@ -1474,9 +1474,9 @@ function buzz(ms=40){if(vibeOn)try{navigator.vibrate?.(ms)}catch(e){}}
 /* un téléphone ne sait que vibrer ou s'arrêter : l'intensité vient de la part du temps où il vibre.
    part(x) de 0 à 1 le long de la durée ; pas = longueur d'un cycle en ms */
 function buzzFort(duree,part,pas=34){pas=Math.round(pas);const L=[];for(let t=0;t<duree&&L.length<96;t+=pas){const on=Math.round(Math.min(.85,Math.max(.2,part(t/duree)))*pas);L.push(on,pas-on)}L.pop();buzz(L)}
-/* vibration sans coupure sensible, qui monte puis redescend : cycles très courts, et pleine puissance au sommet */
-function buzzCloche(duree){const pas=Math.max(22,Math.ceil(duree/46)),L=[0];for(let t=0;t<duree;t+=pas){const on=Math.round(pas*Math.min(1,.25+.95*Math.sin(Math.PI*(t+pas/2)/duree)**2));if(L.length%2)L[L.length-1]+=pas-on;else L.push(pas-on);
-  if(L[L.length-1]===0&&L.length>1){L.pop();L[L.length-1]+=on}else L.push(on)}buzz(L)}
+/* vibration en pointe : même courbe que le son, pleine puissance au sommet, rien aux deux bouts */
+function buzzPointe(duree,p){const pas=16,L=[0];let creux=0;for(let t=0;t<duree;t+=pas){const f=Math.exp(-Math.abs(t+pas/2-duree/2)/(p*1.5)),on=f<.12?0:Math.max(5,Math.round(pas*Math.min(1,f*1.25)));
+  creux+=pas-on;if(!on)continue;if(!creux&&L.length>1)L[L.length-1]+=on;else{L.push(creux,on);creux=0}}buzz(L)}
 /* à peine sensible : des tics de 8 ms, de plus en plus rapprochés */
 function buzzLeger(duree){const L=[];for(let t=0;t<duree-20&&L.length<90;){const trou=Math.round(105-55*t/duree);L.push(8,trou);t+=8+trou}L.pop();buzz(L)}
 /* un petit coup à chaque choc [ms, force] */
@@ -1855,17 +1855,18 @@ function bouton(p, opt) {
   return finir(o, .3, 1.1);
 }
 
-/* ---------- Nom tranché : un seul bourdonnement vibrant, qui enfle jusqu'à la coupe puis retombe ---------- */
+/* ---------- Nom tranché : le même bourdonnement vibrant, en pointe : il jaillit en exponentielle jusqu'à la coupe et retombe aussi vite ----------
+   opt.pointe : en secondes, plus c'est court plus la pointe est vive */
 function lame(opt) {
-  const o = piste(opt.duree + .3), s1 = scie(), s2 = scie(), s3 = scie(), s4 = scie(), V = onde(), w = onde(), FL = filtre(1.1), FR = filtre(1.1), n = opt.duree * SR;
+  const o = piste(opt.duree + .3), s1 = scie(), s2 = scie(), s3 = scie(), s4 = scie(), w = onde(), FL = filtre(1.1), FR = filtre(1.1), n = opt.duree * SR, bord = Math.exp(-opt.duree / 2 / opt.pointe);
   for (let i = 0; i < n; i++) {
-    const c = Math.pow(Math.sin(Math.PI * i / n), 2), f = 74 * (1 + .3 * c), am = 1 - (.8 - .25 * c) * (.5 + .5 * V(28 + 16 * c)), co = 320 + 3000 * Math.pow(c, 1.4), dr = 1.2 + 2 * c, b = s3(f * 2.003) * .45, h = w(f * 12) * .05 * c;
-    o.L[i] = (Math.tanh(FL(s1(f) * .55 + s2(f * 1.006) * .3 + b, co).bas * dr) + h) * am * c; o.R[i] = (Math.tanh(FR(s4(f) * .55 + s2(f * .994) * .3 + b, co).bas * dr) + h) * am * c;
+    const t = (i - n / 2) / SR, v = Math.max(0, (Math.exp(-Math.abs(t) / opt.pointe) - bord) / (1 - bord)), c = Math.sqrt(v), f = 74 * (1 + .3 * c), am = 1 - (.75 - .25 * c) * (.5 - .5 * Math.cos(TAU * 40 * t)), /* le tremblement est au plus fort pile sur la coupe */ co = 320 + 3000 * Math.pow(c, 1.4), dr = 1.2 + 2 * c, b = s3(f * 2.003) * .45, h = w(f * 12) * .05 * c;
+    o.L[i] = (Math.tanh(FL(s1(f) * .55 + s2(f * 1.006) * .3 + b, co).bas * dr) + h) * am * v; o.R[i] = (Math.tanh(FR(s4(f) * .55 + s2(f * .994) * .3 + b, co).bas * dr) + h) * am * v;
   }
   /* il traverse de gauche à droite, comme la coupe */
   for (let i = 0; i < n; i++) { const x = i / n * 1.2 - .6; o.L[i] *= 1 - Math.max(0, x); o.R[i] *= 1 + Math.min(0, x); }
-  resonance(o, .1, 1.1);
-  return finir(o, .85);
+  resonance(o, .05, 1.1);
+  return finir(o, .95);
 }
 
 /* ---------- Grésillement de matière brûlée ---------- */
@@ -1981,12 +1982,13 @@ const REGL={
   niveaux:{de:1.7,boite:1.6,gravure:.65,charge:.65,tir:.6,petit:.6,lame:.75},
   de:{hauteur:50,eclat:37,feutre:46,ecart:21},boite:{hauteur:14,eclat:30,feutre:58,ecart:21},
   grave:{asperite:50,valeurs:50,hauteur:50,gresillement:50,eclat:50,resonance:25},
+  pointe:60, /* nom tranché, en ms : plus c'est court, plus la pointe est vive */
   /* boutons : montee en secondes ; clair, 1 = brillant ; grain = saturation ; tremble = profondeur du grésillement ; halo = petite note lumineuse */
   bouton:{montee:.02,clair:.5,grain:1.1,tremble:.25,halo:.05,volume:.6},
   laser:{puissance:50,hauteur:50,gresillement:50,resonance:35}};
 /* sons des boutons, réglages de bouton() */
 const BOUTONS={touche:{f:120,t:.07,c:2300},valide:{f:150,t:.11,c:3400},retour:{f:100,t:.09,c:1500},oui:{f:150,t:.08,c:3000},non:{f:100,t:.08,c:1400},menteur:{f:90,t:.1,c:3200,deux:.12}};
-/* nom tranché : durée de la cloche en ms ; son sommet tombe sur l'éclair de la coupe */
+/* nom tranché : durée totale en ms ; son sommet tombe sur l'éclair de la coupe */
 const LAME_MS=700;
 const SON=(()=>{
   let C=null,G=null,W=null,direct=null,num=0;const tampon={},ajour={},dem={},encours=new Set(),retard={};
@@ -2051,7 +2053,7 @@ function prepareTir(loser){
   const fin=P(loser).lives<=0,ms=(AIMS[a](0,0,{left:0,right:0})[1]+(fin?350:0))*rand(.85,1.15),kind=SHOTS[Math.floor(Math.random()*SHOTS.length)],L={...REGL.laser,puissance:REGL.laser.puissance+rand(-6,6),hauteur:REGL.laser.hauteur+rand(-7,7)},T=REGL.tir,sil=REGL.silence*rand(.75,1.35);
   SON.fabrique(["charge","tir"],["tir",T,kind==="gros"?{...L,puissance:78,hauteur:42}:L,{charge:ms/1000,rayon:(kind==="gros"?560:420)*.0008}]);
   if(kind==="deux")SON.fabrique(["x","petit"],["tir",T,{...L,puissance:26,hauteur:64,resonance:15},{charge:.1,rayon:.13}]);
-  if(fin)SON.fabrique(["lame"],["lame","",0,{duree:LAME_MS/1000}]);
+  if(fin)SON.fabrique(["lame"],["lame","",0,{duree:LAME_MS/1000,pointe:REGL.pointe/1000}]);
   return coup={a,ms,kind,loser,sil};
 }
 
@@ -2111,8 +2113,8 @@ async function cutName(i){
     const l=h/2+sl,rr=h/2-sl,P2=(o)=>`polygon(-20% ${l+o}px,120% ${rr+o}px`;a.style.clipPath=`polygon(-20% -200px,120% -200px,120% ${rr}px,-20% ${l}px)`;b.style.clipPath=`polygon(-20% ${l}px,120% ${rr}px,120% 400px,-20% 400px)`;
     [a,b].forEach(e=>{const t=e.querySelector(".hot");t.style.clipPath=`polygon(-20% ${l-4}px,120% ${rr-4}px,120% ${rr+4}px,-20% ${l+4}px)`;t.style.opacity=0});await fw(620);
     const an=Math.atan2((rr-l),W*1.4),deg=an*180/Math.PI,Lg=Math.hypot(W*1.4,rr-l);
-    const guide=hotLine(`left:-20%;top:${y-h/2+l}px;width:${Lg}px;height:1.5px;transform-origin:0 50%;rotate:${deg}deg;background:#ff2a2a;opacity:0`);SON.joue("lame");await fw(SON.retard());buzzCloche(LAME_MS);/* une seule courbe pour tout : le trait s'allume pendant la montée, l'éclair de la coupe tombe au sommet (LAME_MS/2), les moitiés glissent pendant la descente */
-    ap(guide,[{opacity:0},{opacity:1}],LAME_MS/2-150,{easing:"ease-in"});await fw(LAME_MS/2-150);guide.remove();const c=hotLine(`left:-20%;top:${y-h/2+l-3}px;width:${Lg}px;height:6px;transform-origin:0 50%;rotate:${deg}deg`);ap(c,[{clipPath:"inset(-60px 100% -60px 0)"},{clipPath:"inset(-60px 0 -60px 0)",offset:.4},{clipPath:"inset(-60px 0 -60px 0)",transform:"scaleY(0)"}],380,{easing:"cubic-bezier(.5,0,.6,1)"});await fw(150);zflash();
+    const guide=hotLine(`left:-20%;top:${y-h/2+l}px;width:${Lg}px;height:1.5px;transform-origin:0 50%;rotate:${deg}deg;background:#ff2a2a;opacity:0`);SON.joue("lame");await fw(SON.retard());buzzPointe(LAME_MS,REGL.pointe);/* une seule courbe pour tout : le trait s'allume pendant la montée, l'éclair de la coupe tombe sur la pointe (LAME_MS/2), les moitiés glissent juste après */
+    ap(guide,[{opacity:0},{opacity:1}],LAME_MS/2-150,{easing:"cubic-bezier(.7,0,.9,.35)"});await fw(LAME_MS/2-168);guide.remove();const c=hotLine(`left:-20%;top:${y-h/2+l-3}px;width:${Lg}px;height:6px;transform-origin:0 50%;rotate:${deg}deg`);ap(c,[{clipPath:"inset(-60px 100% -60px 0)"},{clipPath:"inset(-60px 0 -60px 0)",offset:.4},{clipPath:"inset(-60px 0 -60px 0)",transform:"scaleY(0)"}],380,{easing:"cubic-bezier(.5,0,.6,1)"});await fw(150);zflash();
     for(let k=1;k<6;k++)burst(W*k/6,y-h/2+l+(rr-l)*(k/6+.14)/1.0,6);[a,b].forEach(e=>ap(e.querySelector(".hot"),[{opacity:1,color:"#fff",textShadow:"0 0 20px #ff8a3a"},{opacity:1,color:"#ffb03a",offset:.25},{opacity:1,color:"#ff3b14",offset:.6},{opacity:.9,color:"#4a130a",textShadow:"none"}],1900));
     await fw(40);const dx=30,dy=dx*Math.tan(an);ap(a,[{transform:"none"},{transform:`translate(${dx}px,${dy-13}px)`}],900,{easing:"cubic-bezier(.15,.8,.25,1)"});ap(b,[{transform:"none"},{transform:`translate(${-dx}px,${-dy+13}px)`}],900,{easing:"cubic-bezier(.15,.8,.25,1)"});await fw(900);end(y+h*.5+50);await fw(1900);
   fx.querySelectorAll(".zf,.sp,.zsm,.zdot,.zl,.zhl").forEach(e=>e.remove());[...fx.children].forEach(e=>e.animate([{opacity:1},{opacity:0}],{duration:240,fill:"forwards"}));await fw(230)}
