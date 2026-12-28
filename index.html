@@ -120,6 +120,10 @@ body{margin:0;font-family:var(--f);color:var(--fg);background-color:var(--bg);
   background-attachment:fixed;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
 body::after{content:"";position:fixed;inset:0;pointer-events:none;z-index:0;opacity:.22;mix-blend-mode:overlay;
   background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
+#lampe{position:fixed;left:50%;top:0;margin-left:-225px;z-index:0;pointer-events:none;transform:translateY(-48px);transition:transform .7s cubic-bezier(.3,.7,.3,1)}#lampe.basse{transform:none}#lampe.cachee{transform:translateY(-84px)}
+#lampe .cone{opacity:.62;transition:opacity .7s}#lampe.basse .cone{opacity:1}.abar .btn.ghost{background:#0a1c23}
+#lampe svg{display:block;overflow:visible;transform-origin:50% -60px;will-change:transform;animation:balance 7s ease-in-out infinite alternate}@keyframes balance{from{transform:rotate(-1.6deg)}to{transform:rotate(1.6deg)}}
+@media (prefers-reduced-motion:reduce){#lampe{transition:none}#lampe svg{animation:none}}
 #app{position:relative;z-index:1;max-width:520px;margin:0 auto;min-height:100%;display:flex;flex-direction:column;gap:16px;padding-block:18px 24px;
   padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
 h1,h2,p{margin:0}
@@ -644,6 +648,8 @@ div.shk i{width:38px;height:70px;border-radius:9px;transform:rotate(-12deg)}
 </style>
 </head>
 <body>
+<!-- la lampe : basse sur l'accueil, presque hors de l'écran pendant la partie -->
+<div id="lampe" aria-hidden="true"><svg width="450" height="720" viewBox="-30 0 450 720"><defs><linearGradient id="lc" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffe9c4" stop-opacity=".46"/><stop offset=".45" stop-color="#cfeaf0" stop-opacity=".14"/><stop offset="1" stop-color="#9fd6e4" stop-opacity="0"/></linearGradient><linearGradient id="la"><stop offset="0" stop-color="#0b2129"/><stop offset=".3" stop-color="#2d5968"/><stop offset="1" stop-color="#081a21"/></linearGradient><filter id="lf" x="-20%" y="-10%" width="140%" height="120%"><feGaussianBlur stdDeviation="14"/></filter></defs><path class="cone" d="M150 66H240L400 640H-10Z" fill="url(#lc)" filter="url(#lf)"/><path d="M195 -80V22" stroke="#0b2129" stroke-width="5"/><path d="M176 20H214L262 64H128Z" fill="url(#la)"/><ellipse cx="195" cy="65" rx="67" ry="8" fill="#ffe2ad"/><ellipse cx="195" cy="65" rx="34" ry="4.5" fill="#fffaf0"/><path d="M128 64H262" stroke="#ff9d42" stroke-width="1.5" stroke-opacity=".8"/></svg></div>
 <div id="app" aria-live="polite"></div>
 
 <script>
@@ -848,6 +854,7 @@ function render(){
   shakeMode=shakeReady();
   const tb=document.getElementById("tblock"),y0=tb?tb.getBoundingClientRect().top:null,from=prevPhase;prevPhase=S.phase;
   app.className=(FIT.includes(S.phase)?"fit":FLOATMENU.includes(S.phase)?"fm":"")+(from!==S.phase?" enter":"");
+  document.getElementById("lampe").className=S.phase==="title"?"basse":S.phase==="config"?"cachee":"";
   app.innerHTML=VIEWS[S.phase]()+(FLOATMENU.includes(S.phase)?`<button class="btn ghost sm fmenu" data-a="menu">Menu</button>`:"");
   app.appendChild(popEl);
   if(overlay){app.insertAdjacentHTML("beforeend",overlay());if(overlay===lastOv)app.lastElementChild.classList.add("noanim")}
@@ -1467,6 +1474,9 @@ function buzz(ms=40){if(vibeOn)try{navigator.vibrate?.(ms)}catch(e){}}
 /* un téléphone ne sait que vibrer ou s'arrêter : l'intensité vient de la part du temps où il vibre.
    part(x) de 0 à 1 le long de la durée ; pas = longueur d'un cycle en ms */
 function buzzFort(duree,part,pas=34){pas=Math.round(pas);const L=[];for(let t=0;t<duree&&L.length<96;t+=pas){const on=Math.round(Math.min(.85,Math.max(.2,part(t/duree)))*pas);L.push(on,pas-on)}L.pop();buzz(L)}
+/* vibration sans coupure sensible, qui monte puis redescend : cycles très courts, et pleine puissance au sommet */
+function buzzCloche(duree){const pas=22,L=[0];for(let t=0;t<duree;t+=pas){const on=Math.round(pas*Math.min(1,.25+.95*Math.sin(Math.PI*(t+pas/2)/duree)**2));if(L.length%2)L[L.length-1]+=pas-on;else L.push(pas-on);
+  if(L[L.length-1]===0&&L.length>1){L.pop();L[L.length-1]+=on}else L.push(on)}buzz(L)}
 /* à peine sensible : des tics de 8 ms, de plus en plus rapprochés */
 function buzzLeger(duree){const L=[];for(let t=0;t<duree-20&&L.length<90;){const trou=Math.round(105-55*t/duree);L.push(8,trou);t+=8+trou}L.pop();buzz(L)}
 /* un petit coup à chaque choc [ms, force] */
@@ -1951,7 +1961,7 @@ const REGL={
   silence:200, /* ms entre la visée et le tir ; varie d'un tir à l'autre, de 150 à 270 environ */
   volume:.85,
   /* équilibre entre les familles, mesuré au travers d'un haut-parleur de téléphone : un dé qui tombe et un tir ont à peu près la même force */
-  niveaux:{de:1.7,boite:1.6,gravure:.65,charge:.65,charge2:.65,tir:.6,petit:.6,tranche:.58,perdu:.65},
+  niveaux:{de:1.7,boite:1.6,gravure:.65,charge:.65,charge2:.65,tir:.6,petit:.6,tranche:.58},
   de:{hauteur:50,eclat:37,feutre:46,ecart:21},boite:{hauteur:14,eclat:30,feutre:58,ecart:21},
   grave:{asperite:50,valeurs:50,hauteur:50,gresillement:50,eclat:50,resonance:25},
   laser:{puissance:50,hauteur:50,gresillement:50,resonance:35}};
@@ -2020,8 +2030,7 @@ function prepareTir(loser){
   const fin=P(loser).lives<=0,ms=(AIMS[a](0,0,{left:0,right:0})[1]+(fin?350:0))*rand(.85,1.15),kind=SHOTS[Math.floor(Math.random()*SHOTS.length)],L={...REGL.laser,puissance:REGL.laser.puissance+rand(-6,6),hauteur:REGL.laser.hauteur+rand(-7,7)},T=REGL.tir,sil=REGL.silence*rand(.75,1.35);
   SON.fabrique(["charge","tir"],["tir",T,kind==="gros"?{...L,puissance:78,hauteur:42}:L,{charge:ms/1000,rayon:(kind==="gros"?560:420)*.0008}]);
   if(kind==="deux")SON.fabrique(["x","petit"],["tir",T,{...L,puissance:26,hauteur:64,resonance:15},{charge:.1,rayon:.13}]);
-  if(fin){SON.fabrique(["charge2","tranche"],["tir",T,{...L,puissance:85,hauteur:46},{charge:.52,rayon:.34}]);
-    SON.fabrique(["perdu"],["gravure",REGL.gravure,REGL.grave,{duree:.5,main:[[3,0],[2,0],[4,0],[3,0],[2,0]]}])}
+  if(fin){SON.fabrique(["charge2","tranche"],["tir",T,{...L,puissance:85,hauteur:46},{charge:.52,rayon:.34}]);}
   return coup={a,ms,kind,loser,sil};
 }
 
@@ -2082,9 +2091,9 @@ async function cutName(i){
     [a,b].forEach(e=>{const t=e.querySelector(".hot");t.style.clipPath=`polygon(-20% ${l-4}px,120% ${rr-4}px,120% ${rr+4}px,-20% ${l+4}px)`;t.style.opacity=0});await fw(620);
     const an=Math.atan2((rr-l),W*1.4),deg=an*180/Math.PI,Lg=Math.hypot(W*1.4,rr-l);
     const guide=hotLine(`left:-20%;top:${y-h/2+l}px;width:${Lg}px;height:1.5px;transform-origin:0 50%;rotate:${deg}deg;background:#ff2a2a;opacity:0`);SON.joue("charge2",{v:.8});await fw(SON.retard());buzzLeger(520);ap(guide,[{opacity:0},{opacity:.8,offset:.2},{opacity:.2,offset:.35},{opacity:.9,offset:.55},{opacity:.3,offset:.7},{opacity:1}],520);await fw(520);guide.remove();buzz(0);await fw(Math.max(0,REGL.silence*rand(.75,1.35)-SON.retard()));SON.joue("tranche",{garde:1});await fw(SON.retard());
-    buzz([260,25,100,30,50,35,25]);const c=hotLine(`left:-20%;top:${y-h/2+l-3}px;width:${Lg}px;height:6px;transform-origin:0 50%;rotate:${deg}deg`);ap(c,[{clipPath:"inset(-60px 100% -60px 0)"},{clipPath:"inset(-60px 0 -60px 0)",offset:.4},{clipPath:"inset(-60px 0 -60px 0)",transform:"scaleY(0)"}],380,{easing:"cubic-bezier(.5,0,.6,1)"});await fw(150);zflash();
+    buzzCloche(850);const c=hotLine(`left:-20%;top:${y-h/2+l-3}px;width:${Lg}px;height:6px;transform-origin:0 50%;rotate:${deg}deg`);ap(c,[{clipPath:"inset(-60px 100% -60px 0)"},{clipPath:"inset(-60px 0 -60px 0)",offset:.4},{clipPath:"inset(-60px 0 -60px 0)",transform:"scaleY(0)"}],380,{easing:"cubic-bezier(.5,0,.6,1)"});await fw(150);zflash();
     for(let k=1;k<6;k++)burst(W*k/6,y-h/2+l+(rr-l)*(k/6+.14)/1.0,6);[a,b].forEach(e=>ap(e.querySelector(".hot"),[{opacity:1,color:"#fff",textShadow:"0 0 20px #ff8a3a"},{opacity:1,color:"#ffb03a",offset:.25},{opacity:1,color:"#ff3b14",offset:.6},{opacity:.9,color:"#4a130a",textShadow:"none"}],1900));
-    await fw(260);const dx=30,dy=dx*Math.tan(an);ap(a,[{transform:"none"},{transform:`translate(${dx}px,${dy-13}px)`}],900,{easing:"cubic-bezier(.15,.8,.25,1)"});ap(b,[{transform:"none"},{transform:`translate(${-dx}px,${-dy+13}px)`}],900,{easing:"cubic-bezier(.15,.8,.25,1)"});await fw(750);SON.joue("perdu",{v:.55});await fw(SON.retard());buzzFort(500,()=>.45);end(y+h*.5+50);await fw(1900);
+    await fw(260);const dx=30,dy=dx*Math.tan(an);ap(a,[{transform:"none"},{transform:`translate(${dx}px,${dy-13}px)`}],900,{easing:"cubic-bezier(.15,.8,.25,1)"});ap(b,[{transform:"none"},{transform:`translate(${-dx}px,${-dy+13}px)`}],900,{easing:"cubic-bezier(.15,.8,.25,1)"});await fw(750);end(y+h*.5+50);await fw(1900);
   fx.querySelectorAll(".zf,.sp,.zsm,.zdot,.zl,.zhl").forEach(e=>e.remove());[...fx.children].forEach(e=>e.animate([{opacity:1},{opacity:0}],{duration:240,fill:"forwards"}));await fw(230)}
 /* ================= LA BOÎTE ================= */
 const ed=(x,s,k)=>`<span class="d ${s?"seul":""}" style="--k:${k}" role="img" aria-label="dé ${x}">${[1,2,3,4,5,6,7,8,9].map(n=>`<i class="${PIPS[x-1].includes(n)?"on":""}"></i>`).join("")}</span>`;
