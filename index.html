@@ -74,8 +74,8 @@ button.L2{padding:0;border:0;background:none;text-align:center;color:inherit;fon
 .rv .BX{z-index:1;transition:box-shadow .4s}.rv .L2{z-index:3;transition:transform .5s cubic-bezier(.35,0,.2,1)}.rv.open .L2{transform:translateY(var(--sl))}
 .rv.good .BX{box-shadow:0 18px 34px #000b,0 0 0 2.5px var(--good),0 0 40px #3ee08f99}.rv.bad .BX{box-shadow:0 18px 34px #000b,0 0 0 2.5px var(--bad),0 0 40px #ff5d6c99}
 .rv .resb{margin-top:var(--sl);padding-top:9px;min-height:47px;text-align:center}
-.rv .res{font-weight:800;letter-spacing:-.03em;line-height:1.1;white-space:nowrap;margin-top:2px;font-size:min(32px,calc((var(--bw) - 40px)/var(--n)*1.75));animation:cutin .7s linear both}.rv .res.good{color:var(--good);text-shadow:0 0 18px #3ee08f80}.rv .res.bad{color:var(--bad);text-shadow:0 0 18px #ff5d6c80}
-@keyframes cutin{from{clip-path:inset(-20% 110% -20% -10%);filter:brightness(2.4)}to{clip-path:inset(-20% -10%);filter:none}}
+.rv .res{font-weight:800;letter-spacing:-.03em;line-height:1.1;white-space:nowrap;margin-top:2px;font-size:min(32px,calc((var(--bw) - 40px)/var(--n)*1.75));animation:fondu .2s ease-out both}.rv .res.good{color:var(--good);text-shadow:0 0 18px #3ee08f80}.rv .res.bad{color:var(--bad);text-shadow:0 0 18px #ff5d6c80}
+@keyframes fondu{from{opacity:0}}@keyframes cutin{from{clip-path:inset(-20% 110% -20% -10%);filter:brightness(2.4)}to{clip-path:inset(-20% -10%);filter:none}}
 .rv .why{font-size:14px;font-weight:700;color:#b9cfd8}
 .die.up{animation:sort .42s cubic-bezier(.25,.8,.3,1.1) both}@keyframes sort{from{transform:translateY(var(--rise)) scale(.9)}62%{transform:translateY(-9px) scale(1.04)}to{transform:none}}
 .rv{--rise:calc(var(--die) + 66px)}
@@ -84,7 +84,7 @@ button.L2{padding:0;border:0;background:none;text-align:center;color:inherit;fon
 .die.nez{animation:nez 1.5s linear both}@keyframes nez{0%{transform:translateY(var(--rise))}45%,58%{transform:translateY(var(--nz))}64%{transform:translateY(var(--nz)) rotate(-2.5deg)}72%{transform:translateY(var(--nz)) rotate(2.5deg)}80%{transform:translateY(var(--nz)) rotate(-1.5deg)}88%{transform:translateY(var(--nz))}100%{transform:translateY(calc(var(--nz) + 5px))}}
 .die.surgit{animation:surgit .34s cubic-bezier(.15,.9,.3,1) both}@keyframes surgit{from{transform:translateY(calc(var(--nz) + 5px))}55%{transform:translateY(-15px) scale(1.1)}to{transform:none}}
 #app:has(.lost1.wait) .saybox{visibility:hidden}
-@media (max-height:700px){.rv{--sl:32px}.rv .rname{margin-bottom:2px;min-height:38px}.rv .resb{padding-top:5px;min-height:38px}.rv .res{font-size:min(28px,calc((var(--bw) - 40px)/var(--n)*1.75))!important}#app:has(.rv){gap:6px;padding-bottom:12px}#app:has(.rv) .lost1{padding-block:9px}}
+@media (max-height:700px){.rv{--sl:32px}#app:has(.why) .rname small{display:none}#app:has(.why) .rname{min-height:26px}.rv .rname{margin-bottom:2px;min-height:38px}.rv .resb{padding-top:5px;min-height:38px}.rv .res{font-size:min(28px,calc((var(--bw) - 40px)/var(--n)*1.75))!important}#app:has(.rv){gap:6px;padding-bottom:12px}#app:has(.rv) .lost1{padding-block:9px}}
 #app:has(.rv) .lost1{flex-wrap:nowrap;white-space:nowrap;font-size:min(21px,4.9vw)}#app:has(.rv) .lost1 .lives{font-size:18px;letter-spacing:0}
 /* lueur ronde au fond de la boîte */
 .lueur{position:absolute;inset:13px 13px auto;height:calc(var(--sl) + 6px);z-index:1;border-radius:26px 26px 0 0;overflow:hidden;opacity:0;transition:opacity .5s;background:radial-gradient(circle 62px at calc(var(--gx,50%) - 13px) 100%,#fff0c2e6,#ffc868a6 28%,#ff9d424d 58%,#ff9d4200)}
@@ -224,14 +224,19 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--blue);outline-o
     0 0 26px color-mix(in srgb,var(--red) calc(var(--r)*90%),color-mix(in srgb,var(--green) calc(var(--g)*90%),#ffffff40))}
 .swipe.drag{cursor:grabbing}
 /* pop-up « Pose / Reprends le téléphone » : floute tout l'écran, passe sous le menu et les réglages */
-.ppop{position:fixed;inset:0;z-index:16;display:grid;place-items:center;padding:16px;background:#040c1073;
+.ppop{position:fixed;inset:0;z-index:16;display:grid;place-items:center;padding:16px;
   -webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);opacity:0;visibility:hidden;transition:opacity .25s,visibility .25s}
 .ppop.on{opacity:1;visibility:visible;transition:none}
 .ppop.on .pcard{animation:popin .28s cubic-bezier(.2,.9,.3,1.2)}
 @keyframes popin{from{transform:scale(.92);opacity:0}}
-.pcard{width:100%;max-width:340px;padding:26px 18px 24px;border-radius:24px;background:#0a2028f2;border:1px solid #46b0ff80;
-  box-shadow:0 20px 60px #000a,0 0 44px #46b0ff33;display:flex;flex-direction:column;gap:12px;text-align:center}
-.pcard .lead{min-height:1.4em;color:var(--orange);text-shadow:0 0 18px #ff9d4266}
+.pcard{width:100%;max-width:340px;padding:26px 18px 24px;margin-inline:auto;border-radius:24px;border:1px solid color-mix(in srgb,var(--pc) 70%,transparent);background:color-mix(in srgb,var(--pc) 9%,#0a2028f2);
+  box-shadow:0 20px 60px #000a,0 0 50px color-mix(in srgb,var(--pc) 32%,transparent);display:flex;flex-direction:column;gap:12px;text-align:center}
+/* poser, prendre ou passer le téléphone : la même carte, aux couleurs du joueur concerné */
+.ppop,.phobg{background:radial-gradient(circle at 50% 45%,color-mix(in srgb,var(--pc) 34%,#06161bcc),#050f13d9 78%)}
+.phobg{position:fixed;inset:0;z-index:-1}
+.pcard .giant{font-size:min(72px,calc((min(100vw,372px) - 72px)/var(--n)))}
+.pcard .h2{font-size:min(23px,6.1vw);white-space:nowrap}
+.pcard .lead{min-height:1.4em;font-size:16px;color:var(--muted)}
 /* tant que le joueur n'a pas repris le téléphone, ses vrais dés sont vides derrière le flou */
 #app.masked .real .die i,#app.masked .real .cline,#app.masked .real .analysis{visibility:hidden}
 /* « Secoue le téléphone » : message à la place du bouton, puis petite animation dessous (place réservée) */
@@ -251,10 +256,21 @@ div.shk i{width:38px;height:70px;border-radius:9px;transform:rotate(-12deg)}
 .setrow{display:flex;align-items:center;gap:12px}
 .setrow>span{flex:1;font-weight:700;font-size:15px;line-height:1.3}
 .setrow .seg{flex:none;width:124px}
+/* interrupteur : toute la ligne se touche */
+.sw1,.foldh{padding:0}.sw1{width:100%;min-height:44px;text-align:left;color:inherit}.sw1 i{flex:none;width:52px;height:30px;border-radius:15px;background:#ffffff14;border:1.5px solid var(--line);position:relative;transition:background .2s,border-color .2s}
+.sw1 i::after{content:"";position:absolute;left:3px;top:3px;width:21px;height:21px;border-radius:50%;background:#83a0ab;transition:transform .2s cubic-bezier(.3,1.3,.5,1),background .2s}
+.sw1[aria-checked=true] i{background:var(--blue-soft);border-color:var(--blue)}.sw1[aria-checked=true] i::after{transform:translateX(22px);background:var(--blue)}
+.fold{padding-block:6px;gap:0;scroll-margin-bottom:104px}.foldh{width:100%;min-height:46px;display:flex;align-items:center;justify-content:space-between;font-weight:800;font-size:17px;color:inherit}
+.foldh svg{width:22px;height:22px;fill:none;stroke:var(--blue);stroke-width:3;stroke-linecap:round;stroke-linejoin:round;transition:transform .2s}.fold.open .foldh svg{transform:rotate(180deg)}
+.foldb{display:flex;flex-direction:column;gap:6px;padding-block:4px 8px}
+@media (max-height:700px){#app:has(.cfgnav){gap:11px;padding-top:12px}.cfgnav{padding-top:6px;padding-bottom:14px!important;margin-bottom:-14px!important}}
+/* Retour et Valider restent toujours visibles */
+.cfgnav{position:sticky;bottom:0;z-index:3;margin:0 -16px -24px;padding:12px 16px 24px;background:linear-gradient(#050f1300,#050f13 34%)}
 /* révélation en pause */
 #app.paused .revealcard,#app.paused .revealcard .die{animation-play-state:paused}
 .flat{height:150px;display:grid;place-items:center;perspective:520px}
 .flat i,.shk i{width:74px;height:140px;border-radius:14px;border:3px solid var(--blue);background:#46b0ff14;box-shadow:0 0 26px #46b0ff66}
+.pcard .flat i{border-color:var(--pc);background:color-mix(in srgb,var(--pc) 10%,transparent);box-shadow:0 0 26px color-mix(in srgb,var(--pc) 50%,transparent)}
 .flat i{transform:rotateX(66deg);animation:laydown 2.4s cubic-bezier(.3,.7,.3,1) infinite}
 .ppop.up .flat i{transform:rotateX(8deg);animation-name:pickup}
 @keyframes laydown{0%,12%{transform:translateY(-14px) rotateX(8deg)}55%,100%{transform:rotateX(66deg)}}
@@ -553,10 +569,6 @@ div.shk i{width:38px;height:70px;border-radius:9px;transform:rotate(-12deg)}
 .plist.many{display:grid;grid-template-columns:1fr 1fr;grid-auto-rows:minmax(44px,76px);gap:8px;align-content:start}
 .many .pl{flex-direction:column;align-items:flex-start;justify-content:center;gap:0;padding:2px 14px;min-height:0;min-width:0}
 .many .pl .pn{flex:none;font-size:18px;max-width:100%}.many .pl .lives{font-size:14px;gap:3px;line-height:1.2}
-.cutv{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px}
-.cutv::before{content:"";position:fixed;inset:0;z-index:-1;background:radial-gradient(circle at 50% 45%,color-mix(in srgb,var(--pc) 30%,#06161b),#050f13 75%)}
-.cutv .flat i{border-color:var(--pc);background:color-mix(in srgb,var(--pc) 10%,transparent);box-shadow:0 0 26px color-mix(in srgb,var(--pc) 50%,transparent);animation-duration:1.3s;animation-iteration-count:1;animation-fill-mode:both}
-.cutv .giant{animation:grow .9s cubic-bezier(.2,.9,.3,1) both}@keyframes grow{from{transform:translateY(50px) scale(.5);opacity:0}45%,to{transform:none;opacity:1}}
 .annstack{flex:none;position:relative}
 .two{flex:1;min-height:0;display:flex;flex-direction:column;gap:12px}
 .enter .two .hold{animation:rise .35s cubic-bezier(.2,.9,.3,1) both}.enter .two .hold+.hold{animation-delay:.05s}@keyframes rise{from{opacity:0;transform:translateY(40px)}}
@@ -628,7 +640,7 @@ div.shk i{width:38px;height:70px;border-radius:9px;transform:rotate(-12deg)}
   .giant{font-size:min(68px,calc((min(100vw,520px) - 40px) / var(--n)))}.ask{font-size:21px}.pl{min-height:40px}.plist{gap:7px}
   #app.fm{padding-top:52px;gap:9px;padding-bottom:14px}.revealcard{padding-block:10px;gap:7px}.verdict{gap:1px}.lost1{padding-block:8px}
 }
-@media (prefers-reduced-motion:reduce){.cutv .giant,.enter .two .hold,.hold.short .s,.lost1.anim .lost,.rollb{animation:none}.cutv .flat i{animation:none}.acell,.pl{transition:none}}
+@media (prefers-reduced-motion:reduce){.enter .two .hold,.hold.short .s,.lost1.anim .lost,.rollb{animation:none}.acell,.pl{transition:none}}
 </style>
 </head>
 <body>
@@ -639,7 +651,7 @@ div.shk i{width:38px;height:70px;border-radius:9px;transform:rotate(-12deg)}
 "use strict";
 /* ---------- Règles (portées depuis global.gd, comparaison corrigée) ---------- */
 /* numéro affiché en bas de l'accueil : à augmenter à chaque mise à jour en ligne */
-const VERSION="1.9.2";
+const VERSION="1.9.3";
 const NB_DES=5, DE_MAX=6;
 const R={RIEN:0,PAIRE:1,DOUBLE_PAIRE:2,BRELAN:3,PETITE_SUITE:4,GRANDE_SUITE:5,FULL:6,CARRE:7,POKER:8};
 const PIPS=[[5],[3,7],[3,5,7],[1,3,7,9],[1,3,5,7,9],[1,3,4,6,7,9]];
@@ -715,7 +727,7 @@ function sortIdx(arr){const order=sortHand(arr),used=new Set();
 
 /* ---------- État ---------- */
 const KEY="poker-menteur-v2";
-let lastOv=null, titleDice=blank().map(rnd), nbPlayers=3, startLives=5, said={}, flatOn=true, shakeOn=true, replyMode="btn", guideOn=true, guided={}, overlay=null, rollingIdx=new Set();
+let cfgOpen=false,lastOv=null, titleDice=blank().map(rnd), nbPlayers=3, startLives=5, said={}, flatOn=true, shakeOn=true, replyMode="btn", guideOn=true, guided={}, overlay=null, rollingIdx=new Set();
 let S=fresh();
 function fresh(){return {phase:"title",players:[],startLives:5,cur:0,target:null,from:null,roundStart:true,rolled:false,
   prev:[],real:[],locked:[],marked:[],ann:blank(),sel:[],first:null,last:null,handoff:null,five:true}}
@@ -737,8 +749,11 @@ const calm=()=>matchMedia("(prefers-reduced-motion:reduce)").matches;
 const plain=s=>s.normalize("NFD").replace(/[\u0300-\u036f]/g,"");
 /* à deux, un seul joueur peut répondre : il est désigné d'office */
 const duel=()=>S.players.length===2;
-/* 12 couleurs de joueurs bien distinctes sur le feutre */
-const COL=["#4aa8ff","#ff9a3d","#b388ff","#2ee6c5","#ff6ec7","#ffe14d","#9be15d","#ff6b6b","#f1f4f8","#d29a5c","#7c83ff","#8fa3b8"];
+/* 12 couleurs de joueurs, bien distinctes entre elles et loin des couleurs du jeu :
+   ni rouge (bluff, laser), ni vert (juste), ni blanc (texte) */
+const COL=["#6694ff","#ffab1a","#ac81e4","#4cebf0","#ff3dec","#daee2b","#71c4f4","#f9b4d6","#c0af59","#e0c4ae","#aeb6e0","#dee0ae"];
+/* partie enregistrée avec d'anciennes couleurs : chacun en reçoit une nouvelle, encore libre */
+function newColors(g){const all=[...(g.players||[]),...(g.bench||[]).map(b=>b.p)],free=COL.filter(c=>!all.some(p=>p.color===c));all.forEach(p=>{if(!COL.includes(p.color)&&free.length)p.color=free.shift()})}
 const pc=i=>(P(i)&&P(i).color)||COL[i%COL.length];
 const nm=i=>`<span class="pn" style="--pc:${pc(i)}">${esc(P(i).name)}</span>`;
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
@@ -877,9 +892,9 @@ const VIEWS={
         <span class="n">${nbPlayers}</span><button class="round" data-a="nb" data-d="1" aria-label="Plus" ${nbPlayers>=12?"disabled":""}>+</button></div></div>
       <div class="card cfgin" style="animation-delay:.08s"><div class="label">Vies par joueur</div>
         <div class="seg">${[3,4,5,7].map(v=>`<button data-a="lives" data-v="${v}" aria-pressed="${v===startLives}">${v}</button>`).join("")}</div></div>
-      <div class="card cfgin" style="animation-delay:.12s">${settingRows()}</div>
+      <div class="card cfgin fold ${cfgOpen?"open":""}" style="animation-delay:.12s"><button class="foldh" data-a="cfgfold" aria-expanded="${cfgOpen}">Réglages<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 9l7 7 7-7"/></svg></button>${cfgOpen?`<div class="foldb">${settingRows()}</div>`:""}</div>
       <div class="spacer"></div>
-      <div class="row cfgin" style="animation-delay:.16s"><button class="btn ghost" data-a="home">Retour</button><button class="btn grow" data-a="start">Valider</button></div>`;
+      <div class="row cfgin cfgnav" style="animation-delay:.16s"><button class="btn ghost" data-a="home">Retour</button><button class="btn grow" data-a="start">Valider</button></div>`;
   },
   /* écran intermédiaire du premier dé */
   fhand(){
@@ -940,9 +955,9 @@ const VIEWS={
   },
   handoff(){
     const H=S.handoff;
-    return `<div class="spacer"></div>
-      <div class="stack" style="gap:14px">${H&&H.take?phoneUp():""}<p class="lead muted">${H&&H.take?"Prends le téléphone":"Passe le téléphone à"}</p>${giant(S.cur)}
-        ${H&&H.msg&&!H.take?`<p class="hint">${H.msg}</p>`:""}</div>
+    return `<div class="phobg" style="--pc:${pc(S.cur)}"></div><div class="spacer"></div>
+      <div class="pcard" style="--pc:${pc(S.cur)}">${phoneUp()}<h2 class="h2">${H&&H.take?"Prends le téléphone":"Passe le téléphone à"}</h2><div class="pname">${giant(S.cur)}</div>
+        <p class="lead">${H&&H.msg&&!H.take?H.msg:""}</p></div>
       <div class="spacer"></div>
       <button class="btn block" data-a="iam">C'est moi</button>`;
   },
@@ -969,8 +984,8 @@ const VIEWS={
     return `${bar}${annBig()}<h2 class="h2">À qui tu annonces ça ?</h2>
       <div class="plist ${many?"many":""}">${o.map(i=>`<button class="pl" data-a="target" data-i="${i}" style="--pc:${pc(i)}">${nm(i)}${livesHTML(P(i))}</button>`).join("")}</div>`;
   },
-  /* coupure : le nom remplit l'écran, rien à toucher pendant qu'on pose le téléphone */
-  cut(){return `<div class="cutv" style="--pc:${pc(S.target)}"><div class="flat" aria-hidden="true"><i></i></div><p class="ask">Pose le téléphone devant</p>${giant(S.target)}</div>`},
+  /* l'annonce est faite : la table s'affiche déjà, sous le message « Pose le téléphone devant » (checkPose) */
+  cut(){return VIEWS.table()},
   /* le téléphone est posé sur la table, tout le monde voit l'annonce */
   table(){
     const t=S.target,mx=maxed(),btn=(k,w,s,off)=>`<button class="hold ${k}" ${off?"disabled":`data-h="${k}"`}><span class="w">${w}</span><span class="s">${s}</span>${off?"":`<span class="f" aria-hidden="true"><span class="w">${w}</span><span class="s">${s}</span></span>`}</button>`;
@@ -1023,7 +1038,7 @@ const VIEWS={
 };
 const FLOATMENU=["fhand","fplay","dup","fres","handoff","guard","reveal"], FIT=["turn","who","table","cut"];
 /* chaque réglage n'est proposé que si le téléphone a le capteur nécessaire */
-const setRow=(a,on,label)=>`<div class="setrow"><span>${label}</span><div class="seg" role="group" aria-label="${label}">${[[1,"Oui"],[0,"Non"]].map(([v,l])=>`<button data-a="${a}" data-v="${v}" aria-pressed="${!!v===on}">${l}</button>`).join("")}</div></div>`;
+const setRow=(a,on,label)=>`<button class="setrow sw1" data-a="${a}" data-v="${on?0:1}" role="switch" aria-checked="${on}"><span>${label}</span><i aria-hidden="true"></i></button>`;
 const replyRow=()=>`<div class="setrow"><span>Pour répondre</span><div class="seg wide" role="group" aria-label="Pour répondre">${[["btn","Boutons"],["slide","Slider"]].map(([v,l])=>`<button data-a="reply" data-v="${v}" aria-pressed="${v===replyMode}">${l}</button>`).join("")}</div></div>`;
 const settingRows=()=>replyRow()+setRow("guide",guideOn,"Main qui guide les débutants")+(gyroOK?setRow("flat",flatOn,"Vérifier la position du téléphone"):"")+(canShake()?setRow("shakeset",shakeOn,"Secouer pour lancer les dés"):"");
 let menuConfirm=false;
@@ -1442,8 +1457,9 @@ const firstBest=()=>{const F=S.first,m=Math.max(...F.queue.map(i=>F.rolls[i]));r
 function newFirst(queue,naming,tie){S.first={queue,pos:0,rolls:{},naming,tie,draft:""};S.phase="fhand"}
 
 const A={
-  config(){const r=S._resume;S=fresh();S._resume=r;S.phase="config"},
-  resume(){S=S._resume;overlay=null;if(!S.five){S.five=true;if(toFive())return}
+  cfgfold(){cfgOpen=!cfgOpen;if(cfgOpen)setTimeout(()=>app.querySelector(".fold")?.scrollIntoView({block:"nearest",behavior:calm()?"auto":"smooth"}),0)},
+  config(){cfgOpen=false;const r=S._resume;S=fresh();S._resume=r;S.phase="config"},
+  resume(){S=S._resume;overlay=null;newColors(S);if(!S.five){S.five=true;if(toFive())return}
     if(S.phase==="cut"||S.phase==="guard")S.phase="table";
     const ph=S.phase;if(ph==="reveal"&&S.last)S.last.done=true;
     if(ph==="fplay"){S.phase="fhand";return}
@@ -1700,18 +1716,36 @@ const burst=(x,y,n=16)=>{for(let i=0;i<n;i++){const e=document.createElement("i"
   for(let i=0;i<5;i++){const e=document.createElement("i");e.className="zsm";fx.appendChild(e);e.animate([{transform:`translate(${x}px,${y}px) scale(.3)`,opacity:0},{opacity:.9,offset:.25},{transform:`translate(${x+rand(-26,26)}px,${y-rand(60,130)}px) scale(1.9)`,opacity:0}],{duration:rand(900,1500),delay:i*110,fill:"both"})}};
 const zflash=()=>{const f=document.createElement("div");f.className="zf";fx.appendChild(f);f.animate([{opacity:.38},{opacity:0}],{duration:260,fill:"both"})};
 const add=(html)=>{fx.insertAdjacentHTML("beforeend",html);return fx.lastElementChild};
-function beam(x,y,ms=420){const b=add(`<div class="zl" style="left:${x}px;top:0;height:${y}px"></div>`);b.animate([{transform:"scaleX(0)",opacity:1},{transform:"scaleX(1.7)",offset:.18},{transform:"scaleX(1)",offset:.6},{transform:"scaleX(0)",opacity:.4}],{duration:ms,fill:"both"})}
+/* rayon vertical, ou en biais s'il part de x0 en haut de l'écran */
+function beam(x,y,{ms=420,x0=x,w=5}={}){const b=add(`<div class="zl" style="left:${x0}px;top:0;width:${w}px;margin-left:${-w/2}px;height:${Math.hypot(x-x0,y)}px;rotate:${-Math.atan2(x-x0,y)}rad"></div>`);b.animate([{transform:"scaleX(0)",opacity:1},{transform:"scaleX(1.7)",offset:.18},{transform:"scaleX(1)",offset:.6},{transform:"scaleX(0)",opacity:.4}],{duration:ms,fill:"both"})}
 /* le point rouge hésite avant de tirer */
-async function aim(P0,ms){const d=add('<div class="zdot"></div>'),r=add('<div class="zray"></div>');const n=P0.length,e="ease-in-out";
+async function aim(P0,ms,x0){const d=add('<div class="zdot"></div>'),r=add('<div class="zray"></div>');const n=P0.length,e="ease-in-out";
   d.animate(P0.map(p=>({transform:`translate(${p[0]}px,${p[1]}px)`,easing:e})),{duration:ms,fill:"both"}).playbackRate=fast;
-  r.style.height="100px";r.animate(P0.map(p=>({transform:`translateX(${p[0]}px) scaleY(${p[1]/100})`,easing:e})),{duration:ms,fill:"both"}).playbackRate=fast;await fw(ms);d.remove();r.remove()}
+  r.style.height="100px";r.animate(P0.map(([x,y])=>({transform:x0==null?`translateX(${x}px) scaleY(${y/100})`:`translateX(${x0}px) rotate(${-Math.atan2(x-x0,y)}rad) scaleY(${Math.hypot(x-x0,y)/100})`,easing:e})),{duration:ms,fill:"both"}).playbackRate=fast;await fw(ms);d.remove();r.remove()}
+/* façons de viser le point de vie (x, y) dans la carte R : [chemin du point rouge, durée moyenne] */
+const AIMS=[
+  (x,y,R)=>[[[R.left+20,y-26],[R.right-24,y+10],[x+26,y-12]],1000],                                  /* balaie la carte */
+  (x,y,R)=>[[[R.left+30,y],[x-60,y-20],[x-34,y+18],[x-14,y-12]],900],                               /* zigzag qui se resserre */
+  (x,y)=>[[[x,y-150],[x+30,y-4],[x,y+26],[x-30,y-2],[x,y-22],[x+12,y+4]],1150],                      /* tourne autour */
+  (x,y,R)=>[[[R.right-10,y-60],[x,y],[x,y],[R.left+60,y+8],[R.left+60,y+8]],1200],                  /* fait semblant de partir */
+  (x,y)=>[[[x+4,30],[x-5,y*.45],[x+3,y*.8]],750]];                                                  /* descend tout droit */
+/* façons de tirer : un coup, deux coups secs, un gros coup chargé */
+const SHOTS=["un","un","deux","gros"];let lastAim=-1;
+async function shoot(x,y,x0,kind){
+  if(kind==="deux"){beam(x,y,{ms:170,x0,w:3});burst(x,y,6);buzz(35);await fw(rand(150,210))}
+  beam(x,y,kind==="gros"?{ms:560,x0,w:10}:{ms:420,x0});zflash();buzz(kind==="gros"?[160,40,160]:[90,40,120]);burst(x,y,kind==="gros"?26:16);
+}
 async function zap(L){
   fxStart();const p=P(L.loser),W=innerWidth,H=innerHeight,dot=app.querySelector(".lost1 .lost"),burn=()=>{fx.querySelector(".lost")?.classList.add("brule");dot?.classList.add("brule")};
   if(dot){const [x,y]=ctr(dot),R=app.querySelector(".lost1").getBoundingClientRect();
-    await aim([[R.left+20,y-26],[R.right-24,y+10],[x+26,y-12],[x,y],[x,y]],p.lives<=0?1500:1000);beam(x,y);zflash();buzz([90,40,120]);burst(x,y);burn();
-    app.querySelector(".lost1").animate([0,-7,6,-4,2,0].map(v=>({translate:`${v}px 0`})),{duration:340});await fw(p.lives<=0?800:1000)}
-  if(p.lives<=0)await cutName(L.loser);
-  fx.innerHTML="";fx.className="";fxOn=false;
+    /* jamais deux fois de suite la même visée ; durée qui varie de 15 % ; rayon en biais une fois sur trois */
+    let a=Math.floor(Math.random()*AIMS.length);if(a===lastAim)a=(a+1)%AIMS.length;lastAim=a;
+    const [path,ms]=AIMS[a](x,y,R),x0=Math.random()<.34?(Math.random()<.5?rand(0,W*.15):rand(W*.85,W)):undefined;
+    await aim([...path,[x,y],[x,y]],(p.lives<=0?ms+350:ms)*rand(.85,1.15),x0);await shoot(x,y,x0,SHOTS[Math.floor(Math.random()*SHOTS.length)]);burn();
+    app.querySelector(".lost1").animate([0,-7,6,-4,2,0].map(v=>({translate:`${v}px 0`})),{duration:340});await fw(p.lives<=0?800:380)}
+  if(p.lives<=0){await cutName(L.loser);fx.innerHTML=""}
+  /* la fumée finit de monter pendant que la phrase arrive */
+  fx.className="";fxOn=false;setTimeout(()=>{if(!fxOn)fx.innerHTML=""},1100);
 }
 
 /* ---- dernière vie : le nom passe au laser ---- */
@@ -1761,13 +1795,12 @@ async function engrave(e){const l=e.firstElementChild,a=l.querySelector(".ad"),b
 async function rollFx(){
   const W=bW(),H=bH(),lidH=app.querySelector(".fb .L2").outerHTML.replace(/<button/,"<div").replace(/<\/button>/,"</div>");render();app.classList.add("pre");
   const B=ctr(app.querySelector(".fb"),W),T=[...app.querySelectorAll(".real .dw")].map(e=>[...ctr(e),e.offsetWidth]);fxStart();
-  const box=set(mk(BOX,1),B[0],B[1]),lid=set(mk(lidH,6),B[0],B[1]);buzz([30,50,30,50,30]);
-  [box,lid].forEach(e=>e.animate([0,-5,6,-6,5,-4,3,0].map((v,i)=>({translate:`${v}px ${i%2?-3:1}px`,rotate:v*.18+"deg"})),{duration:480}).playbackRate=fast);await fw(450);
+  const box=set(mk(BOX,1),B[0],B[1]),lid=set(mk(lidH,6),B[0],B[1]);
+  /* on secoue la boîte ; le couvercle suit avec un petit retard, comme s'il était cogné de l'intérieur */
+  const sh=[[0,0,0],[-20,-9,-4],[19,-15,4.5],[-21,-6,-4.5],[20,-17,5],[-18,-7,-4],[16,-13,3.5],[-9,-5,-2],[4,-2,1],[0,0,0]],rk=j=>sh.map(([x,y,a])=>({translate:`${x}px ${y-(x&&j?5:0)}px`,rotate:a*(j?.86:1)+"deg",easing:"ease-in-out"}));
+  buzz([28,72,28,72,28,72,28,72,28,72,20]);[box,lid].forEach((e,j)=>e.animate(rk(j),{duration:980,delay:j*28}).playbackRate=fast);await fw(1040);
   go(lid,B[0],B[1]+44,1,210,{e:"cubic-bezier(.2,.8,.3,1)"});await fw(130);
-  /* les cinq dés jaillissent ensemble */
-  await Promise.all(S.real.map(async(v,k)=>{const w=T[k][3],e=set(mk(die(rnd()),3,w,w),inBox(k),B[1]+20,.8,rand(-30,30)),d=e.firstElementChild;let on=true;
-    (async()=>{let t=40;while(on){setPips(d,rnd());await fw(t);t*=1.2}})();
-    await go(e,T[k][0],T[k][1],1,560+rand(0,140),{via:[(inBox(k)+T[k][0])/2,T[k][1]-rand(14,34),1.1,rand(150,260)*(k%2?1:-1)],at:.5,e:"cubic-bezier(.2,.7,.3,1)"});on=false;setPips(d,v)}));
+  await Promise.all(S.real.map((v,k)=>go(set(mk(die(v),3,T[k][3],T[k][3]),inBox(k),B[1]+20,.85),T[k][0],T[k][1],1,430,{d:k*45,e:"cubic-bezier(.25,.8,.3,1)"})));
   buzz(25);await go(lid,B[0],B[1],1,240,{e:"cubic-bezier(.4,0,.5,1)"});const l=lid.firstElementChild;l.classList.add("swap");await fw(150);lid.innerHTML=lockLid();lid.firstElementChild.classList.add("neuf");await fw(420);fxEnd();
 }
 /* annoncer : dés dans la boîte, couvercle neuf qui monte du bas, gravure, départ vers la table */
@@ -1859,7 +1892,7 @@ async function runBox(L){
     }else{await hold(n?170:60);place(k,v,"up");await hold(380)}
     revealN=n+1;paintB(L);
   }
-  await hold(700);if(S.last!==L||L.done||S.phase!=="reveal")return;
+  await hold(250);if(S.last!==L||L.done||S.phase!=="reveal")return;
   L.done=true;sayAnim=true;zapOn=!calm();render();buzz(L.honest?[40,40,40]:[120,60,200]);
   if(zapOn)await loseLife(L);
 }
@@ -2095,7 +2128,7 @@ function sayHTML(L){
   return `<p class="say" id="say" role="img" aria-label="${esc(t.replace(/\{(\w+)\}/g,(m,r)=>name(r)))}">${words}</p>`;
 }
 /* les mots arrivent l'un après l'autre, avec un silence après la ponctuation pour laisser venir la chute */
-const SAY_START=500,SAY_WORD=60,SAY_SIZE=24,SAY_MIN=17;
+const SAY_START=100,SAY_WORD=60,SAY_SIZE=24,SAY_MIN=17;
 let sayAnim=false; /* vrai une seule fois, quand le résultat s'affiche */
 function showSay(){
   const el=document.getElementById("say"),play=sayAnim;sayAnim=false;if(!el)return;
@@ -2129,7 +2162,7 @@ async function hold(ms){
 /* le résultat se lit d'abord, puis le laser prend la vie, puis la phrase arrive */
 async function loseLife(L){
   const here=()=>S.last===L&&S.phase==="reveal";
-  await wait(1300);if(here()&&!paused())await zap(L);zapOn=false;
+  await wait(550);if(here()&&!paused())await zap(L);zapOn=false;
   if(here()){app.querySelector(".lost1")?.classList.remove("wait");showSay();armHint()}
 }
 function place(i,v,cls="rolling",st=""){const box=document.getElementById("rdice");if(!box||S.last.done)return;box.children[i].outerHTML=die(v,cls,`style="--dx:${(2-i)*12}px;${st}"`)}
@@ -2214,7 +2247,7 @@ const sensorsOK=()=>gyroOK&&performance.now()-sensorAt<1000;
 /* se désactive dans Menu > Réglages, jamais par un bouton sur l'écran qui bloque */
 const checkOn=()=>flatOn&&sensorsOK();
 /* à plat : de l'annonce jusqu'au résultat de la révélation. En main : une fois au début de chaque tour. */
-const tablePhase=()=>S.phase==="table"||(S.phase==="reveal"&&S.last&&!S.last.done);
+const tablePhase=()=>S.phase==="table"||S.phase==="cut"||(S.phase==="reveal"&&S.last&&!S.last.done);
 function readPose(e){
   const a=e.accelerationIncludingGravity,g=e.rotationRate;
   if(!a||a.x==null||!g||g.alpha==null||g.beta==null||g.gamma==null) return;
@@ -2258,7 +2291,7 @@ function poseText(){
 /* gardé d'un rendu à l'autre pour ne pas relancer son animation */
 const popEl=document.createElement("div");
 popEl.className="ppop";popEl.setAttribute("role","alertdialog");
-popEl.innerHTML=`<div class="pcard"><div class="flat" aria-hidden="true"><i></i></div><h2 class="h2"></h2><p class="hint"></p><p class="lead"></p></div>
+popEl.innerHTML=`<div class="pcard"><div class="flat" aria-hidden="true"><i></i></div><h2 class="h2"></h2><div class="pname"></div><p class="lead"></p></div>
   <button class="btn ghost sm fmenu" data-a="menu">Menu</button>`;
 function checkPose(){
   const now=performance.now(),ok=checkOn();
@@ -2267,16 +2300,18 @@ function checkPose(){
   else if(ok&&isStill()){const m=mean(lastMs(STILL_MS));if(tiltOf(m)<=FLAT_MAX){posed=true;restTilt=tiltOf(m)}}
   handSince=isLifted(HAND_ROT)?handSince||now:0;
   if(S.phase==="turn"&&!S.taken&&!overlay&&(!ok||(handSince&&now-handSince>=HAND_MS)))S.taken=true;
-  let want=!ok?"":tablePhase()&&!posed?"down":S.phase==="turn"&&!S.taken?"up":"";
+  /* un seul message pour poser le téléphone : au moins CUT_MS après l'annonce, puis tant qu'il n'est pas posé, et s'il est relevé */
+  let want=S.phase==="cut"?"down":!ok?"":tablePhase()&&!posed?"down":S.phase==="turn"&&!S.taken?"up":"";
   /* menu ouvert par-dessus : on ne découvre rien tant qu'il n'est pas refermé */
   if(overlay&&popOn&&(tablePhase()||S.phase==="turn"))want=want||popOn;
   if(want!==popOn){
     const confirmed=popOn&&!want&&ok;popOn=want;
     if(want){
       popEl.classList.toggle("up",want==="up");
-      popEl.querySelector(".h2").textContent=want==="up"?"Prends le téléphone en main":"Pose le téléphone à plat";
-      popEl.querySelector(".hint").textContent=want==="up"?"Redresse-le vers toi pour voir tes dés.":
-        S.phase==="reveal"?"La révélation reprendra toute seule.":"Au milieu de la table, écran vers le haut.";
+      const w=want==="up"?S.cur:S.phase==="reveal"?S.last.challenger:S.target,who=P(w);
+      popEl.style.setProperty("--pc",who?pc(w):"var(--blue)");
+      popEl.querySelector(".h2").textContent=want==="up"?"Prends le téléphone":"Pose le téléphone devant";
+      popEl.querySelector(".pname").innerHTML=who?giant(w):"";
       document.getElementById("swipe")?._cancel();
     }else if(confirmed)buzz();
     armHint();
@@ -2284,7 +2319,7 @@ function checkPose(){
   popEl.classList.toggle("on",!!popOn);
   app.classList.toggle("masked",popOn==="up");app.classList.toggle("paused",popOn==="down"||!!overlay);
   for(const el of app.children)if(el!==popEl&&!el.matches(".sheet-bg,.jp"))el.inert=!!popOn;
-  const p=popEl.querySelector(".lead"),t=popOn==="down"?poseText():popOn?P(S.cur).name+", à toi de jouer":"";
+  const p=popEl.querySelector(".lead"),t=popOn==="down"?ok&&S.phase!=="cut"?poseText():"":popOn?"Redresse-le vers toi":"";
   if(popOn&&p.textContent!==t)p.textContent=t;
 }
 setInterval(()=>{if(document.visibilityState==="visible")checkPose()},100);
