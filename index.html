@@ -651,7 +651,7 @@ div.shk i{width:38px;height:70px;border-radius:9px;transform:rotate(-12deg)}
 "use strict";
 /* ---------- Règles (portées depuis global.gd, comparaison corrigée) ---------- */
 /* numéro affiché en bas de l'accueil : à augmenter à chaque mise à jour en ligne */
-const VERSION="1.9.3";
+const VERSION="1.9.4";
 const NB_DES=5, DE_MAX=6;
 const R={RIEN:0,PAIRE:1,DOUBLE_PAIRE:2,BRELAN:3,PETITE_SUITE:4,GRANDE_SUITE:5,FULL:6,CARRE:7,POKER:8};
 const PIPS=[[5],[3,7],[3,5,7],[1,3,7,9],[1,3,5,7,9],[1,3,4,6,7,9]];
@@ -752,6 +752,14 @@ const duel=()=>S.players.length===2;
 /* 12 couleurs de joueurs, bien distinctes entre elles et loin des couleurs du jeu :
    ni rouge (bluff, laser), ni vert (juste), ni blanc (texte) */
 const COL=["#6694ff","#ffab1a","#ac81e4","#4cebf0","#ff3dec","#daee2b","#71c4f4","#f9b4d6","#c0af59","#e0c4ae","#aeb6e0","#dee0ae"];
+/* écart visuel entre deux couleurs de COL (mesure CIEDE2000 : 15 = proches, 40 et plus = très différentes) */
+const ECART=[[],[57],[18,58],[35,47,43],[33,64,16,54],[72,29,77,40,89],[16,52,29,18,48,56],[33,44,23,55,23,60,42],[56,17,58,38,67,18,47,45],[39,21,38,33,42,29,33,24,18],[16,44,16,28,30,53,18,21,42,26],[53,25,55,29,63,17,39,41,15,17,37]],ecart=(a,b)=>{const i=COL.indexOf(a),j=COL.indexOf(b);return i<0||j<0||i===j?0:ECART[Math.max(i,j)][Math.min(i,j)]};
+/* tirage au hasard, mais deux joueurs qui se suivent (le dernier et le premier aussi) ont des couleurs bien différentes ;
+   les autres paires restent distinctes tant qu'il y a peu de joueurs. L'exigence baisse si aucun tirage ne convient. */
+function pickCols(n){for(let t=36;t>0;t-=4)for(let k=0;k<120;k++){const c=shuffle(COL).slice(0,n);
+  if(c.every((x,i)=>c.every((y,j)=>j<=i||ecart(x,y)>=(j===i+1||(i===0&&j===n-1)?t:n<7?t/2:0))))return c}return shuffle(COL).slice(0,n)}
+/* couleur d'un joueur ajouté : au hasard parmi les trois libres les plus éloignées de ses deux voisins */
+const newCol=()=>{const v=[ED.rows[ED.rows.length-1],ED.rows[0]].filter(Boolean).map(q=>q.p.color),e=c=>Math.min(...v.map(x=>ecart(c,x)));return shuffle(edFree().sort((a,b)=>e(b)-e(a)).slice(0,3))[0]};
 /* partie enregistrée avec d'anciennes couleurs : chacun en reçoit une nouvelle, encore libre */
 function newColors(g){const all=[...(g.players||[]),...(g.bench||[]).map(b=>b.p)],free=COL.filter(c=>!all.some(p=>p.color===c));all.forEach(p=>{if(!COL.includes(p.color)&&free.length)p.color=free.shift()})}
 const pc=i=>(P(i)&&P(i).color)||COL[i%COL.length];
@@ -1473,7 +1481,7 @@ const A={
   flat(e){flatOn=e.dataset.v==="1"},
   shakeset(e){shakeOn=e.dataset.v==="1"},
   /* la nouvelle partie remplace celle qui était en pause */
-  start(){delete S._resume;S.startLives=startLives;const cols=shuffle(COL);S.players=Array.from({length:nbPlayers},(_,i)=>({name:"Joueur "+(i+1),lives:startLives,color:cols[i]}));
+  start(){delete S._resume;S.startLives=startLives;const cols=pickCols(nbPlayers);S.players=Array.from({length:nbPlayers},(_,i)=>({name:"Joueur "+(i+1),lives:startLives,color:cols[i]}));
     resetStats();newFirst(S.players.map((_,i)=>i),true,false)},
   fok(){S.phase="fplay";if(S.first.naming)setTimeout(()=>{const el=document.getElementById("pname");if(el&&!el.value)el.focus()},50)},
   froll(){firstRoll();return "done"},
@@ -1516,7 +1524,7 @@ const A={
   jback(e){const q=edRow(e);if(q.stale){q.p.lives=edMin();q.stale=false}q.off=q.just=false},
   jdel(e){const q=edRow(e),at=ED.rows.indexOf(q),ed=ED;ED.rows.splice(at,1);
     toast(`${esc(q.p.name)} n'est plus dans la liste`,()=>{if(ED!==ed||ED.rows.length>=12)return;if(ED.rows.some(o=>o.p.color===q.p.color))q.p.color=edFree()[0];ED.rows.splice(Math.min(at,ED.rows.length),0,q)})},
-  jadd(){ED.form={name:"",color:edFree()[0]};setTimeout(()=>document.getElementById("nn")?.focus(),0)},
+  jadd(){ED.form={name:"",color:newCol()};setTimeout(()=>document.getElementById("nn")?.focus(),0)},
   jnoadd(){ED.form=null},
   jcol(e){ED.form.color=e.dataset.c},
   jaddok(){if(!edOk())return "done";ED.rows.push({k:ED.n++,i:null,off:false,p:{name:ED.form.name.trim(),color:ED.form.color,lives:edMin()}});ED.form=null;
