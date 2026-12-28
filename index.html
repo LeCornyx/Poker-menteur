@@ -231,6 +231,12 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--blue);outline-o
 @keyframes popin{from{transform:scale(.92);opacity:0}}
 .pcard{width:100%;max-width:340px;padding:26px 18px 24px;border-radius:24px;background:#0a2028f2;border:1px solid #46b0ff80;
   box-shadow:0 20px 60px #000a,0 0 44px #46b0ff33;display:flex;flex-direction:column;gap:12px;text-align:center}
+/* poser le téléphone : aux couleurs du joueur qui répond */
+.ppop.down{background:radial-gradient(circle at 50% 45%,color-mix(in srgb,var(--pc) 34%,#06161bcc),#050f13d9 78%)}
+.ppop.down .pcard{border-color:color-mix(in srgb,var(--pc) 70%,transparent);background:color-mix(in srgb,var(--pc) 9%,#0a2028f2);box-shadow:0 20px 60px #000a,0 0 50px color-mix(in srgb,var(--pc) 32%,transparent)}
+.ppop.down .flat i{border-color:var(--pc);background:color-mix(in srgb,var(--pc) 10%,transparent);box-shadow:0 0 26px color-mix(in srgb,var(--pc) 50%,transparent)}
+.ppop.down .hint,.ppop.up .pname{display:none}.pcard .giant{font-size:min(72px,calc((min(100vw,372px) - 72px)/var(--n)))}
+.ppop.down .lead{color:var(--muted);text-shadow:none;font-size:16px}
 .pcard .lead{min-height:1.4em;color:var(--orange);text-shadow:0 0 18px #ff9d4266}
 /* tant que le joueur n'a pas repris le téléphone, ses vrais dés sont vides derrière le flou */
 #app.masked .real .die i,#app.masked .real .cline,#app.masked .real .analysis{visibility:hidden}
@@ -251,6 +257,16 @@ div.shk i{width:38px;height:70px;border-radius:9px;transform:rotate(-12deg)}
 .setrow{display:flex;align-items:center;gap:12px}
 .setrow>span{flex:1;font-weight:700;font-size:15px;line-height:1.3}
 .setrow .seg{flex:none;width:124px}
+/* interrupteur : toute la ligne se touche */
+.sw1{width:100%;min-height:44px;text-align:left;color:inherit}.sw1 i{flex:none;width:52px;height:30px;border-radius:15px;background:#ffffff14;border:1.5px solid var(--line);position:relative;transition:background .2s,border-color .2s}
+.sw1 i::after{content:"";position:absolute;left:3px;top:3px;width:21px;height:21px;border-radius:50%;background:#83a0ab;transition:transform .2s cubic-bezier(.3,1.3,.5,1),background .2s}
+.sw1[aria-checked=true] i{background:var(--blue-soft);border-color:var(--blue)}.sw1[aria-checked=true] i::after{transform:translateX(22px);background:var(--blue)}
+.fold{padding-block:6px;gap:0;scroll-margin-bottom:104px}.foldh{width:100%;min-height:46px;display:flex;align-items:center;justify-content:space-between;font-weight:800;font-size:17px;color:inherit}
+.foldh svg{width:22px;height:22px;fill:none;stroke:var(--blue);stroke-width:3;stroke-linecap:round;stroke-linejoin:round;transition:transform .2s}.fold.open .foldh svg{transform:rotate(180deg)}
+.foldb{display:flex;flex-direction:column;gap:6px;padding-block:4px 8px}
+@media (max-height:700px){#app:has(.cfgnav){gap:11px;padding-top:12px}.cfgnav{padding-top:6px;padding-bottom:14px!important;margin-bottom:-14px!important}}
+/* Retour et Valider restent toujours visibles */
+.cfgnav{position:sticky;bottom:0;z-index:3;margin:0 -16px -24px;padding:12px 16px 24px;background:linear-gradient(#050f1300,#050f13 34%)}
 /* révélation en pause */
 #app.paused .revealcard,#app.paused .revealcard .die{animation-play-state:paused}
 .flat{height:150px;display:grid;place-items:center;perspective:520px}
@@ -553,10 +569,6 @@ div.shk i{width:38px;height:70px;border-radius:9px;transform:rotate(-12deg)}
 .plist.many{display:grid;grid-template-columns:1fr 1fr;grid-auto-rows:minmax(44px,76px);gap:8px;align-content:start}
 .many .pl{flex-direction:column;align-items:flex-start;justify-content:center;gap:0;padding:2px 14px;min-height:0;min-width:0}
 .many .pl .pn{flex:none;font-size:18px;max-width:100%}.many .pl .lives{font-size:14px;gap:3px;line-height:1.2}
-.cutv{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px}
-.cutv::before{content:"";position:fixed;inset:0;z-index:-1;background:radial-gradient(circle at 50% 45%,color-mix(in srgb,var(--pc) 30%,#06161b),#050f13 75%)}
-.cutv .flat i{border-color:var(--pc);background:color-mix(in srgb,var(--pc) 10%,transparent);box-shadow:0 0 26px color-mix(in srgb,var(--pc) 50%,transparent);animation-duration:1.3s;animation-iteration-count:1;animation-fill-mode:both}
-.cutv .giant{animation:grow .9s cubic-bezier(.2,.9,.3,1) both}@keyframes grow{from{transform:translateY(50px) scale(.5);opacity:0}45%,to{transform:none;opacity:1}}
 .annstack{flex:none;position:relative}
 .two{flex:1;min-height:0;display:flex;flex-direction:column;gap:12px}
 .enter .two .hold{animation:rise .35s cubic-bezier(.2,.9,.3,1) both}.enter .two .hold+.hold{animation-delay:.05s}@keyframes rise{from{opacity:0;transform:translateY(40px)}}
@@ -628,7 +640,7 @@ div.shk i{width:38px;height:70px;border-radius:9px;transform:rotate(-12deg)}
   .giant{font-size:min(68px,calc((min(100vw,520px) - 40px) / var(--n)))}.ask{font-size:21px}.pl{min-height:40px}.plist{gap:7px}
   #app.fm{padding-top:52px;gap:9px;padding-bottom:14px}.revealcard{padding-block:10px;gap:7px}.verdict{gap:1px}.lost1{padding-block:8px}
 }
-@media (prefers-reduced-motion:reduce){.cutv .giant,.enter .two .hold,.hold.short .s,.lost1.anim .lost,.rollb{animation:none}.cutv .flat i{animation:none}.acell,.pl{transition:none}}
+@media (prefers-reduced-motion:reduce){.enter .two .hold,.hold.short .s,.lost1.anim .lost,.rollb{animation:none}.acell,.pl{transition:none}}
 </style>
 </head>
 <body>
@@ -639,7 +651,7 @@ div.shk i{width:38px;height:70px;border-radius:9px;transform:rotate(-12deg)}
 "use strict";
 /* ---------- Règles (portées depuis global.gd, comparaison corrigée) ---------- */
 /* numéro affiché en bas de l'accueil : à augmenter à chaque mise à jour en ligne */
-const VERSION="1.9.2";
+const VERSION="1.9.3";
 const NB_DES=5, DE_MAX=6;
 const R={RIEN:0,PAIRE:1,DOUBLE_PAIRE:2,BRELAN:3,PETITE_SUITE:4,GRANDE_SUITE:5,FULL:6,CARRE:7,POKER:8};
 const PIPS=[[5],[3,7],[3,5,7],[1,3,7,9],[1,3,5,7,9],[1,3,4,6,7,9]];
@@ -715,7 +727,7 @@ function sortIdx(arr){const order=sortHand(arr),used=new Set();
 
 /* ---------- État ---------- */
 const KEY="poker-menteur-v2";
-let lastOv=null, titleDice=blank().map(rnd), nbPlayers=3, startLives=5, said={}, flatOn=true, shakeOn=true, replyMode="btn", guideOn=true, guided={}, overlay=null, rollingIdx=new Set();
+let cfgOpen=false,lastOv=null, titleDice=blank().map(rnd), nbPlayers=3, startLives=5, said={}, flatOn=true, shakeOn=true, replyMode="btn", guideOn=true, guided={}, overlay=null, rollingIdx=new Set();
 let S=fresh();
 function fresh(){return {phase:"title",players:[],startLives:5,cur:0,target:null,from:null,roundStart:true,rolled:false,
   prev:[],real:[],locked:[],marked:[],ann:blank(),sel:[],first:null,last:null,handoff:null,five:true}}
@@ -737,8 +749,11 @@ const calm=()=>matchMedia("(prefers-reduced-motion:reduce)").matches;
 const plain=s=>s.normalize("NFD").replace(/[\u0300-\u036f]/g,"");
 /* à deux, un seul joueur peut répondre : il est désigné d'office */
 const duel=()=>S.players.length===2;
-/* 12 couleurs de joueurs bien distinctes sur le feutre */
-const COL=["#4aa8ff","#ff9a3d","#b388ff","#2ee6c5","#ff6ec7","#ffe14d","#9be15d","#ff6b6b","#f1f4f8","#d29a5c","#7c83ff","#8fa3b8"];
+/* 12 couleurs de joueurs, bien distinctes entre elles et loin des couleurs du jeu :
+   ni rouge (bluff, laser), ni vert (juste), ni blanc (texte) */
+const COL=["#6694ff","#ffab1a","#ac81e4","#4cebf0","#ff3dec","#daee2b","#71c4f4","#f9b4d6","#c0af59","#e0c4ae","#aeb6e0","#dee0ae"];
+/* partie enregistrée avec d'anciennes couleurs : chacun en reçoit une nouvelle, encore libre */
+function newColors(g){const all=[...(g.players||[]),...(g.bench||[]).map(b=>b.p)],free=COL.filter(c=>!all.some(p=>p.color===c));all.forEach(p=>{if(!COL.includes(p.color)&&free.length)p.color=free.shift()})}
 const pc=i=>(P(i)&&P(i).color)||COL[i%COL.length];
 const nm=i=>`<span class="pn" style="--pc:${pc(i)}">${esc(P(i).name)}</span>`;
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
@@ -877,9 +892,9 @@ const VIEWS={
         <span class="n">${nbPlayers}</span><button class="round" data-a="nb" data-d="1" aria-label="Plus" ${nbPlayers>=12?"disabled":""}>+</button></div></div>
       <div class="card cfgin" style="animation-delay:.08s"><div class="label">Vies par joueur</div>
         <div class="seg">${[3,4,5,7].map(v=>`<button data-a="lives" data-v="${v}" aria-pressed="${v===startLives}">${v}</button>`).join("")}</div></div>
-      <div class="card cfgin" style="animation-delay:.12s">${settingRows()}</div>
+      <div class="card cfgin fold ${cfgOpen?"open":""}" style="animation-delay:.12s"><button class="foldh" data-a="cfgfold" aria-expanded="${cfgOpen}">Réglages<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 9l7 7 7-7"/></svg></button>${cfgOpen?`<div class="foldb">${settingRows()}</div>`:""}</div>
       <div class="spacer"></div>
-      <div class="row cfgin" style="animation-delay:.16s"><button class="btn ghost" data-a="home">Retour</button><button class="btn grow" data-a="start">Valider</button></div>`;
+      <div class="row cfgin cfgnav" style="animation-delay:.16s"><button class="btn ghost" data-a="home">Retour</button><button class="btn grow" data-a="start">Valider</button></div>`;
   },
   /* écran intermédiaire du premier dé */
   fhand(){
@@ -969,8 +984,8 @@ const VIEWS={
     return `${bar}${annBig()}<h2 class="h2">À qui tu annonces ça ?</h2>
       <div class="plist ${many?"many":""}">${o.map(i=>`<button class="pl" data-a="target" data-i="${i}" style="--pc:${pc(i)}">${nm(i)}${livesHTML(P(i))}</button>`).join("")}</div>`;
   },
-  /* coupure : le nom remplit l'écran, rien à toucher pendant qu'on pose le téléphone */
-  cut(){return `<div class="cutv" style="--pc:${pc(S.target)}"><div class="flat" aria-hidden="true"><i></i></div><p class="ask">Pose le téléphone devant</p>${giant(S.target)}</div>`},
+  /* l'annonce est faite : la table s'affiche déjà, sous le message « Pose le téléphone devant » (checkPose) */
+  cut(){return VIEWS.table()},
   /* le téléphone est posé sur la table, tout le monde voit l'annonce */
   table(){
     const t=S.target,mx=maxed(),btn=(k,w,s,off)=>`<button class="hold ${k}" ${off?"disabled":`data-h="${k}"`}><span class="w">${w}</span><span class="s">${s}</span>${off?"":`<span class="f" aria-hidden="true"><span class="w">${w}</span><span class="s">${s}</span></span>`}</button>`;
@@ -1023,7 +1038,7 @@ const VIEWS={
 };
 const FLOATMENU=["fhand","fplay","dup","fres","handoff","guard","reveal"], FIT=["turn","who","table","cut"];
 /* chaque réglage n'est proposé que si le téléphone a le capteur nécessaire */
-const setRow=(a,on,label)=>`<div class="setrow"><span>${label}</span><div class="seg" role="group" aria-label="${label}">${[[1,"Oui"],[0,"Non"]].map(([v,l])=>`<button data-a="${a}" data-v="${v}" aria-pressed="${!!v===on}">${l}</button>`).join("")}</div></div>`;
+const setRow=(a,on,label)=>`<button class="setrow sw1" data-a="${a}" data-v="${on?0:1}" role="switch" aria-checked="${on}"><span>${label}</span><i aria-hidden="true"></i></button>`;
 const replyRow=()=>`<div class="setrow"><span>Pour répondre</span><div class="seg wide" role="group" aria-label="Pour répondre">${[["btn","Boutons"],["slide","Slider"]].map(([v,l])=>`<button data-a="reply" data-v="${v}" aria-pressed="${v===replyMode}">${l}</button>`).join("")}</div></div>`;
 const settingRows=()=>replyRow()+setRow("guide",guideOn,"Main qui guide les débutants")+(gyroOK?setRow("flat",flatOn,"Vérifier la position du téléphone"):"")+(canShake()?setRow("shakeset",shakeOn,"Secouer pour lancer les dés"):"");
 let menuConfirm=false;
@@ -1442,8 +1457,9 @@ const firstBest=()=>{const F=S.first,m=Math.max(...F.queue.map(i=>F.rolls[i]));r
 function newFirst(queue,naming,tie){S.first={queue,pos:0,rolls:{},naming,tie,draft:""};S.phase="fhand"}
 
 const A={
-  config(){const r=S._resume;S=fresh();S._resume=r;S.phase="config"},
-  resume(){S=S._resume;overlay=null;if(!S.five){S.five=true;if(toFive())return}
+  cfgfold(){cfgOpen=!cfgOpen;if(cfgOpen)setTimeout(()=>app.querySelector(".fold")?.scrollIntoView({block:"nearest",behavior:calm()?"auto":"smooth"}),0)},
+  config(){cfgOpen=false;const r=S._resume;S=fresh();S._resume=r;S.phase="config"},
+  resume(){S=S._resume;overlay=null;newColors(S);if(!S.five){S.five=true;if(toFive())return}
     if(S.phase==="cut"||S.phase==="guard")S.phase="table";
     const ph=S.phase;if(ph==="reveal"&&S.last)S.last.done=true;
     if(ph==="fplay"){S.phase="fhand";return}
@@ -2214,7 +2230,7 @@ const sensorsOK=()=>gyroOK&&performance.now()-sensorAt<1000;
 /* se désactive dans Menu > Réglages, jamais par un bouton sur l'écran qui bloque */
 const checkOn=()=>flatOn&&sensorsOK();
 /* à plat : de l'annonce jusqu'au résultat de la révélation. En main : une fois au début de chaque tour. */
-const tablePhase=()=>S.phase==="table"||(S.phase==="reveal"&&S.last&&!S.last.done);
+const tablePhase=()=>S.phase==="table"||S.phase==="cut"||(S.phase==="reveal"&&S.last&&!S.last.done);
 function readPose(e){
   const a=e.accelerationIncludingGravity,g=e.rotationRate;
   if(!a||a.x==null||!g||g.alpha==null||g.beta==null||g.gamma==null) return;
@@ -2258,7 +2274,7 @@ function poseText(){
 /* gardé d'un rendu à l'autre pour ne pas relancer son animation */
 const popEl=document.createElement("div");
 popEl.className="ppop";popEl.setAttribute("role","alertdialog");
-popEl.innerHTML=`<div class="pcard"><div class="flat" aria-hidden="true"><i></i></div><h2 class="h2"></h2><p class="hint"></p><p class="lead"></p></div>
+popEl.innerHTML=`<div class="pcard"><div class="flat" aria-hidden="true"><i></i></div><h2 class="h2"></h2><div class="pname"></div><p class="hint"></p><p class="lead"></p></div>
   <button class="btn ghost sm fmenu" data-a="menu">Menu</button>`;
 function checkPose(){
   const now=performance.now(),ok=checkOn();
@@ -2267,16 +2283,20 @@ function checkPose(){
   else if(ok&&isStill()){const m=mean(lastMs(STILL_MS));if(tiltOf(m)<=FLAT_MAX){posed=true;restTilt=tiltOf(m)}}
   handSince=isLifted(HAND_ROT)?handSince||now:0;
   if(S.phase==="turn"&&!S.taken&&!overlay&&(!ok||(handSince&&now-handSince>=HAND_MS)))S.taken=true;
-  let want=!ok?"":tablePhase()&&!posed?"down":S.phase==="turn"&&!S.taken?"up":"";
+  /* un seul message pour poser le téléphone : au moins CUT_MS après l'annonce, puis tant qu'il n'est pas posé, et s'il est relevé */
+  let want=S.phase==="cut"?"down":!ok?"":tablePhase()&&!posed?"down":S.phase==="turn"&&!S.taken?"up":"";
   /* menu ouvert par-dessus : on ne découvre rien tant qu'il n'est pas refermé */
   if(overlay&&popOn&&(tablePhase()||S.phase==="turn"))want=want||popOn;
   if(want!==popOn){
     const confirmed=popOn&&!want&&ok;popOn=want;
     if(want){
       popEl.classList.toggle("up",want==="up");
-      popEl.querySelector(".h2").textContent=want==="up"?"Prends le téléphone en main":"Pose le téléphone à plat";
-      popEl.querySelector(".hint").textContent=want==="up"?"Redresse-le vers toi pour voir tes dés.":
-        S.phase==="reveal"?"La révélation reprendra toute seule.":"Au milieu de la table, écran vers le haut.";
+      popEl.classList.toggle("down",want==="down");
+      const w=S.phase==="reveal"?S.last.challenger:S.target,down=want==="down"&&P(w);
+      popEl.style.setProperty("--pc",down?pc(w):"var(--blue)");
+      popEl.querySelector(".h2").textContent=want==="up"?"Prends le téléphone en main":"Pose le téléphone devant";
+      popEl.querySelector(".pname").innerHTML=down?giant(w):"";
+      popEl.querySelector(".hint").textContent=want==="up"?"Redresse-le vers toi pour voir tes dés.":"";
       document.getElementById("swipe")?._cancel();
     }else if(confirmed)buzz();
     armHint();
@@ -2284,7 +2304,7 @@ function checkPose(){
   popEl.classList.toggle("on",!!popOn);
   app.classList.toggle("masked",popOn==="up");app.classList.toggle("paused",popOn==="down"||!!overlay);
   for(const el of app.children)if(el!==popEl&&!el.matches(".sheet-bg,.jp"))el.inert=!!popOn;
-  const p=popEl.querySelector(".lead"),t=popOn==="down"?poseText():popOn?P(S.cur).name+", à toi de jouer":"";
+  const p=popEl.querySelector(".lead"),t=popOn==="down"?ok&&S.phase!=="cut"?poseText():"":popOn?P(S.cur).name+", à toi de jouer":"";
   if(popOn&&p.textContent!==t)p.textContent=t;
 }
 setInterval(()=>{if(document.visibilityState==="visible")checkPose()},100);
