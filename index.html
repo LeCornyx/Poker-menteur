@@ -26,6 +26,71 @@
 .zhl{position:absolute;z-index:4;background:linear-gradient(#ff2a2a,#fff 45% 55%,#ff2a2a);box-shadow:0 0 14px 4px #ff2a2acc,0 0 50px 10px #ff2a2a73}
 .zend{position:absolute;left:12px;right:12px;text-align:center;font-weight:800;letter-spacing:-.03em;line-height:1.2;white-space:nowrap;font-size:min(42px,calc((min(100vw,520px) - 30px)/var(--n)*1.75));color:#ff5d6c;text-shadow:0 0 20px #ff3b3b99;z-index:2}
 .zl,.zdot,.sp{z-index:8}.zv.plein{background:radial-gradient(circle at 50% 42%,#1d0c10,#050a0d 75%)}
+/* ================= LA BOÎTE ================= */
+/* téléphone reposé pendant une animation : les dés se cachent aussi sur le calque */
+#app.masked~#fx .fe .die i{visibility:hidden}
+@media (max-height:800px){.stk{margin-top:-9px}}
+:root{--rd:min(58px,calc((min(100vw,520px) - 74px)/5));--pt:calc(var(--rd) + 8px);--bw:calc(min(100vw,520px) - 20px);--bh:clamp(138px,24vh,200px)}
+#app{transition:opacity .2s}#app.fxh{opacity:0;transition:none}
+#app.pre .dw,#app.pre .prevann,#app.pre .play .analysis,#app.pre .cline,#app.pre .zone,#app.pre .zone0,#app.pre .slots>.die,#app.pre .rr{visibility:hidden}
+.zone,.zone0{height:var(--bh)!important;margin-top:0}
+.BX,.L2{position:absolute;left:0;top:0;width:var(--bw);height:var(--bh)}
+.BX{border-radius:38px;background:linear-gradient(170deg,#3a6a7b,#173c49 22%,#0d2832 70%,#1a4452);box-shadow:0 18px 34px #000b,0 3px 0 #061a22,inset 0 1.5px 0 #b9e6ff80}
+.L2>.face{position:absolute;inset:7px;border-radius:31px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:7px;
+  background:repeating-linear-gradient(90deg,#ffffff06 0 2px,#0000 2px 9px),linear-gradient(175deg,#2c4c58,#1b343e 45%,#12262e);box-shadow:0 5px 14px #000b,inset 0 1.5px 0 #ffffff3d,inset 0 -2px 4px #0008}
+.L2.up .face{box-shadow:0 30px 44px #000c,inset 0 1.5px 0 #ffffff66,inset 0 -2px 4px #0008}
+.L2.blank .face>*{opacity:0;transition:none!important}.L2 .lb,.L2 .lt{transition:opacity .18s}.L2.swap .lb,.L2.swap .lt,.L2.swap .go5,.L2.swap .z0{opacity:0}.L2 .go5,.L2 .z0{transition:opacity .15s}
+.L2 .face{gap:0}.L2 .lb{height:23px;font-size:14px;font-weight:800;letter-spacing:.02em;line-height:18px;color:#b9cfd8}
+.L2 .lt{height:50px;padding-top:5px;display:flex;justify-content:center}
+.L2 .nomc{align-items:center;color:#e8f3f7;text-align:center;line-height:1.15}.L2 .nomc b{font-size:23px;letter-spacing:-.02em;white-space:nowrap}.L2 .nomc small{font-size:14px;color:#a9c3cd}
+.L2 .dis{font-weight:700;color:#b9cfd8;white-space:nowrap;font-size:min(23px,calc((var(--bw) - 44px)/var(--n)*1.85))}.L2 .dis b{color:var(--fg)}
+.Lw{flex:none;position:relative;width:calc(var(--bw)*var(--k));height:calc(var(--bh)*var(--k));margin-inline:auto}.Lw>.L2{transform-origin:0 0;transform:scale(var(--k))}
+.prevann.Lw{background:none;border:0;padding:0;box-shadow:none}
+.stk{margin-inline:-6px}.stk .old{margin-bottom:calc(var(--bh)*-.44 + 40px)}
+.cb{position:relative;flex:none;width:var(--bw);height:var(--bh);margin-inline:auto}.hbox{margin-inline:-6px}
+/* gravure */
+.ad{display:flex;height:49px;position:relative}.ac{width:var(--pt);display:grid;place-items:end center}
+.d{--s:47px;width:var(--s);height:var(--s);display:grid;grid-template:repeat(3,1fr)/repeat(3,1fr);place-items:center;box-sizing:border-box;padding:calc(var(--s)*.12);border-radius:22%;position:relative;flex:none;
+  border:2px solid color-mix(in srgb,var(--pc) 80%,#fff);background:#0000004d;box-shadow:inset 0 2px 4px #000c,0 1px 0 #ffffff26,0 0 9px color-mix(in srgb,var(--pc) 55%,transparent)}
+.d.seul{--s:35px}.d i{width:78%;aspect-ratio:1;border-radius:50%;visibility:hidden}.d i.on{visibility:visible;background:color-mix(in srgb,var(--pc) 72%,#fff);box-shadow:inset 0 1px 2px #0009,0 0 7px var(--pc)}
+.ad.on .d{animation:burn .3s linear both;animation-delay:calc(var(--k)*150ms)}@keyframes burn{0%{clip-path:inset(-20% 120% -20% -20%);filter:brightness(3.2)}60%{filter:brightness(2.6)}100%{clip-path:inset(-20%);filter:none}}
+.beam{position:absolute;left:0;top:-90px;width:3px;height:140px;margin-left:-1px;pointer-events:none;opacity:0;border-radius:3px;background:linear-gradient(#0000,color-mix(in srgb,var(--pc) 70%,#fff) 70%,#fff);filter:drop-shadow(0 0 7px var(--pc))}
+.beam::after{content:"";position:absolute;left:-9px;bottom:-9px;width:21px;height:21px;border-radius:50%;background:radial-gradient(#fff,var(--pc) 35%,#0000 70%)}
+/* calque des mouvements */
+#fx{position:fixed;inset:0;z-index:40;overflow:hidden;pointer-events:none}#fx.on{pointer-events:auto}#fx.out{opacity:0;transition:opacity .2s}
+#fx>.fe{position:absolute;left:0;top:0;will-change:transform}.fe .die{--s:100%;position:absolute;inset:0}.fe .die i{width:74%;height:auto;aspect-ratio:1}.fe .die{padding:10%}
+/* premier lancer : la boîte fermée, à la place du plateau */
+.zone0.fb{display:block;width:var(--bw);background:none;box-shadow:none;opacity:1;margin:0 -6px}.Lw.vide{visibility:hidden}
+.enter .zone0.fb{animation:arrive .6s cubic-bezier(.2,.85,.3,1) both}@keyframes arrive{from{translate:0 -90vh}}
+button.L2{padding:0;border:0;background:none;text-align:center;color:inherit;font:inherit}button.L2:active .face{filter:brightness(1.25)}
+.go5{display:flex;flex-direction:column;align-items:center;gap:4px}.go5 b{font-size:27px;font-weight:800;letter-spacing:-.02em;color:color-mix(in srgb,var(--pc) 78%,#fff);text-shadow:0 0 16px var(--pc),0 -1px 0 #0009;animation:luit 1.7s ease-in-out infinite}.go5 small,.go5 .shakemsg{font-size:15px;font-weight:700;color:#a9c3cd}
+@keyframes luit{50%{text-shadow:0 0 28px var(--pc),0 0 6px var(--pc),0 -1px 0 #0009;filter:brightness(1.15)}}
+.L2.neuf .z0{animation:cutin .42s linear both}
+.flat.take i{transform:rotateX(8deg);animation-name:pickup}
+/* ---- révélation ---- */
+.rv{--die:var(--rd);--sl:40px;position:relative;isolation:isolate;display:flex;flex-direction:column;align-items:center;flex:none;margin-inline:-6px;padding:0!important;background:none!important;border:0!important;box-shadow:none!important;animation:none!important}
+.rv .rname{min-height:42px;margin-bottom:7px;display:grid;place-items:center}.rv .rname .nomc{align-items:center;color:var(--fg);animation:pop .4s cubic-bezier(.3,1.6,.5,1)}.rv .rname b{font-size:21px}
+.rv #rdice{position:relative;z-index:2;margin-bottom:9px;height:var(--die)}.rv .die{--s:var(--die)}.rv .die.hid{visibility:hidden}
+.rv .BX{z-index:1;transition:box-shadow .4s}.rv .L2{z-index:3;transition:transform .5s cubic-bezier(.35,0,.2,1)}.rv.open .L2{transform:translateY(var(--sl))}
+.rv.good .BX{box-shadow:0 18px 34px #000b,0 0 0 2.5px var(--good),0 0 40px #3ee08f99}.rv.bad .BX{box-shadow:0 18px 34px #000b,0 0 0 2.5px var(--bad),0 0 40px #ff5d6c99}
+.rv .resb{margin-top:var(--sl);padding-top:9px;min-height:47px;text-align:center}
+.rv .res{font-weight:800;letter-spacing:-.03em;line-height:1.1;white-space:nowrap;margin-top:2px;font-size:min(32px,calc((var(--bw) - 40px)/var(--n)*1.75));animation:cutin .7s linear both}.rv .res.good{color:var(--good);text-shadow:0 0 18px #3ee08f80}.rv .res.bad{color:var(--bad);text-shadow:0 0 18px #ff5d6c80}
+@keyframes cutin{from{clip-path:inset(-20% 110% -20% -10%);filter:brightness(2.4)}to{clip-path:inset(-20% -10%);filter:none}}
+.rv .why{font-size:14px;font-weight:700;color:#b9cfd8}
+.die.up{animation:sort .42s cubic-bezier(.25,.8,.3,1.1) both}@keyframes sort{from{transform:translateY(var(--rise)) scale(.9)}62%{transform:translateY(-9px) scale(1.04)}to{transform:none}}
+.rv{--rise:calc(var(--die) + 66px)}
+/* le bout du nez : juste le bord du dé, sans un seul point visible */
+.rv{--nz:calc(var(--sl) + 16px + var(--die)*.83)}
+.die.nez{animation:nez 1.5s linear both}@keyframes nez{0%{transform:translateY(var(--rise))}45%,58%{transform:translateY(var(--nz))}64%{transform:translateY(var(--nz)) rotate(-2.5deg)}72%{transform:translateY(var(--nz)) rotate(2.5deg)}80%{transform:translateY(var(--nz)) rotate(-1.5deg)}88%{transform:translateY(var(--nz))}100%{transform:translateY(calc(var(--nz) + 5px))}}
+.die.surgit{animation:surgit .34s cubic-bezier(.15,.9,.3,1) both}@keyframes surgit{from{transform:translateY(calc(var(--nz) + 5px))}55%{transform:translateY(-15px) scale(1.1)}to{transform:none}}
+#app:has(.lost1.wait) .saybox{visibility:hidden}
+@media (max-height:700px){.rv{--sl:32px}.rv .rname{margin-bottom:2px;min-height:38px}.rv .resb{padding-top:5px;min-height:38px}.rv .res{font-size:min(28px,calc((var(--bw) - 40px)/var(--n)*1.75))!important}#app:has(.rv){gap:6px;padding-bottom:12px}#app:has(.rv) .lost1{padding-block:9px}}
+#app:has(.rv) .lost1{flex-wrap:nowrap;white-space:nowrap;font-size:min(21px,4.9vw)}#app:has(.rv) .lost1 .lives{font-size:18px;letter-spacing:0}
+/* lueur ronde au fond de la boîte */
+.lueur{position:absolute;inset:13px 13px auto;height:calc(var(--sl) + 6px);z-index:1;border-radius:26px 26px 0 0;overflow:hidden;opacity:0;transition:opacity .5s;background:radial-gradient(circle 62px at calc(var(--gx,50%) - 13px) 100%,#fff0c2e6,#ffc868a6 28%,#ff9d424d 58%,#ff9d4200)}
+.rv.g2 .lueur{opacity:1;animation:pulse .7s ease-in-out infinite alternate}
+@keyframes pulse{from{filter:brightness(.72)}to{filter:brightness(1.1)}}
+#app .slots.emp>.die.empty{opacity:.7}
 </style>
 <link rel="preload" href="manrope-latin.woff2" as="font" type="font/woff2" crossorigin>
 <style>
@@ -142,7 +207,6 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--blue);outline-o
 .li.best .name{color:var(--orange)}
 .li.dead .name{color:var(--bad)}
 
-/* verdict */
 .swipe{--red:#ff4d6d;--green:#2fe39a;position:relative;height:68px;border-radius:34px;touch-action:none;cursor:grab;overflow:hidden;
   background:#ffffff08;border:1px solid #ffffff1f;box-shadow:inset 0 2px 10px #0008,
   0 0 calc(var(--r)*34px) color-mix(in srgb,var(--red) calc(var(--r)*70%),transparent),
@@ -228,13 +292,11 @@ div.shk i{width:38px;height:70px;border-radius:9px;transform:rotate(-12deg)}
 @keyframes breathe{50%{box-shadow:0 0 30px #46b0ff66,inset 0 1px 0 #ffffff1f}}
 .die.spin{transform:scale(.94)}
 .revealcard{transition:background .5s,border-color .5s,box-shadow .5s;padding-block:20px}
-.revealcard.tense{animation:tense .5s ease-in-out infinite}
-@keyframes tense{50%{box-shadow:0 0 0 1px #ff9d4280,0 0 34px #ff9d4259}}
 .revealcard.good{background:#0f3b2ccc;border-color:#3ee08f;box-shadow:0 0 0 1px #3ee08f,0 0 46px #3ee08f80,inset 0 0 40px #3ee08f40}
 .revealcard.bad{background:#41121bcc;border-color:#ff5d6c;box-shadow:0 0 0 1px #ff5d6c,0 0 46px #ff5d6c80,inset 0 0 40px #ff5d6c40}
 .revealcard .result{animation:pop .4s cubic-bezier(.3,1.6,.5,1)}
 @keyframes pop{from{transform:scale(.6);opacity:0}}
-@media (prefers-reduced-motion:reduce){.die.down,.revealcard.tense{animation:none}}
+@media (prefers-reduced-motion:reduce){.die.down{animation:none}}
 .dnd{display:flex;align-items:center;justify-content:center;gap:7px}
 .dnd svg{width:14px;height:14px;flex:none;fill:currentColor}
 .hint.one{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -371,10 +433,6 @@ div.shk i{width:38px;height:70px;border-radius:9px;transform:rotate(-12deg)}
 .die.ok{border-color:var(--good);box-shadow:0 3px 0 #1f9c61,0 0 0 2px var(--good),0 0 22px #3ee08fcc,0 0 44px #3ee08f59}
 .die.ko{border-color:var(--bad);box-shadow:0 3px 0 #b8323f,0 0 0 2px var(--bad),0 0 22px #ff5d6ccc,0 0 44px #ff5d6c59}
 .die.nc{opacity:.4}
-.verdict{display:flex;flex-direction:column;gap:6px;align-items:center;text-align:center}
-.verdict .result{font-size:clamp(28px,8.5vw,40px);line-height:1.1;word-break:break-word}
-.verdict .why{font-size:16px;font-weight:700;line-height:1.4;text-wrap:balance}
-.verdict .why b{font-weight:800}
 .legend{display:flex;flex-wrap:wrap;justify-content:center;gap:4px 14px;font-size:12px;color:var(--muted)}
 .legend span{display:inline-flex;align-items:center;gap:6px}
 .legend i{width:10px;height:10px;border-radius:3px;background:var(--face);opacity:.4}
@@ -419,10 +477,7 @@ div.shk i{width:38px;height:70px;border-radius:9px;transform:rotate(-12deg)}
 .ann5 .die{--s:var(--a)}.ann5 .die.seul{--s:calc(var(--a)*.72)}
 .analysis .nomc{align-items:center}.analysis .nomc b{font-size:19px}
 .real .nomc{color:var(--pc)}.real .nomc b{text-shadow:0 0 14px color-mix(in srgb,var(--pc) 60%,transparent)}
-.annbig{flex:none;padding:12px;gap:9px;align-items:center;text-align:center}
-.annbig .ann5{--a:min(50px,calc((min(100vw,520px) - 92px) / 5));gap:8px;justify-content:center}
-.annbig .nomc b{font-size:25px;letter-spacing:-.02em}.annbig .nomc small{font-size:15px}
-.dice .nomc,.rann .nomc{text-align:center}
+.dice .nomc{text-align:center}
 /* ===== main et zone de relance ===== */
 .play{flex:none;display:flex;flex-direction:column;gap:8px;position:relative}
 .play .real{gap:6px;z-index:2}.play .analysis{min-height:40px;line-height:1.2}
@@ -458,10 +513,7 @@ div.shk i{width:38px;height:70px;border-radius:9px;transform:rotate(-12deg)}
   background:linear-gradient(170deg,#1b323b,#0e2028 24%,#09171d 72%,#11262e);box-shadow:0 12px 24px #0008,inset 0 1.5px 0 #ffffff1f}
 .z0{position:relative;display:flex;flex-direction:column;align-items:center;text-align:center;gap:2px;font-size:15px;font-weight:700;line-height:1.35;color:#b4cbd4}
 .z0 b{font-size:20px;font-weight:800;color:var(--fg)}.z0 svg{width:26px;height:26px;margin-bottom:1px;color:var(--pc);filter:drop-shadow(0 0 7px color-mix(in srgb,var(--pc) 70%,transparent))}
-/* couvercle */
-.lid{position:absolute;inset:7px;border-radius:31px;display:grid;place-items:center;background:repeating-linear-gradient(90deg,#ffffff06 0 2px,#0000 2px 9px),linear-gradient(175deg,#2c4c58,#1b343e 45%,#12262e);box-shadow:0 5px 14px #000b,inset 0 1.5px 0 #ffffff3d,inset 0 -2px 4px #0008}
-.lid .z0{color:#c6dae2}.enter .lid{animation:lid .5s .1s cubic-bezier(.3,1.3,.5,1) both}@keyframes lid{from{transform:translateY(-34px) rotate(-3deg);opacity:0}}
-@media (prefers-reduced-motion:reduce){.enter .lid,.zone0.no{animation:none}}
+@media (prefers-reduced-motion:reduce){.zone0.no{animation:none}}
 .zone0.no{animation:sh .4s}
 .zhit{position:absolute;left:-55px;top:-55px;width:110px;height:110px;border-radius:50%;opacity:0;pointer-events:none;background:radial-gradient(closest-side,#ffc07acc,#ff9d4240 45%,#ff9d4200)}
 .zlab{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;font-weight:800;font-size:18px;color:#d2eefa;text-shadow:0 1px 3px #0008;transition:opacity .2s;pointer-events:none}
@@ -505,9 +557,7 @@ div.shk i{width:38px;height:70px;border-radius:9px;transform:rotate(-12deg)}
 .cutv::before{content:"";position:fixed;inset:0;z-index:-1;background:radial-gradient(circle at 50% 45%,color-mix(in srgb,var(--pc) 30%,#06161b),#050f13 75%)}
 .cutv .flat i{border-color:var(--pc);background:color-mix(in srgb,var(--pc) 10%,transparent);box-shadow:0 0 26px color-mix(in srgb,var(--pc) 50%,transparent);animation-duration:1.3s;animation-iteration-count:1;animation-fill-mode:both}
 .cutv .giant{animation:grow .9s cubic-bezier(.2,.9,.3,1) both}@keyframes grow{from{transform:translateY(50px) scale(.5);opacity:0}45%,to{transform:none;opacity:1}}
-.annstack{flex:none;position:relative}.annstack .under{margin:0 14px -14px;padding:9px 10px 21px;border-radius:20px;border:1.5px solid var(--line);background:#0a2028;display:flex;flex-direction:column;align-items:center;gap:4px;box-shadow:0 8px 20px #0006}
-.annstack .under .ann5{--a:27px;gap:5px}.under .t{font-size:14.5px;font-weight:700;line-height:1.3;color:var(--muted);text-align:center;text-wrap:balance}.under .t b{color:var(--fg)}
-.annstack .annbig{position:relative;background:#0c2831}
+.annstack{flex:none;position:relative}
 .two{flex:1;min-height:0;display:flex;flex-direction:column;gap:12px}
 .enter .two .hold{animation:rise .35s cubic-bezier(.2,.9,.3,1) both}.enter .two .hold+.hold{animation-delay:.05s}@keyframes rise{from{opacity:0;transform:translateY(40px)}}
 .hold{--p:0;position:relative;flex:1;min-height:0;max-height:190px;padding:0;border-radius:26px;overflow:hidden;touch-action:none;color:#fff;border:3px solid var(--k);
@@ -523,10 +573,6 @@ div.shk i{width:38px;height:70px;border-radius:9px;transform:rotate(-12deg)}
 .setrow .seg.wide{width:196px}
 .again{background:none;border:0;box-shadow:none;color:var(--muted);align-self:center;font-weight:700}
 /* ===== révélation ===== */
-.rann{display:flex;flex-direction:column;align-items:center;gap:3px}.rann .nomc{align-items:center}.rann .nomc b{font-size:19px}
-.rannd{height:42px;align-items:flex-end}.acell{width:var(--die);flex:none;display:grid;place-items:end center;transform:translateX(calc(var(--d,0)*(var(--die) + 8px)));transition:transform .4s cubic-bezier(.3,1.1,.4,1)}
-.acell .die{--s:min(40px,calc(var(--die)*.74))}.acell .die.seul{--s:calc(min(40px,var(--die)*.74)*.76)}
-.verdict .nomc{align-items:center}.verdict .nomc b{font-size:19px;color:var(--fg)}
 #app.fm .revealcard{margin-top:-4px}
 .lost1{flex-direction:row;align-items:center;justify-content:center;flex-wrap:wrap;gap:4px 16px!important;font-size:21px;font-weight:800;padding-block:13px}
 .lost1 .lives{font-size:22px;gap:5px}
@@ -573,8 +619,6 @@ div.shk i{width:38px;height:70px;border-radius:9px;transform:rotate(-12deg)}
 .stop.calm{color:var(--fg)}
 @media (max-height:700px){
   #app.fit{gap:9px;padding-block:12px}.fit .h2{font-size:22px}
-  .annstack .under{padding-top:6px;gap:2px}.annstack .under .ann5{--a:24px}
-  .annbig{padding:9px;gap:6px}.annbig .ann5{--a:40px}.annbig .nomc b{font-size:21px}.annbig .nomc small{font-size:14px}
   .play{gap:4px}.zone{height:138px}.play .rr{height:46px;min-height:46px}.rollb{min-height:44px}
   .play .analysis{min-height:24px}
   .play .analysis .nomc,.dbody .analysis .nomc{flex-direction:row;align-items:baseline;justify-content:center;gap:8px}.dbody .analysis{min-height:24px}
@@ -765,17 +809,9 @@ async function playScore(){
 }
 /* couronne ou tête de mort gagnée dans cette partie : elle apparaît en même temps que les points */
 function markOf(r){const p=P(+r.dataset.i),m=r.querySelectorAll(".mark");return p.lives<=0?m[m.length-1]:S.crowns.includes(+r.dataset.i)?m[0]:null}
-/* carte qui rappelle une annonce, en petits dés */
-const annCard=(title,v,cls="")=>`<div class="card compact ${cls}"><div class="label">${title}</div>
-        <div class="row" style="gap:12px">${annDice(v)}<div class="grow">${nomHTML(v)}</div></div></div>`;
-/* la même, en grand, au centre : écran du choix et écran de réponse */
-/* l'annonce, posée sur celle d'avant (plus petite) pour comparer */
-const annBig=()=>`<div class="annstack">${S.roundStart?"":`<div class="under">${annDice(S.prev)}<div class="t">${nm(S.from)} disait <b>${nameOf(analyse(S.prev)).replace(/^./,c=>c.toLowerCase())}</b></div></div>`}<div class="card focus annbig"><div class="label center">${nm(S.cur)} annonce</div>${annDice(S.ann)}${nomHTML(S.ann)}</div></div>`;
 /* nom d'un joueur sur toute la largeur */
 const giant=i=>`<div class="giant" style="--pc:${pc(i)};--n:${Math.max(2.6,[...P(i).name].length*.61).toFixed(2)}">${esc(P(i).name)}</div>`;
 const bar=`<div class="abar"><button class="btn ghost sm" data-a="back">Modifier l'annonce</button><button class="btn ghost sm" data-a="menu">Menu</button></div>`;
-/* premier lancer d'une manche : on voit le plateau, éteint et verrouillé, avec la raison */
-const firstTray=()=>`<div class="zone0" id="zone0" style="--pc:${pc(S.cur)}"><div class="lid"><div class="z0">${LOCK}<b>Premier lancer</b><span>Tu viens de lancer tes dés,<br>tu ne peux pas les relancer.</span></div></div></div>`;
 const topbar=i=>`<div class="topbar"><div class="who grow">${nm(i)}</div>${livesHTML(P(i))}<button class="btn ghost sm" data-a="menu">Menu</button></div>`;
 /* lancer : secousse obligatoire si le téléphone la détecte (réglable), sinon bouton */
 const rollCtl=(what,btn,ready=true)=>shakeMode?`<p class="shakemsg" id="shakemsg">${shakeText(what,ready)}</p><div class="shk" aria-hidden="true"><i></i></div>`
@@ -905,27 +941,23 @@ const VIEWS={
   handoff(){
     const H=S.handoff;
     return `<div class="spacer"></div>
-      <div class="stack" style="gap:14px"><p class="lead muted">${H&&H.take?"Prends le téléphone":"Passe le téléphone à"}</p>${giant(S.cur)}
-        ${H&&H.msg?`<p class="hint">${H.msg}</p>`:""}</div>
+      <div class="stack" style="gap:14px">${H&&H.take?phoneUp():""}<p class="lead muted">${H&&H.take?"Prends le téléphone":"Passe le téléphone à"}</p>${giant(S.cur)}
+        ${H&&H.msg&&!H.take?`<p class="hint">${H.msg}</p>`:""}</div>
       <div class="spacer"></div>
       <button class="btn block" data-a="iam">C'est moi</button>`;
   },
   turn(){
     const showRoll=S.roundStart&&!S.rolled;
-    if(showRoll) return `${topbar(S.cur)}
-      <div class="spacer"></div>
-      <section class="real">${diceRow(blank())}
-        ${rollCtl("lancer les dés",`<button class="btn" style="align-self:center;min-width:220px" data-a="roll">Lancer les dés</button>`)}</section>
-      <div class="spacer"></div>`;
+    if(showRoll) return `${topbar(S.cur)}${VIDE}<div class="spacer"></div><div class="play"><section class="real"><div class="dice slots emp">${blank().map(()=>`<div class="die empty vac"></div>`).join("")}</div><div class="analysis"></div></section>${firstBox(true)}<div class="rr">${shakeMode?`<div class="shkrow"><div class="shk" aria-hidden="true"><i></i></div></div>`:""}</div></div><div class="spacer"></div><div class="dspace"></div>`;
     return `${topbar(S.cur)}
-      ${S.roundStart?"":annCard(`Annonce de ${nm(S.from)}`,S.prev,"prevann")}
+      ${S.roundStart?VIDE:prevLid()}
       <div class="spacer"></div>
       <div class="play">
       <section class="real" aria-label="Tes dés" style="--pc:${pc(S.cur)}">
         <div class="dice slots">${blank().map(()=>die(0)).join("")}${S.real.map((v,i)=>`<i class="sh"></i><div class="dw" tabindex="0" role="button">${die(v,rollingIdx.has(i)?"tumble":"")}<div class="cube" aria-hidden="true"><div class="bd"></div>${die(v)}${die(v)}</div><span class="bdg" aria-hidden="true">${LOCK}</span></div>`).join("")}</div>
         <div class="analysis ${rollingIdx.size?"late":""}">${nomHTML(S.real)}</div>
       </section>
-      ${S.roundStart?firstTray():S.locked.every(Boolean)?"":`<div class="zone" aria-label="Plateau de relance"><div class="felt"></div><i class="zhit"></i><div class="zlab ${guideLv(S.cur)?"low":""}">${REDO}<span>${guideLv(S.cur)?"Glisse ici les dés à relancer":"Relancer ?"}</span></div></div><div class="rr"></div>`}
+      ${S.roundStart?firstBox()+`<div class="rr"></div>`:S.locked.every(Boolean)?"":`<div class="zone" aria-label="Plateau de relance"><div class="felt"></div><i class="zhit"></i><div class="zlab ${guideLv(S.cur)?"low":""}">${REDO}<span>${guideLv(S.cur)?"Glisse ici les dés à relancer":"Relancer ?"}</span></div></div><div class="rr"></div>`}
       </div>
       <div class="spacer"></div>
       <div class="dspace"></div>
@@ -961,19 +993,7 @@ const VIEWS={
       <div class="stack">${duel()?"":`<button class="btn ghost block" data-a="rechoose">Changer de joueur</button>`}
       <button class="btn ghost block" data-a="unback">Retour</button><button class="btn block" data-a="mine">C'est moi</button></div>`;
   },
-  reveal(){
-    const L=S.last,done=L.done,shown=done?NB_DES:revealN;
-    return `<div class="label center">${nm(L.challenger)} dit menteur à ${nm(L.announcer)}</div>
-      <section class="card revealcard ${done?(L.honest?"good":"bad"):tense?"tense":""}" id="rcard">
-        <div class="rann"><div class="label center">${nm(L.announcer)} annonce</div>${nomHTML(L.ann)}</div>
-        <div class="dice rannd" id="rannd">${annColsHTML(L,shown)}</div>
-        <div class="dice" id="rdice">${L.order.map((i,k)=>k<shown?die(L.real[i],glowCls(L,k,shown)):die(0,"down")).join("")}</div>
-        ${done?verdictHTML(L):""}
-      </section>
-      ${done&&L.say?`<div class="saybox">${sayHTML(L)}</div>`:`<div class="spacer"></div>`}
-      ${done?`<div class="card compact lost1 ${zapOn?"wait":""}" style="--pc:${pc(L.loser)}"><span>${nm(L.loser)} perd une vie</span>${lostLives(P(L.loser))}</div>
-      <button class="btn block" data-a="next">${S.players.some(p=>p.lives<=0)?"Voir le résultat":"Manche suivante"}</button>`:`<div style="height:52px"></div>`}`;
-  },
+  reveal(){return revealView()},
   over(){
     if(!S.score)addScore();
     const dead=S.players.map((p,i)=>p.lives<=0?nm(i):null).filter(Boolean);
@@ -1142,7 +1162,7 @@ function startTumbles(){
 const REDO='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.6-5.9"/><path d="M20.5 2.5v5h-5"/></svg>';
 const LOCK='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round"><rect x="4.5" y="11" width="15" height="10" rx="2.5" fill="currentColor" stroke="none"/><path d="M8 11V7.5a4 4 0 0 1 8 0V11"/></svg>';
 let HD=null,handGen=0,HM=null;
-const slotBox=()=>app.querySelector(".slots"),zoneEl=()=>app.querySelector(".zone");
+const slotBox=()=>app.querySelector(".slots:not(.emp)"),zoneEl=()=>app.querySelector(".zone");
 function buildHand(late){
   handGen++;HD=null;handDrag=null;const box=slotBox();if(!box)return;
   const D=[...box.querySelectorAll(".dw")].map((w,i)=>{
@@ -1388,6 +1408,7 @@ const markShook=()=>{(S.shook||(S.shook={}))[S.cur]=1};
 function rollAll(){
   if(!(S.phase==="turn"&&S.roundStart&&!S.rolled)) return;
   S.real=sortHand(blank().map(rnd));S.rolled=true;startTurn();markShook();
+  if(!calm()){rollFx();return}
   S.real.forEach((_,i)=>rollingIdx.add(i));render();buzz();
 }
 function reroll(){
@@ -1445,7 +1466,7 @@ const A={
   dupok(){const D=S.dup,st=dupState();if(!st.ok)return;P(D.queue[D.pos]).name=st.name;D.pos++;D.draft="";if(D.pos>=D.queue.length){S.dup=null;S.phase="fres"}},
   ftie(){newFirst(firstBest(),false,true)},
   fgo(e){startRound(+e.dataset.i,"C'est toi qui commences.")},
-  iam(){S.taken=false;startTurn()},
+  iam(){S.taken=false;if(S.handoff?.take&&!calm()){openIt();return 'done'}startTurn()},
   roll(){rollAll();return "done"},
   reroll(){reroll();return "done"},
   /* un seul dé à la fois (choix de Loris) */
@@ -1455,7 +1476,7 @@ const A={
     if(S.ann.every(Boolean)){resort();return "done"}},
   from(e){const k=e.dataset.k;S.start=k;
     if(k==="zero"){S.ann=blank();S.sel=[0];return}
-    fly(k==="from"?".prevann .die":".real .dw .die",k==="from"?sortHand(S.prev):sortHand(S.real));return "done"},
+    fly(k==="from"?".prevann .d":".real .dw .die",k==="from"?sortHand(S.prev):sortHand(S.real));return "done"},
   combos(){overlay=combosOverlay},
   tdie(e){rerollTitle(+e.dataset.i,true);buzz();return "done"},
   cpick(){S.first.palette=!S.first.palette},
@@ -1487,7 +1508,8 @@ const A={
   resgo(){S.phase=S.resumeTo;if(S.phase==="table"&&duel())S.target=1-S.cur;S.taken=false;if(S.phase==="reveal"&&S.last)S.last.done=true},
   closeov(){overlay=null},
   dtoggle(){if(!HD?.busy)snap(!drawerOpen);return "done"},
-  confirm(){if(!annState().ok)return;overlay=null;drawerOpen=false;S.sel=[];S.ann=sortHand(S.ann);posed=false;
+  confirm(){if(!annState().ok||fxOn)return 'done';if(calm())return A.confirm0();S.sel=[];S.ann=sortHand(S.ann);sayIt();return 'done'},
+  confirm0(){overlay=null;drawerOpen=false;S.sel=[];S.ann=sortHand(S.ann);posed=false;
     if(duel())took(S.cur);S.target=duel()?1-S.cur:null;S.phase=duel()?"cut":"who"},
   back(){if(S.phase==="table"){S.phase="guard";return}
     A.mine()},
@@ -1622,44 +1644,22 @@ function statsHTML(){
 }
 const statsOverlay=()=>topSheet("Statistiques",statsHTML()+`<button class="btn ghost block" data-a="closeov">Fermer</button>`);
 
-function accept(){
+function accept(){const GR=grab();
   took(S.target);
   const t=stat(S.target);stat(S.cur).ann++;t.acc++;if(cmp(analyse(S.real),analyse(S.ann))<0)t.accLies++;
   S.from=S.cur;S.prev=S.ann.filter(Boolean);S.real=sortHand(S.real);S.cur=S.target;S.target=null;S.roundStart=false;S.rolled=true;S.accepted=(S.accepted||0)+1;
-  S.handoff={take:true,msg:`Tu as accepté l'annonce de ${nm(S.from)}.`};S.phase="handoff";render();buzz();
+  S.handoff={take:true,msg:`Tu as accepté l'annonce de ${nm(S.from)}.`};S.phase="handoff";const g=GR;render();buzz();acceptFx(...g);
 }
-function liar(){
+function liar(){const g=grab();
   took(S.target);
   const ann=S.ann.filter(Boolean),annH=analyse(ann),honest=cmp(analyse(S.real),annH)>=0,loser=honest?S.target:S.cur;
   S.players[loser].lives=Math.max(0,S.players[loser].lives-1);
   const c=stat(S.target),a=stat(S.cur);a.ann++;c.cry++;a.accused++;if(honest)a.accHonest++;else{a.accLied++;c.cryRight++}
   const order=sortIdx(S.real);
-  S.last={announcer:S.cur,challenger:S.target,ann,real:[...S.real],honest,loser,done:false,order,...planReveal(S.real,annH,order)};
+  S.last={announcer:S.cur,challenger:S.target,ann,real:[...S.real],honest,loser,done:false,order};
   S.last.say=pickSay(S.last);
   try{document.fonts.load('800 24px "Sora"')}catch(e){}
-  S.target=null;S.phase="reveal";revealN=0;render();runReveal();
-}
-/* --- suspense : probabilité que l'annonceur soit honnête selon les dés déjà révélés --- */
-/* Les dés sont toujours rangés de la même façon (combinaison à gauche, puis dés seuls décroissants) :
-   on ne garde que les mains qui, une fois rangées, commencent par les dés déjà retournés.
-   Ex. : 5, 5 puis 6 => il n'y a pas d'autre 5, sinon il serait avant le 6. */
-function honestP(pre,annH){
-  const arr=pad(pre);let ok=0,tot=0;
-  const rec=j=>{
-    if(j===NB_DES){
-      if(pre.length){const s=sortHand(arr);for(let x=0;x<pre.length;x++)if(s[x]!==pre[x])return}
-      tot++;if(cmp(analyse(arr),annH)>=0)ok++;return}
-    for(let v=1;v<=DE_MAX;v++){arr[j]=v;rec(j+1)}};
-  rec(pre.length);return tot?ok/tot:0;
-}
-/* les dés sont rangés puis retournés de gauche à droite ; on calcule après chaque dé si l'issue est scellée */
-function planReveal(real,annH,order){
-  const plan=[],p0=honestP([],annH);let p=p0;
-  order.forEach((i,k)=>{
-    const q=honestP(order.slice(0,k+1).map(j=>real[j]),annH);
-    plan.push({i,before:p,after:q,sealed:p>0&&p<1&&(q===0||q===1)});p=q;
-  });
-  return {plan,p0};
+  S.target=null;S.phase="reveal";revealN=0;render();liarFx(...g).then(()=>{if(S.last&&!S.last.done&&S.phase==='reveal')runBox(S.last)});
 }
 /* --- lueur de chaque dé révélé ---
    vert : le dé correspond à un dé annoncé (ou, si l'annonce tient, il fait partie de ce qui la bat)
@@ -1681,43 +1681,10 @@ function glowMarks(L){
     return {c,sure:false,a:j};
   });
 }
-/* colonne de chaque dé de l'annonce. Pendant la révélation, un dé ne vient se placer qu'une fois le vrai dé retourné :
-   les ranger d'avance trahirait la suite. */
-function annCols(L,shown){
-  const A=sortHand(L.ann),at=A.map((_,j)=>j);            // at[colonne] = place du dé dans l'annonce
-  if(shown>=NB_DES)glowMarks(L).forEach((m,k)=>at[k]=m.a);
-  else{
-    const fixed=[];
-    for(let k=0;k<shown;k++){
-      const v=L.real[L.order[k]],ok=p=>!fixed[p]&&A[at[p]]===v,p=ok(k)?k:at.findIndex((_,p)=>ok(p));
-      if(p>=0){[at[p],at[k]]=[at[k],at[p]];fixed[k]=true}
-    }
-  }
-  return A.map((_,j)=>at.indexOf(j));
-}
-function annColsHTML(L,shown){const A=sortHand(L.ann),h=analyse(A);
-  return annCols(L,shown).map((c,j)=>`<div class="acell" style="--d:${c-j}">${die(A[j],lone(h,A[j])?"seul":"")}</div>`).join("")}
 function glowCls(L,k,shown){
   const m=glowMarks(L)[k],p=L.done?(L.honest?1:0):(shown?L.plan[shown-1].after:L.p0);
   if(m.c&&(m.sure||p===0||p===1))return m.c;
   return L.done&&!m.c?"nc":"";
-}
-function paintGlow(){
-  const box=document.getElementById("rdice"),L=S.last;if(!box||!L)return;
-  annCols(L,revealN).forEach((c,j)=>document.getElementById("rannd")?.children[j].style.setProperty("--d",c-j));
-  [...box.children].forEach((el,k)=>{if(k>=revealN)return;const c=glowCls(L,k,revealN);
-    ["ok","ko","nc"].forEach(x=>el.classList.toggle(x,c===x))});
-}
-/* --- verdict expliqué en une phrase --- */
-function verdictHTML(L){
-  const rh=analyse(L.real),ah=analyse(L.ann),same=rh.rank===ah.rank&&rh.vals.join()===ah.vals.join();
-  /* même combinaison mais perdu sur un dé seul : on dit lequel */
-  const k=!L.honest&&same?rh.kick.findIndex((v,i)=>v!==ah.kick[i]):-1;
-  return `<div class="verdict">
-      ${nomHTML(L.real)}
-      <div class="result ${L.honest?"good":"bad"}">${nm(L.announcer)} ${L.honest?"disait vrai":"a bluffé"}</div>
-      ${k>=0?`<p class="why">Dé seul : <b>${rh.kick[k]}</b> au lieu de <b>${ah.kick[k]}</b></p>`:""}
-    </div>`;
 }
 /* points de vie du perdant ; celui qui vient de partir s'éteint */
 const lostLives=p=>`<span class="lives" aria-label="${p.lives} vies">${Array.from({length:S.startLives},(_,i)=>`<span class="${i<p.lives?"":i===p.lives?"off lost":"off"}">●</span>`).join("")}</span>`;
@@ -1764,6 +1731,139 @@ async function cutName(i){
     for(let k=1;k<6;k++)burst(W*k/6,y-h/2+l+(rr-l)*(k/6+.14)/1.0,6);[a,b].forEach(e=>ap(e.querySelector(".hot"),[{opacity:1,color:"#fff",textShadow:"0 0 20px #ff8a3a"},{opacity:1,color:"#ffb03a",offset:.25},{opacity:1,color:"#ff3b14",offset:.6},{opacity:.9,color:"#4a130a",textShadow:"none"}],1900));
     await fw(260);const dx=30,dy=dx*Math.tan(an);ap(a,[{transform:"none"},{transform:`translate(${dx}px,${dy-13}px)`}],900,{easing:"cubic-bezier(.15,.8,.25,1)"});ap(b,[{transform:"none"},{transform:`translate(${-dx}px,${-dy+13}px)`}],900,{easing:"cubic-bezier(.15,.8,.25,1)"});await fw(750);end(y+h*.5+50);await fw(1900);
   fx.querySelectorAll(".zf,.sp,.zsm,.zdot,.zl,.zhl").forEach(e=>e.remove());[...fx.children].forEach(e=>e.animate([{opacity:1},{opacity:0}],{duration:240,fill:"forwards"}));await fw(230)}
+/* ================= LA BOÎTE ================= */
+const ed=(x,s,k)=>`<span class="d ${s?"seul":""}" style="--k:${k}" role="img" aria-label="dé ${x}">${[1,2,3,4,5,6,7,8,9].map(n=>`<i class="${PIPS[x-1].includes(n)?"on":""}"></i>`).join("")}</span>`;
+const adice=v=>{const h=analyse(v);return `<div class="ad">${sortHand(v).map((x,k)=>`<div class="ac">${ed(x,lone(h,x),k)}</div>`).join("")}<span class="beam"></span></div>`};
+const lidTxt=(p,v,m)=>{if(m==="now")return nomHTML(v);const t=nameOf(analyse(v)).replace(/^./,c=>c.toLowerCase());return `<div class="dis" style="--n:${(P(p).name+" disait "+t).length}">${nm(p)} disait <b>${t}</b></div>`};
+const lidIn=(p,v,m)=>`<div class="lb">${m==="now"?nm(p)+" annonce":""}</div>${adice(v)}<div class="lt">${lidTxt(p,v,m)}</div>`;
+const lidHTML=(p,v,m,x="")=>`<div class="L2 ${m} ${x}" style="--pc:${pc(p)}"><div class="face">${lidIn(p,v,m)}</div></div>`;
+const BOX=`<div class="BX"><div class="felt"></div></div>`;
+const prevLid=()=>`<div class="Lw prevann" style="--k:.62">${lidHTML(S.from,S.prev,"prev")}</div>`;
+const annBig=()=>`<div class="annstack stk">${S.roundStart?"":`<div class="Lw old" style="--k:.88">${lidHTML(S.from,S.prev,"prev beh")}</div>`}<div class="cb" id="cb">${BOX}${lidHTML(S.cur,S.ann,"now")}</div></div>`;
+const rollLid=()=>{const n=`style="--pc:${pc(S.cur)}"`;return shakeMode?`<div class="L2" ${n}><div class="face"><div class="go5"><b>Lancer les dés</b><small class="shakemsg" id="shakemsg">Secoue le téléphone</small></div></div></div>`
+  :`<button class="L2" data-a="roll" ${n}><span class="face"><span class="go5"><b>Lancer les dés</b><small>${motionOK?"Touche ou secoue":"Touche la boîte"}</small></span></span></button>`};
+const lockLid=()=>`<div class="L2 lk" style="--pc:${pc(S.cur)}"><div class="face"><div class="z0">${LOCK}<b>Premier lancer</b><span>Tu viens de lancer tes dés,<br>tu ne peux pas les relancer.</span></div></div></div>`;
+const VIDE=`<div class="Lw vide" style="--k:.62"></div>`;
+const firstBox=roll=>`<div class="zone0 fb" id="zone0">${BOX}${roll?rollLid():lockLid()}</div>`;
+const phoneUp=()=>`<div class="flat take" aria-hidden="true"><i></i></div>`;
+/* --- calque : éléments placés par leur centre ; toucher l'écran accélère --- */
+const bW=()=>Math.min(innerWidth,520)-20,bH=()=>Math.max(138,Math.min(200,innerHeight*.24));
+function mk(html,z,w=bW(),h=bH()){const e=document.createElement("div");e.className="fe";e.style.cssText=`width:${w}px;height:${h}px;z-index:${z}`;e.innerHTML=html;e._w=w;e._h=h;fx.appendChild(e);return e}
+const tx=(e,x,y,s=1,r=0)=>`translate(${x-e._w/2}px,${y-e._h/2}px) scale(${s}) rotate(${r}deg)`;
+const set=(e,x,y,s=1,r=0)=>{e._p=[x,y,s,r];e.style.transform=tx(e,x,y,s,r);return e};
+function go(e,x,y,s=1,ms=400,o={}){const a=e.style.transform;set(e,x,y,s,o.r||0);const k=[{transform:a}];if(o.via)k.push({transform:tx(e,...o.via),offset:o.at||.5});k.push({transform:e.style.transform});
+  const n=e.animate(k,{duration:ms,delay:o.d||0,easing:o.e||"cubic-bezier(.4,.05,.2,1)",fill:"backwards"});n.playbackRate=fast;return n.finished.catch(()=>{})}
+async function fxEnd(){app.classList.remove("fxh","pre");await wait(190);fx.innerHTML="";fx.className="";fxOn=false;armHint()}
+const inBox=k=>innerWidth/2+(k-2)*bW()*.158,/* seul le texte change : les dés gravés ne bougent jamais */
+swap=async(e,p,v,cls)=>{const l=e.firstElementChild,a=l.querySelector(".lb"),b=l.querySelector(".lt");l.classList.add("swap");await fw(150);l.className="L2 "+cls+" swap";a.innerHTML="";b.innerHTML=lidTxt(p,v,"prev");void l.offsetWidth;l.classList.remove("swap")};
+async function engrave(e){const l=e.firstElementChild,a=l.querySelector(".ad"),b=a.querySelector(".beam"),n=l.querySelector(".nomc"),q=[...a.querySelectorAll(".d")],k=[];l.classList.remove("blank");a.classList.add("on");
+  q.forEach(d=>k.push({left:d.offsetLeft+"px",opacity:1},{left:d.offsetLeft+d.offsetWidth+"px",opacity:1}));b.animate(k,{duration:820,easing:"linear"}).playbackRate=fast;n.animate([{opacity:0},{opacity:1}],{duration:260,delay:760,fill:"backwards"}).playbackRate=fast;await fw(1080)}
+async function rollFx(){
+  const W=bW(),H=bH(),lidH=app.querySelector(".fb .L2").outerHTML.replace(/<button/,"<div").replace(/<\/button>/,"</div>");render();app.classList.add("pre");
+  const B=ctr(app.querySelector(".fb"),W),T=[...app.querySelectorAll(".real .dw")].map(e=>[...ctr(e),e.offsetWidth]);fxStart();
+  const box=set(mk(BOX,1),B[0],B[1]),lid=set(mk(lidH,6),B[0],B[1]);buzz([30,50,30,50,30]);
+  [box,lid].forEach(e=>e.animate([0,-5,6,-6,5,-4,3,0].map((v,i)=>({translate:`${v}px ${i%2?-3:1}px`,rotate:v*.18+"deg"})),{duration:480}).playbackRate=fast);await fw(450);
+  go(lid,B[0],B[1]+44,1,210,{e:"cubic-bezier(.2,.8,.3,1)"});await fw(130);
+  /* les cinq dés jaillissent ensemble */
+  await Promise.all(S.real.map(async(v,k)=>{const w=T[k][3],e=set(mk(die(rnd()),3,w,w),inBox(k),B[1]+20,.8,rand(-30,30)),d=e.firstElementChild;let on=true;
+    (async()=>{let t=40;while(on){setPips(d,rnd());await fw(t);t*=1.2}})();
+    await go(e,T[k][0],T[k][1],1,560+rand(0,140),{via:[(inBox(k)+T[k][0])/2,T[k][1]-rand(14,34),1.1,rand(150,260)*(k%2?1:-1)],at:.5,e:"cubic-bezier(.2,.7,.3,1)"});on=false;setPips(d,v)}));
+  buzz(25);await go(lid,B[0],B[1],1,240,{e:"cubic-bezier(.4,0,.5,1)"});const l=lid.firstElementChild;l.classList.add("swap");await fw(150);lid.innerHTML=lockLid();lid.firstElementChild.classList.add("neuf");await fw(420);fxEnd();
+}
+/* annoncer : dés dans la boîte, couvercle neuf qui monte du bas, gravure, départ vers la table */
+async function sayIt(){
+  const q=s=>app.querySelector(s),W=bW(),H=bH(),z=q(".zone,.zone0"),first=S.roundStart,Z=z?ctr(z,W):[innerWidth/2,innerHeight*.6,1],pv=q(".prevann"),B=Z;
+  const D=[...app.querySelectorAll(".real .dw")].map((e,i)=>{const [x,y]=ctr(e),w=e.offsetWidth;return {v:S.real[i],x,y,w}});
+  fxStart();const box=set(mk(BOX,1),...Z);box.animate([{opacity:z&&drawerOpen?0:1},{opacity:1}],{duration:200});
+  const old=pv?set(mk(lidHTML(S.from,S.prev,"prev"),5),...ctr(pv,W)):null,lock=first?set(mk(q(".fb .L2").outerHTML,6),...Z):null;
+  const E=D.map(d=>set(mk(die(d.v),3,d.w,d.w),d.x,d.y));app.classList.add("pre");setT(0,true);
+  if(lock){lock.style.zIndex=9;go(lock,B[0],-H,1.04,520,{e:"cubic-bezier(.5,0,.8,.5)"});await fw(330)}
+  await Promise.all(E.map((e,k)=>go(e,inBox(k),B[1]+rand(-.14,.14)*H,.8,400,{d:k*60,r:rand(-20,20),e:"cubic-bezier(.35,.1,.3,1)"})));
+  const lid=set(mk(lidHTML(S.cur,S.ann,"now","blank up"),7),B[0],innerHeight+H*.6);await go(lid,B[0],B[1]-10,1.03,430,{e:"cubic-bezier(.2,.7,.3,1)"});
+  await go(lid,B[0],B[1],1,130,{e:"ease-in"});lid.firstElementChild.classList.remove("up");buzz(25);E.forEach(e=>e.remove());await engrave(lid);
+  A.confirm0();render();app.classList.add("fxh");const c=q("#cb"),o=q(".old");
+  if(c){const [x,y]=ctr(c);if(old&&o){old.style.zIndex=0;old.firstElementChild.className="L2 prev beh";go(old,...ctr(o,W),520)}await Promise.all([go(box,x,y,1,520),go(lid,x,y,1,520)])}
+  else fx.classList.add("out");
+  fxEnd();
+}
+/* accepter : l'ancien couvercle puis la boîte montent hors de l'écran */
+function acceptFx(c,o){if(calm()||!c)return;fxStart();app.classList.add("fxh");const y=-bH(),e="cubic-bezier(.5,0,.75,.6)";
+  if(o)go(set(mk(o.h,0),...o.p),o.p[0],y,o.p[2],480,{e});
+  Promise.all([mk(BOX,1),mk(lidHTML(S.from,S.prev,"now"),2)].map(x=>go(set(x,c[0],c[1]),c[0],y,1,560,{d:o?110:0,e}))).then(fxEnd)}
+const grab=()=>{const c=app.querySelector("#cb"),o=app.querySelector(".old");return [c&&ctr(c),o&&{p:ctr(o,bW()),h:o.innerHTML}]};
+/* recevoir : la boîte au milieu, le couvercle se lève au premier plan, file en haut, puis se range derrière */
+async function openIt(){
+  const q=s=>app.querySelector(s),W=bW(),H=bH(),M=innerWidth/2,my=innerHeight*.52;startTurn();const L=S;render();
+  /* téléphone encore à plat : la boîte reste fermée tant qu'il n'est pas repris en main */
+  if(popOn){app.classList.add("pre");while(popOn){await wait(60);if(S!==L||S.phase!=="turn")return}render()}
+  app.classList.add("fxh");
+  const pv=ctr(q(".prevann"),W),z=ctr(q(".zone")),T=[...app.querySelectorAll(".real .dw")].map(e=>[...ctr(e),e.offsetWidth]);
+  fxStart();const box=set(mk(BOX,1),M,-H),lid=set(mk(lidHTML(S.from,S.prev,"now"),9),M,-H);
+  await Promise.all([box,lid].map(e=>go(e,M,my,1,560,{e:"cubic-bezier(.2,.8,.3,1)"})));buzz(20);await fw(160);
+  const E=S.real.map((v,k)=>set(mk(die(v),3,T[k][3],T[k][3]),inBox(k),my+rand(-.14,.14)*H,.8,rand(-20,20)));
+  lid.firstElementChild.classList.add("up");await go(lid,M,my-H*.16,1.1,230,{e:"ease-out"});
+  await go(lid,M,H*.62,1.06,470,{e:"cubic-bezier(.45,0,.2,1)"});
+  swap(lid,S.from,S.prev,"prev");const dy=z[1]-my;
+  await Promise.all([go(lid,...pv,430),go(box,z[0],z[1],1,430),...E.map(e=>go(e,e._p[0],e._p[1]+dy,.8,430,{r:e._p[3]}))]);lid.style.zIndex=0;
+  await Promise.all(E.map((e,k)=>go(e,T[k][0],T[k][1],1,430,{d:k*70,via:[(e._p[0]+T[k][0])/2,Math.min(e._p[1],T[k][1])-14,1.08,0],at:.6})));
+  fxEnd();
+}
+/* révélation : la boîte arrive, le couvercle descend un peu, les dés sortent par la fente */
+/* Ce qui est gravé ne bouge pas. Chaque vrai dé va sous la gravure qui lui correspond (L.col).
+   Ordre de sortie : d'abord les dés de la combinaison sauf le dernier, puis les dés seuls, puis ce dernier dé.
+   Parmi tous les ordres, on garde celui où l'issue reste ouverte le plus longtemps : le dé qui décide sort à la fin. */
+function seqOf(L){
+  if(L.seq)return;const A=sortHand(L.ann),h=analyse(A),vals=L.order.map(i=>L.real[i]),col=glowMarks(L).map(m=>m.a),memo={};
+  const prob=m=>{if(m in memo)return memo[m];const pre=vals.filter((_,k)=>m>>k&1),a=[...pre];let ok=0,n=0;const rec=()=>{if(a.length===NB_DES){n++;if(cmp(analyse(a),h)>=0)ok++;return}for(let v=1;v<=DE_MAX;v++){a.push(v);rec();a.pop()}};rec();return memo[m]=ok/n};
+  const last=c=>!lone(h,A[c])&&(isRun(h)?c===NB_DES-1:h.rank===R.RIEN?c===0:c===A.lastIndexOf(A[c])),rank=c=>last(c)?200+c:lone(h,A[c])?100+c:c;
+  const base=[0,1,2,3,4].sort((a,b)=>rank(col[a])-rank(col[b])),pos=[];base.forEach((k,i)=>pos[k]=i);
+  let best=null,bs=-1e9;const go=(o,m,open)=>{if(o.length===NB_DES){let inv=0;for(let i=0;i<5;i++)for(let j=i+1;j<5;j++)if(pos[o[i]]>pos[o[j]])inv++;const s=open*100-inv;if(s>bs){bs=s;best=[...o]}return}
+    for(let k=0;k<NB_DES;k++)if(!(m>>k&1)){const n=m|1<<k,p=prob(n);go([...o,k],n,open+(p>0&&p<1?1:0))}};
+  go([],0,0);let m=0,p=prob(0);L.p0=p;L.col=col;
+  L.plan=best.map(k=>{m|=1<<k;const q=prob(m),e={i:L.order[k],k,before:p,after:q,sealed:p>0&&p<1&&(q===0||q===1)};p=q;return e});L.seq=true;
+}
+const rdHTML=(L,shown)=>[0,1,2,3,4].map(c=>{const n=L.plan.findIndex(e=>L.col[e.k]===c),e=L.plan[n];return n<shown?die(L.real[e.i],glowCls(L,e.k,shown)):`<div class="die hid"></div>`}).join("");
+function paintB(L){const box=document.getElementById("rdice");if(!box)return;L.plan.slice(0,revealN).forEach(e=>{const el=box.children[L.col[e.k]],c=glowCls(L,e.k,revealN);["ok","ko","nc"].forEach(x=>el.classList.toggle(x,c===x))})}
+function revealView(){
+  const L=S.last;seqOf(L);const done=L.done,shown=done?NB_DES:revealN;
+  const rh=analyse(L.real),ah=analyse(L.ann),same=rh.rank===ah.rank&&rh.vals.join()===ah.vals.join(),k=done&&!L.honest&&same?rh.kick.findIndex((v,i)=>v!==ah.kick[i]):-1,txt=L.honest?"disait vrai":"a bluffé";
+  return `<div class="label center">${nm(L.challenger)} dit menteur à ${nm(L.announcer)}</div>
+    <section class="revealcard rv ${L.open||done?"open":""} ${done?(L.honest?"good":"bad"):""}" id="rcard" style="--pc:${pc(L.announcer)}">
+      <div class="rname">${done?nomHTML(L.real):""}</div>
+      <div class="dice" id="rdice">${rdHTML(L,shown)}</div>
+      <div class="cb rbox">${BOX}<div class="lueur"></div>${lidHTML(L.announcer,L.ann,"now")}</div>
+      <div class="resb">${done?`<div class="res ${L.honest?"good":"bad"}" style="--n:${(P(L.announcer).name+" "+txt).length}">${nm(L.announcer)} ${txt}</div>${k>=0?`<div class="why">Dé seul : ${rh.kick[k]} au lieu de ${ah.kick[k]}</div>`:""}`:""}</div>
+    </section>
+    ${done&&L.say?`<div class="saybox">${sayHTML(L)}</div>`:`<div class="spacer"></div>`}
+    ${done?`<div class="card compact lost1 ${zapOn?"wait":""}" style="--pc:${pc(L.loser)}"><span>${nm(L.loser)} perd une vie</span>${lostLives(P(L.loser))}</div>
+    <button class="btn block" data-a="next">${S.players.some(p=>p.lives<=0)?"Voir le résultat":"Manche suivante"}</button>`:`<div style="height:52px"></div>`}`;
+}
+async function liarFx(c,o){
+  const L=S.last,rb=app.querySelector(".rbox");
+  if(!calm()&&c){fxStart();app.classList.add("fxh");if(o){const e=set(mk(o.h,0),...o.p);go(e,o.p[0],-bH()*.7,o.p[2]*.96,480,{e:"cubic-bezier(.5,0,.75,.6)"})}
+    const r=ctr(rb,bW()),box=set(mk(BOX,1),c[0],c[1]),lid=set(mk(lidHTML(L.announcer,L.ann,"now"),2),c[0],c[1]);
+    await Promise.all([box,lid].map(e=>go(e,r[0],r[1],r[2],560,{d:o?160:0})));await fxEnd()}
+  if(S.last!==L||S.phase!=="reveal")return;L.open=true;document.getElementById("rcard").classList.add("open","go");await hold(650);
+}
+/* une petite lueur ronde au fond de la boîte, sous la place du prochain dé */
+const glow=(c,on)=>{const r=document.getElementById("rcard"),d=document.getElementById("rdice")?.children[c];if(!r||!d)return;const b=r.querySelector(".rbox").getBoundingClientRect(),x=d.getBoundingClientRect();r.style.setProperty("--gx",x.left+x.width/2-b.left+"px");r.classList.toggle("g2",!!on)};
+let nose=Math.random()<.5; /* une fois sur deux, le dernier dé montre d'abord le bout de son nez */
+async function runBox(L){
+  for(let n=0;n<L.plan.length;n++){
+    if(S.last!==L||L.done||S.phase!=="reveal")return;
+    const st=L.plan[n],k=L.col[st.k],v=L.real[st.i],big=st.sealed;
+    if(big){
+      glow(k,true);buzz([15,150,15,150,15]);await hold(nose?900:1700);
+      if(nose){place(k,v,"nez");await hold(1500)}
+      place(k,v,nose?"surgit":"up");nose=!nose;buzz(40);await hold(420);glow(k,false);
+    }else{await hold(n?170:60);place(k,v,"up");await hold(380)}
+    revealN=n+1;paintB(L);
+  }
+  await hold(700);if(S.last!==L||L.done||S.phase!=="reveal")return;
+  L.done=true;sayAnim=true;zapOn=!calm();render();buzz(L.honest?[40,40,40]:[120,60,200]);
+  if(zapOn)await loseLife(L);
+}
+
 /* ---------- Commentaires après la révélation ----------
    Une seule phrase par révélation. Les situations sont lues dans l'ordre : la première qui est vraie donne la phrase.
    Chaque ligne : [clé, condition, phrases]. La condition renvoie faux, vrai, ou le nombre qui remplace {n}.
@@ -2014,7 +2114,7 @@ function showSay(){
     }
   }
 }
-let revealN=0,tense=false; /* tense : cadre orange du dé décisif, gardé si l'écran est redessiné (menu) */
+let revealN=0;
 const wait=ms=>new Promise(r=>setTimeout(r,ms));
 /* attente mise en pause si le téléphone est soulevé ou le menu ouvert ; reprend une demi-seconde après */
 const paused=()=>popOn||overlay;
@@ -2026,31 +2126,13 @@ async function hold(ms){
     }else left-=performance.now()-t;
   }
 }
-const setTense=on=>{tense=on;document.getElementById("rcard")?.classList.toggle("tense",on)};
-async function runReveal(){
-  const L=S.last;tense=false;
-  await hold(550);                                    // très courte attente avant le premier dé
-  for(let k=0;k<L.plan.length;k++){
-    if(S.last!==L||L.done||S.phase!=="reveal")return;
-    const st=L.plan[k],tension=Math.min(st.before,1-st.before);   // 0 = joué d'avance, 0.5 = tout se joue
-    if(st.sealed){setTense(true);await hold(1500+Math.random()*700);await spin(k,st.i,true);}
-    else if(tension>.2&&Math.random()<.35){await hold(500+tension*900);await spin(k,st.i,false);}   // feinte
-    else{await hold(450+tension*1400);place(k,L.real[st.i]);}
-    revealN=k+1;setTense(false);setTimeout(paintGlow,140);
-  }
-  await hold(900);
-  if(S.last!==L||L.done)return;
-  L.done=true;sayAnim=true;zapOn=!calm();render();
-  buzz(L.honest?[40,40,40]:[120,60,200]);
-  if(zapOn)await loseLife(L);
-}
 /* le résultat se lit d'abord, puis le laser prend la vie, puis la phrase arrive */
 async function loseLife(L){
   const here=()=>S.last===L&&S.phase==="reveal";
   await wait(1300);if(here()&&!paused())await zap(L);zapOn=false;
   if(here()){app.querySelector(".lost1")?.classList.remove("wait");showSay();armHint()}
 }
-function place(i,v,cls="rolling"){const box=document.getElementById("rdice");if(!box||S.last.done)return;box.children[i].outerHTML=die(v,cls)}
+function place(i,v,cls="rolling",st=""){const box=document.getElementById("rdice");if(!box||S.last.done)return;box.children[i].outerHTML=die(v,cls,`style="--dx:${(2-i)*12}px;${st}"`)}
 /* le dé défile de plus en plus lentement ; sur le dé décisif, il s'arrête d'abord sur un chiffre qui renverserait tout */
 async function spin(slot,i,decisive){
   const L=S.last,real=L.real[i];let delay=55;
@@ -2380,7 +2462,7 @@ const upStep=()=>({t:[".dtitle"],o:["#drawer .dhead"],go:G.up}),SAY5='[data-a="c
 /* tout le menu d'annonce reste éclairé, « Partir de » compris */
 const MENU=U(".pickzone",".annslots",".dbody .analysis",".from",SAY5);
 const GUIDE={
-  roll:()=>[{t:[".shakemsg"],b:['.real [data-a="roll"]'],o:[".real"]}],
+  roll:()=>[{t:[".shakemsg"],b:['[data-a="roll"] .face'],o:[".fb"]}],
   reroll:()=>[{t:[".rr .shkrow span"],b:[".rollb"],o:[U(".zone",".rr")]}],
   relance(){const k=Math.floor(Math.random()*5),s=i=>({t:[".zlab"],o:[U(".real",".zone")],go:()=>G.drag(k+i*2)});return [s(0),s(1),upStep()]},
   drawer:()=>[upStep()],
